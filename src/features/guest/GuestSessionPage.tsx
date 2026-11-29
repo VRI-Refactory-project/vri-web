@@ -8,6 +8,7 @@ import { getGuestLobby, joinAsGuest } from '../../services/guestSession';
 import { CallScreen } from '../../components/session/CallScreen';
 import { liveKitConnectionWith } from '../session/callConnection';
 import { useCall } from '../session/useCall';
+import './GuestSessionPage.css';
 
 type Mode = 'video' | 'audio' | 'listen';
 
@@ -178,8 +179,8 @@ export function GuestSessionPage() {
       <GuestEnded
         message={
           left
-            ? 'You have left the session. You can close this tab.'
-            : 'This session has ended. You can close this tab.'
+            ? 'You have left the session. Thank you for using SignConnect.'
+            : 'This session has ended. Thank you for using SignConnect.'
         }
       />
     );
@@ -214,33 +215,23 @@ export function GuestSessionPage() {
                 How do you want to join?
               </legend>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="gj-options">
                 {MODES.map((option) => (
-                  <label
-                    key={option.value}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: '12px',
-                      cursor: 'pointer',
-                    }}
-                  >
+                  <label key={option.value} className="gj-option">
                     <input
                       type="radio"
                       name="mode"
+                      className="gj-radio"
                       value={option.value}
                       checked={mode === option.value}
                       onChange={() => setMode(option.value)}
-                      style={{ marginTop: '4px' }}
                     />
-                    <div>
-                      <div style={{ fontWeight: 600, color: '#1b1240', fontSize: '0.95rem' }}>
+                    <span className="gj-text">
+                      <span style={{ fontWeight: 600, color: '#1b1240', fontSize: '0.95rem' }}>
                         {option.label}
-                      </div>
-                      <div style={{ color: '#6b6785', fontSize: '0.85rem', marginTop: '2px' }}>
-                        {option.hint}
-                      </div>
-                    </div>
+                      </span>
+                      <span style={{ color: '#6b6785', fontSize: '0.85rem' }}>{option.hint}</span>
+                    </span>
                   </label>
                 ))}
               </div>
