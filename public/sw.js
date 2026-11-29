@@ -83,7 +83,9 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
       // A chat message is not needed as a popup if the person is already looking at SignConnect.
-      const lookingAtApp = windows.some((w) => w.visibilityState === 'visible');
+      // A tab that is merely visible (another window on top, or the screen dimmed) is not enough:
+      // it must be the window they are using right now, otherwise the message would go unseen.
+      const lookingAtApp = windows.some((w) => w.visibilityState === 'visible' && w.focused);
       if (message.category === 'chat_message' && lookingAtApp) return;
 
       return self.registration.showNotification(message.title || 'SignConnect', {
