@@ -64,7 +64,23 @@ describe('StaffProfilePage', () => {
     expect(await screen.findByRole('heading', { name: 'Sarah Nakato' })).toBeInTheDocument();
     expect(spy).toHaveBeenCalledWith('12');
     expect(screen.getByText('sarah@mulago.example')).toBeInTheDocument();
+    // Plain text until Edit profile is clicked
+    expect(screen.queryByLabelText('Department')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
     expect(screen.getByLabelText('Department')).toHaveValue('Healthcare');
+  });
+
+  it('cancelling an edit goes back to plain text without saving', async () => {
+    vi.spyOn(staffService, 'getStaff').mockResolvedValue(sarah);
+    const update = vi.spyOn(staffService, 'updateStaff');
+    renderPage();
+    await screen.findByRole('heading', { name: 'Sarah Nakato' });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
+    await userEvent.selectOptions(screen.getByLabelText('Department'), 'Reception');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByLabelText('Department')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit profile' })).toBeInTheDocument();
+    expect(update).not.toHaveBeenCalled();
   });
 
   it('saves name, department and role changes', async () => {
@@ -74,6 +90,7 @@ describe('StaffProfilePage', () => {
       .mockResolvedValue({ ...sarah, role: 'Admin', department: 'Reception' });
     renderPage();
     await screen.findByRole('heading', { name: 'Sarah Nakato' });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
     await userEvent.selectOptions(screen.getByLabelText('Department'), 'Reception');
     await userEvent.selectOptions(screen.getByLabelText('Role'), 'Admin');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
@@ -93,6 +110,7 @@ describe('StaffProfilePage', () => {
     );
     renderPage();
     await screen.findByRole('heading', { name: 'Sarah Nakato' });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/at least one active administrator/);
   });
