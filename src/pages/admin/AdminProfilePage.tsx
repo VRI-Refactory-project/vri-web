@@ -1,7 +1,7 @@
 // src/pages/admin/AdminProfilePage.tsx
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Save, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Save, CheckCircle2, Pencil } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { SignOutButton } from '../../components/SignOutButton';
 import {
@@ -23,6 +23,7 @@ export function AdminProfilePage() {
   const [newPassword, setNewPassword] = useState('');
 
   const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState('');
@@ -40,6 +41,21 @@ export function AdminProfilePage() {
       })
       .finally(() => setLoading(false));
   }, []);
+
+  function handleCancel() {
+    setEditing(false);
+    setErrors({});
+    setBanner('');
+    setCurrentPassword('');
+    setNewPassword('');
+    fetchAdminProfile()
+      .then((p) => {
+        setName(p.name);
+        setEmail(p.email);
+        setPhone(p.phone);
+      })
+      .catch(() => {});
+  }
 
   useEffect(() => {
     if (!notice) return;
@@ -89,6 +105,7 @@ export function AdminProfilePage() {
       }
 
       setNotice('Profile updated successfully.');
+      setEditing(false);
     } catch (err) {
       setBanner(describeError(err));
     } finally {
@@ -97,11 +114,15 @@ export function AdminProfilePage() {
   }
 
   return (
-    <div className="ap-page">
+    <div className={`ap-page${editing ? ' ap-page--editing' : ''}`}>
       <div className="ap-header">
         <div>
-          <h1>Edit profile</h1>
-          <p>Update your name, contact email, phone number, and account password.</p>
+          <h1>{editing ? 'Edit profile' : 'Profile'}</h1>
+          <p>
+            {editing
+              ? 'Update your name, contact email, phone number, and account password.'
+              : 'Your name, contact email and phone number.'}
+          </p>
         </div>
         <button className="ap-back" onClick={() => navigate('/dashboard/admin/settings')}>
           <ArrowLeft size={15} /> Back
@@ -123,7 +144,7 @@ export function AdminProfilePage() {
             <input
               className={errors.name ? 'ap-invalid' : ''}
               value={name}
-              disabled={loading}
+              disabled={loading || !editing}
               onChange={(e) => {
                 setName(e.target.value);
                 if (errors.name) setErrors((p) => ({ ...p, name: '' }));
@@ -138,7 +159,7 @@ export function AdminProfilePage() {
               type="email"
               className={errors.email ? 'ap-invalid' : ''}
               value={email}
-              disabled={loading}
+              disabled={loading || !editing}
               onChange={(e) => {
                 setEmail(e.target.value);
                 if (errors.email) setErrors((p) => ({ ...p, email: '' }));
@@ -153,7 +174,7 @@ export function AdminProfilePage() {
               type="tel"
               className={errors.phone ? 'ap-invalid' : ''}
               value={phone}
-              disabled={loading}
+              disabled={loading || !editing}
               onChange={(e) => {
                 setPhone(e.target.value);
                 if (errors.phone) setErrors((p) => ({ ...p, phone: '' }));
@@ -164,57 +185,67 @@ export function AdminProfilePage() {
         </div>
       </section>
 
-      <section className="ap-card">
-        <h2>Change password</h2>
-        <p className="ap-hint">Leave blank to keep your current password.</p>
-        <div className="ap-grid">
-          <div className="ap-field">
-            <label>Current password</label>
-            <input
-              type="password"
-              autoComplete="current-password"
-              className={errors.currentPassword ? 'ap-invalid' : ''}
-              value={currentPassword}
-              onChange={(e) => {
-                setCurrentPassword(e.target.value);
-                if (errors.currentPassword) setErrors((p) => ({ ...p, currentPassword: '' }));
-              }}
-            />
-            {errors.currentPassword && <span className="ap-msg">{errors.currentPassword}</span>}
-          </div>
+      {editing && (
+        <section className="ap-card">
+          <h2>Change password</h2>
+          <p className="ap-hint">Leave blank to keep your current password.</p>
+          <div className="ap-grid">
+            <div className="ap-field">
+              <label>Current password</label>
+              <input
+                type="password"
+                autoComplete="current-password"
+                className={errors.currentPassword ? 'ap-invalid' : ''}
+                value={currentPassword}
+                onChange={(e) => {
+                  setCurrentPassword(e.target.value);
+                  if (errors.currentPassword) setErrors((p) => ({ ...p, currentPassword: '' }));
+                }}
+              />
+              {errors.currentPassword && <span className="ap-msg">{errors.currentPassword}</span>}
+            </div>
 
-          <div className="ap-field">
-            <label>New password</label>
-            <input
-              type="password"
-              autoComplete="new-password"
-              className={errors.newPassword ? 'ap-invalid' : ''}
-              value={newPassword}
-              onChange={(e) => {
-                setNewPassword(e.target.value);
-                if (errors.newPassword) setErrors((p) => ({ ...p, newPassword: '' }));
-              }}
-            />
-            {errors.newPassword && <span className="ap-msg">{errors.newPassword}</span>}
+            <div className="ap-field">
+              <label>New password</label>
+              <input
+                type="password"
+                autoComplete="new-password"
+                className={errors.newPassword ? 'ap-invalid' : ''}
+                value={newPassword}
+                onChange={(e) => {
+                  setNewPassword(e.target.value);
+                  if (errors.newPassword) setErrors((p) => ({ ...p, newPassword: '' }));
+                }}
+              />
+              {errors.newPassword && <span className="ap-msg">{errors.newPassword}</span>}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <div className="ap-actions">
-        <button
-          className="ap-btn ap-btn--ghost"
-          onClick={() => navigate('/dashboard/admin/settings')}
-          disabled={saving}
-        >
-          Cancel
-        </button>
-        <button
-          className="ap-btn ap-btn--primary"
-          onClick={() => void handleSave()}
-          disabled={saving}
-        >
-          <Save size={15} /> {saving ? 'Saving…' : 'Save changes'}
-        </button>
+        {editing ? (
+          <>
+            <button className="ap-btn ap-btn--ghost" onClick={handleCancel} disabled={saving}>
+              Cancel
+            </button>
+            <button
+              className="ap-btn ap-btn--primary"
+              onClick={() => void handleSave()}
+              disabled={saving}
+            >
+              <Save size={15} /> {saving ? 'Saving…' : 'Save changes'}
+            </button>
+          </>
+        ) : (
+          <button
+            className="ap-btn ap-btn--primary"
+            onClick={() => setEditing(true)}
+            disabled={loading}
+          >
+            <Pencil size={15} /> Edit profile
+          </button>
+        )}
       </div>
       <SignOutButton />
     </div>

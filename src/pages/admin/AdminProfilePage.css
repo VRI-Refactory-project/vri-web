@@ -108,6 +108,18 @@
   outline: none;
 }
 
+/* Viewing: the values show as plain text. The boxed fields only appear in edit mode. */
+.ap-page:not(.ap-page--editing) .ap-field input {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #0f172a;
+  -webkit-text-fill-color: #0f172a;
+  opacity: 1;
+  cursor: default;
+}
+
 .ap-field input.ap-invalid {
   border-color: #dc2626;
   background: #fef2f2;

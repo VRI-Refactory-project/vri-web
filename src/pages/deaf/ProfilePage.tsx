@@ -238,7 +238,7 @@ export function ProfilePage() {
   const fullName = `${profile.firstName} ${profile.lastName}`.trim();
 
   return (
-    <div className="pr-page">
+    <div className={`pr-page${editing ? ' pr-page--editing' : ''}`}>
       <div className="pr-header">
         <div>
           <h1>{editing ? 'Edit Profile' : 'Profile'}</h1>
