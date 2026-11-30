@@ -539,6 +539,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { api, describeError } from '../../services/api';
+import {
+  fetchNotifications,
+  markNotificationRead,
+  type AppNotification,
+} from '../../services/notifications';
 import './DHH_dashboard.css';
 import { InterpreterProfileModal } from './InterpreterProfileModal';
 import bannerImage from '../../assets/suit.png';
@@ -546,17 +551,6 @@ import {
   getAvailableInterpreters,
   type AvailableInterpreter,
 } from '../../services/availableInterpreters';
-
-/** Matches the NotificationSerializer from the backend */
-interface NotificationItem {
-  id: number;
-  title: string;
-  body: string;
-  category?: string;
-  data?: Record<string, unknown>;
-  read_at: string | null;
-  created_at: string;
-}
 
 // Interface for the scheduled sessions
 type BookedSession = MyBooking;
@@ -591,22 +585,12 @@ export function DashboardPage() {
   const [showAllSessions, setShowAllSessions] = useState(false);
 
   // Notifications State
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [showNotifications, setShowNotifications] = useState(false);
 
   // --- EFFECTS ---
   useEffect(() => {
     let cancelled = false;
-
-    // 1. Fetch Notifications
-    api<NotificationItem[]>('/api/v1/notifications/').then(
-      (data) => {
-        if (!cancelled) setNotifications(Array.isArray(data) ? data : []);
-      },
-      () => {
-        if (!cancelled) setNotifications([]);
-      },
-    );
 
     // 2. Fetch Available Interpreters
     getAvailableInterpreters().then(
@@ -630,6 +614,34 @@ export function DashboardPage() {
 
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  // Fetch notifications initially and refresh every 30 seconds.
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadNotifications = async () => {
+      try {
+        const data = await fetchNotifications();
+
+        if (!cancelled) {
+          setNotifications(data);
+        }
+      } catch (error) {
+        console.error('Failed to load notifications', error);
+      }
+    };
+
+    void loadNotifications();
+
+    const interval = window.setInterval(() => {
+      void loadNotifications();
+    }, 30000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
     };
   }, []);
 
@@ -671,22 +683,21 @@ export function DashboardPage() {
   const hasUnread = Array.isArray(notifications) && notifications.some((n) => n.read_at === null);
 
   // Mark notification as read
-  const handleNotificationClick = async (notif: NotificationItem) => {
-    if (notif.read_at !== null) return; // Already read
+  const handleNotificationClick = async (notif: AppNotification) => {
+    if (notif.read_at !== null) return;
 
     try {
-      // Optimistically update the UI so the red dot disappears instantly
+      // Update the UI immediately.
       setNotifications((prev) =>
         prev.map((n) => (n.id === notif.id ? { ...n, read_at: new Date().toISOString() } : n)),
       );
 
-      // Call the backend endpoint
-      await api(`/api/v1/notifications/${notif.id}/read/`, { method: 'POST' });
+      // Update the notification on the backend.
+      await markNotificationRead(notif.id);
     } catch (error) {
       console.error('Failed to mark notification as read', error);
     }
   };
-
   // --- HELPERS ---
   const formatTime = (totalMinutes: number) => {
     const hours = Math.floor(totalMinutes / 60);
