@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { describeError } from '../../services/api';
+import { formatAdminDate } from '../../lib/adminFormatting';
 import {
   listInterpreters,
   type InterpreterRow,
@@ -24,9 +25,6 @@ const STATUS_LABEL: Record<VerificationStatus, string> = {
   REJECTED: 'Rejected',
   DEACTIVATED: 'Deactivated',
 };
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Interpreter verification queue (V2-045): who is waiting, and a way into each review. */
 export function VerificationsPage() {
@@ -146,7 +144,7 @@ export function VerificationsPage() {
                     <div className="vp-who">
                       <strong>{r.fullName}</strong>
                       <small>
-                        {[r.specialisation, `Submitted ${formatDate(r.createdAt)}`]
+                        {[r.specialisation, `Submitted ${formatAdminDate(r.createdAt)}`]
                           .filter(Boolean)
                           .join(' · ')}
                       </small>

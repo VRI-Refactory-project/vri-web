@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Download, Search, Pencil, Check, Trash2, XCircle, RotateCcw } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { formatAdminDate } from '../../lib/adminFormatting';
 import {
   fetchAllAdminUsers,
   fetchAdminUsersPage,
@@ -99,17 +100,6 @@ export function UsersPage() {
     }
   };
 
-  const formatDate = (value: string | null | undefined) => {
-    if (!value) return '—';
-    const d = new Date(value);
-    if (isNaN(d.getTime())) return '—';
-    return d.toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-  };
-
   const statusBadgeStyle = (status: string) => {
     const s = status.toLowerCase();
     if (s === 'verified') return { background: '#dcfce7', color: '#15803d' };
@@ -135,7 +125,7 @@ export function UsersPage() {
         `"${u.verificationStatus}"`,
         `"${u.email}"`,
         `"${u.phone || ''}"`,
-        `"${formatDate(u.registeredAt)}"`,
+        `"${formatAdminDate(u.registeredAt)}"`,
       ]);
 
       const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
@@ -451,8 +441,8 @@ export function UsersPage() {
                       {u.email}
                       {u.phone ? ` · ${u.phone}` : ''}
                     </td>
-                    <td data-label="Registered">{formatDate(u.registeredAt)}</td>
-                    <td data-label="Last active">{formatDate(u.lastActive)}</td>
+                    <td data-label="Registered">{formatAdminDate(u.registeredAt)}</td>
+                    <td data-label="Last active">{formatAdminDate(u.lastActive)}</td>
                     <td data-card-actions>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <button

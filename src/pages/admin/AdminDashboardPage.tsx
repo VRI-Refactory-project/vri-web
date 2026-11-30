@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { TablePagination } from '../../components/TablePagination';
+import { formatAdminDateTime } from '../../lib/adminFormatting';
 import {
   fetchAdminSummary,
   fetchSessionActivity,
@@ -1427,7 +1428,7 @@ export function AdminDashboardPage() {
                           fontSize: '13px',
                         }}
                       >
-                        {item.date}
+                        {formatAdminDateTime(item.date)}
                       </td>
 
                       <td

@@ -37,6 +37,7 @@ import {
   type InstitutionSector,
 } from '../../services/institutions';
 import { describeError } from '../../services/api';
+import { formatAdminDate } from '../../lib/adminFormatting';
 import './AdminDashboardPage.css';
 import './InstitutionAccountsPage.css';
 
@@ -61,17 +62,6 @@ const EMPTY_FORM: InstitutionForm = {
   phone: '',
   sectorOther: '',
 };
-
-function formatDate(value?: string | null) {
-  if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
-}
 
 function SectorIcon({ sector }: { sector: InstitutionSector }) {
   const common = { size: 19, strokeWidth: 2 };
@@ -1043,7 +1033,7 @@ export function InstitutionAccountsPage() {
 
                     <td data-label="Created">
                       <div className="ia-created-cell">
-                        <span>{formatDate(institution.createdAt)}</span>
+                        <span>{formatAdminDate(institution.createdAt)}</span>
                         <small>{institution.createdBy || 'System'}</small>
                       </div>
                     </td>

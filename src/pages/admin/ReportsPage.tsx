@@ -10,6 +10,7 @@ import {
   type UsageReport,
 } from '../../services/adminReports';
 import { describeError } from '../../services/api';
+import { formatAdminDate } from '../../lib/adminFormatting';
 import './ReportsPage.css';
 import { exportReportCsv, exportReportExcel, previewReportPdf } from '../../services/reportExports';
 
@@ -139,10 +140,7 @@ function percent(part: number, whole: number): string {
 }
 
 function formatDay(date: string): string {
-  const parsed = new Date(`${date}T00:00:00`);
-  return Number.isNaN(parsed.getTime())
-    ? date
-    : parsed.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  return formatAdminDate(date);
 }
 
 /** A compact table with a totals row: newest day first. */
@@ -352,11 +350,7 @@ export function ReportsPage() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
   const key = `${tab}-${days}`;
-  const updatedOn = new Date().toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  const updatedOn = formatAdminDate(new Date().toISOString());
 
   useEffect(() => {
     let cancelled = false;

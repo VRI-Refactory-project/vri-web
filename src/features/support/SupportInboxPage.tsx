@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { describeError } from '../../services/api';
+import { formatAdminDate, formatAdminDateTime } from '../../lib/adminFormatting';
 import {
   getAdminSupportRequests,
   updateAdminSupportRequest,
@@ -73,7 +74,7 @@ function RequestEditor({
     <article className="si-detail">
       <header>
         <StatusBadge status={status} />
-        <time dateTime={request.created_at}>{new Date(request.created_at).toLocaleString()}</time>
+        <time dateTime={request.created_at}>{formatAdminDateTime(request.created_at)}</time>
       </header>
       <h2>{request.subject}</h2>
       <p className="si-category">{request.category.replaceAll('_', ' ')}</p>
@@ -276,9 +277,7 @@ export function SupportInboxPage() {
                         <StatusBadge status={item.status} />
                       </td>
                       <td>
-                        <time dateTime={item.created_at}>
-                          {new Date(item.created_at).toLocaleDateString()}
-                        </time>
+                        <time dateTime={item.created_at}>{formatAdminDate(item.created_at)}</time>
                       </td>
                     </tr>
                   ))}
