@@ -15,53 +15,11 @@
   padding: 6px 0 4px;
 }
 
-.ad-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  max-width: 420px;
-  width: 100%;
-  padding: 10px 16px;
-  border: 1px solid #e2e0ee;
-  border-radius: 12px;
-  background: #fff;
-  color: #8a86a5;
-}
-
-.ad-search input {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: 13.5px;
-  color: #1e293b;
-}
-
-.ad-search input::placeholder {
-  color: #9a96b3;
-}
-
 .ad-actions {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.ad-date {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 14px;
-  border: 1px solid #e2e0ee;
-  border-radius: 10px;
-  background: #fff;
-  color: #4338ca;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
+  margin-left: auto;
 }
 
 .ad-icon-btn {
@@ -248,7 +206,7 @@
 }
 
 .ad-row--mid {
-  grid-template-columns: 1fr 1.4fr 1fr;
+  grid-template-columns: 1fr 1.4fr;
 }
 
 .ad-row--bottom {
@@ -434,30 +392,6 @@
   inset: 0 auto 0 0;
   background: #4b34a0;
   border-radius: 9999px;
-}
-
-/* Insights */
-.ad-insights {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.ad-insight {
-  border: 1px solid #eceafa;
-  border-radius: 10px;
-  padding: 12px;
-  font-size: 12.5px;
-  color: #334155;
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-}
-
-.ad-insight svg {
-  color: #4b34a0;
-  flex: none;
-  margin-top: 2px;
 }
 
 /* Performance metric */
@@ -685,37 +619,14 @@
 /* --- MOBILE: Admin dashboard (<= 900px) --- */
 /* ========================================= */
 @media (max-width: 900px) {
-  /* ---- Top bar: search on one line, date + bell + user on the next ---- */
+  /* ---- Keep the bell and profile controls together on small screens ---- */
   .ad-topbar {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 12px !important;
-  }
-  .ad-search {
-    max-width: none !important;
-    width: 100% !important;
+    justify-content: flex-end;
   }
   .ad-actions {
     position: relative; /* the notification panel lines up with this row */
-    width: 100% !important;
     gap: 8px !important;
-    justify-content: space-between !important;
-  }
-  /* The date button shrinks and shows "..." instead of being cut off */
-  .ad-date {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: 9px 10px !important;
-    font-size: 12px !important;
-  }
-  .ad-date svg {
-    flex: none;
-  }
-  .ad-date span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    justify-content: flex-end;
   }
   /* The global button rule was squeezing the bell. Give it its size back. */
   .ad-icon-btn {
