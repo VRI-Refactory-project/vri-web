@@ -24,3 +24,21 @@
   height: 120px;
   width: auto;
 }
+
+/* "Back to sign in": the same glass pill as the other sign-in pages' Back (AuthShell .as-back), at
+   the top right. The code box is a pop-up whose dimmed backdrop covers the whole screen (z-index
+   100), so the button sits above it to stay clickable. */
+.verify-page__back {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 101;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .verify-page__back {
+    top: 12px;
+    right: 12px;
+  }
+}
