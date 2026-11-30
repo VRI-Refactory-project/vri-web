@@ -86,10 +86,7 @@ function fakeSocket() {
   return { socket, open };
 }
 
-async function show(
-  sessions = [row(), waiting],
-  path = '/dashboard/admin/sessions',
-) {
+async function show(sessions = [row(), waiting], path = '/dashboard/admin/sessions') {
   vi.mocked(fetchLiveSessions).mockResolvedValue(sessions);
   const { socket, open } = fakeSocket();
   render(
