@@ -1,6 +1,7 @@
 // src/pages/admin/SessionsPage.tsx
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Search } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { useInterval } from '../../features/community/useInterval';
 import {
   openLiveSessionsSocket,
@@ -28,6 +29,7 @@ import {
 import { describeError } from '../../services/api';
 import { useMobileViewMore } from '../../components/responsive/useMobileViewMore';
 import './AdminDashboardPage.css'; // Import the shared admin CSS for the purple background
+import { PastSessionsTab, UpcomingSessionsTab } from './SessionsListTabs';
 import './SessionsPage.css';
 
 // While the live connection is up it delivers every change; the timer then only refreshes the
@@ -71,11 +73,11 @@ interface Props {
 }
 
 /**
- * The administrator's live-session monitor (V2-047): every call waiting, connecting or connected
- * across the platform, which ones need attention, and flagging them for follow-up. Metadata only:
- * what is said in a call is never shown.
+ * The live monitor (V2-047), the first tab: every call waiting, connecting or connected across the
+ * platform, which ones need attention, and following them up. Metadata only: what is said in a call
+ * is never shown.
  */
-export function SessionsPage({ openSocket = openLiveSessionsSocket }: Props) {
+function LiveMonitor({ openSocket = openLiveSessionsSocket }: Props) {
   const [stats, setStats] = useState<LiveStats | null>(null);
   const [sessions, setSessions] = useState<LiveSession[] | null>(null);
   const [error, setError] = useState('');
@@ -155,14 +157,7 @@ export function SessionsPage({ openSocket = openLiveSessionsSocket }: Props) {
   const emergencies = stats?.attention?.emergency ?? 0;
 
   return (
-    //  Changed to `ad-page` so it sits on the purple background
-    <main className="ad-page" style={{ width: '100%', maxWidth: '100%' }}>
-      {/*  Changed to `ad-title` */}
-      <header className="ad-title">
-        <h1>Live sessions</h1>
-        <p>Monitor live sessions, connection health and sessions needing attention</p>
-      </header>
-
+    <>
       <section className="sessions-stats">
         <article className="sessions-stat">
           <span className="sessions-stat__label">Live now</span>
@@ -387,6 +382,69 @@ export function SessionsPage({ openSocket = openLiveSessionsSocket }: Props) {
           {mobileRows.button}
         </div>
       </section>
+    </>
+  );
+}
+
+type SessionsTab = 'live' | 'upcoming' | 'past';
+
+const TABS: { value: SessionsTab; label: string; hint: string }[] = [
+  {
+    value: 'live',
+    label: 'Live now',
+    hint: 'Calls happening right now, connection health and sessions needing attention.',
+  },
+  { value: 'upcoming', label: 'Upcoming', hint: 'Every booked session that has not started yet.' },
+  {
+    value: 'past',
+    label: 'Past',
+    hint: 'Every session that is over: how it ended, who took part and how long it ran.',
+  },
+];
+
+const isTab = (value: string | null): value is SessionsTab =>
+  TABS.some((tab) => tab.value === value);
+
+/**
+ * The administrator's Sessions page: the live monitor (V2-047), upcoming bookings and past sessions,
+ * as three tabs. The tab is kept in the address (?tab=upcoming), so the dashboard can link straight
+ * to one and a page refresh stays on it.
+ */
+export function SessionsPage({ openSocket }: Props) {
+  const [params, setParams] = useSearchParams();
+  const tab: SessionsTab = isTab(params.get('tab')) ? (params.get('tab') as SessionsTab) : 'live';
+
+  return (
+    <main className="ad-page" style={{ width: '100%', maxWidth: '100%' }}>
+      <header className="ad-title">
+        <h1>Sessions</h1>
+        <p>{TABS.find((t) => t.value === tab)?.hint}</p>
+      </header>
+
+      <div className="sessions-tabs" role="tablist" aria-label="Which sessions">
+        {TABS.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={tab === option.value}
+            className="sessions-tab"
+            onClick={() =>
+              setParams(option.value === 'live' ? {} : { tab: option.value }, { replace: true })
+            }
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'live' ? (
+        <LiveMonitor openSocket={openSocket} />
+      ) : tab === 'upcoming' ? (
+        <UpcomingSessionsTab />
+      ) : (
+        <PastSessionsTab />
+      )}
     </main>
   );
 }
