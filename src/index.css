@@ -93,7 +93,6 @@ body {
   .hero-title {
     font-size: 2rem !important; /* Prevent huge text on mobile */
   }
-  .landing-hero img,
   .hero-image {
     width: 100% !important;
     max-width: 100% !important;
