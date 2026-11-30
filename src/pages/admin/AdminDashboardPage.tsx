@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
+  Search,
+  X,
   Calendar,
   Bell,
   ChevronDown,
@@ -17,7 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { TablePagination } from '../../components/TablePagination';
-import { formatAdminDateTime } from '../../lib/adminFormatting';
+import { formatAdminDateTime, formatAdminRole } from '../../lib/adminFormatting';
 import {
   fetchAdminSummary,
   fetchSessionActivity,
@@ -41,11 +43,21 @@ import {
   markNotificationRead,
   type AppNotification,
 } from '../../services/notifications';
+import { fetchAllAdminUsers, type AdminUser } from '../../services/adminUsers';
+import { fetchInstitutions, type Institution } from '../../services/institutions';
+import { fetchLiveSessions, matchesSearch, type LiveSession } from '../../services/adminSessions';
 import { useNavigate } from 'react-router-dom';
 import { useInterval } from '../../features/community/useInterval';
 import './AdminDashboardPage.css';
 
 const UPCOMING_PAGE_SIZE = 5;
+
+interface DashboardSearchResults {
+  users: AdminUser[];
+  institutions: Institution[];
+  sessions: LiveSession[];
+  failedGroups: number;
+}
 
 const KPI_META = [
   {
@@ -137,6 +149,32 @@ const REASON_LABEL = {
   outside_hours: 'Outside working hours',
 } as const;
 
+function SearchResultGroup({
+  title,
+  count,
+  onMore,
+  children,
+}: {
+  title: string;
+  count: number;
+  onMore: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <section className="ad-search-results__group">
+      <div className="ad-search-results__group-head">
+        <strong>
+          {title} ({count})
+        </strong>
+        <button type="button" onClick={onMore}>
+          View all
+        </button>
+      </div>
+      <div className="ad-search-results__items">{children}</div>
+    </section>
+  );
+}
+
 export function AdminDashboardPage() {
   const { session } = useAuth();
   const navigate = useNavigate();
@@ -160,6 +198,10 @@ export function AdminDashboardPage() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [bellOpen, setBellOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement | null>(null);
+  const [query, setQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<DashboardSearchResults | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const searchRef = useRef<HTMLDivElement | null>(null);
 
   const [upcomingPage, setUpcomingPage] = useState(1);
 
@@ -213,6 +255,72 @@ export function AdminDashboardPage() {
   }, [loadAvailability]);
 
   useInterval(loadAvailability, 20000);
+
+  const submitSearch = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const term = query.trim();
+    if (!term) return;
+
+    setSearchLoading(true);
+    setSearchResults(null);
+    const needle = term.toLowerCase();
+    const [usersResult, institutionsResult, sessionsResult] = await Promise.allSettled([
+      fetchAllAdminUsers({ search: term }),
+      fetchInstitutions(),
+      fetchLiveSessions(),
+    ]);
+
+    const users = usersResult.status === 'fulfilled' ? usersResult.value : [];
+    const institutions =
+      institutionsResult.status === 'fulfilled'
+        ? institutionsResult.value.filter((institution) =>
+            [
+              institution.name,
+              institution.registrationNumber,
+              institution.email,
+              institution.phone,
+              institution.address,
+              institution.sector,
+            ].some((value) => value.toLowerCase().includes(needle)),
+          )
+        : [];
+    const sessions =
+      sessionsResult.status === 'fulfilled'
+        ? sessionsResult.value.filter(
+            (session) =>
+              matchesSearch(session, term) ||
+              session.session_type.toLowerCase().includes(needle) ||
+              session.status_label.toLowerCase().includes(needle),
+          )
+        : [];
+
+    setSearchResults({
+      users,
+      institutions,
+      sessions,
+      failedGroups: [usersResult, institutionsResult, sessionsResult].filter(
+        (result) => result.status === 'rejected',
+      ).length,
+    });
+    setSearchLoading(false);
+  };
+
+  const openSearchCategory = (category: 'users' | 'institutions' | 'sessions') => {
+    const term = query.trim();
+    navigate(`/dashboard/admin/${category}?search=${encodeURIComponent(term)}`);
+    setSearchResults(null);
+  };
+
+  useEffect(() => {
+    if (!searchResults) return;
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setSearchResults(null);
+      }
+    };
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    return () => document.removeEventListener('mousedown', closeOnOutsideClick);
+  }, [searchResults]);
 
   // Close notification panel when clicking outside it
   useEffect(() => {
@@ -305,6 +413,126 @@ export function AdminDashboardPage() {
     <div className="ad-page">
       {/* Top bar */}
       <div className="ad-topbar">
+        <div className="ad-search-wrap" ref={searchRef}>
+          <form className="ad-search" onSubmit={(event) => void submitSearch(event)}>
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search users, institutions or live sessions"
+              aria-label="Search users, institutions or live sessions"
+              aria-expanded={searchLoading || searchResults !== null}
+              aria-controls="admin-dashboard-search-results"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setSearchResults(null);
+              }}
+            />
+            <button type="submit" aria-label="Search" disabled={!query.trim() || searchLoading}>
+              <Search size={16} />
+            </button>
+          </form>
+
+          {(searchLoading || searchResults) && (
+            <div
+              className="ad-search-results"
+              id="admin-dashboard-search-results"
+              role="region"
+              aria-label="Dashboard search results"
+              aria-live="polite"
+            >
+              <div className="ad-search-results__head">
+                <strong>{searchLoading ? 'Searching…' : `Results for “${query.trim()}”`}</strong>
+                <button
+                  type="button"
+                  aria-label="Close search results"
+                  onClick={() => setSearchResults(null)}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              {searchResults && (
+                <>
+                  {searchResults.failedGroups > 0 && (
+                    <p className="ad-search-results__notice">
+                      Some result groups could not be loaded.
+                    </p>
+                  )}
+                  {searchResults.users.length > 0 && (
+                    <SearchResultGroup
+                      title="Users"
+                      count={searchResults.users.length}
+                      onMore={() => openSearchCategory('users')}
+                    >
+                      {searchResults.users.slice(0, 4).map((user) => (
+                        <button
+                          key={user.id}
+                          type="button"
+                          onClick={() => openSearchCategory('users')}
+                        >
+                          <strong>{user.name}</strong>
+                          <small>
+                            {formatAdminRole(user.role)} · {user.email}
+                          </small>
+                        </button>
+                      ))}
+                    </SearchResultGroup>
+                  )}
+                  {searchResults.institutions.length > 0 && (
+                    <SearchResultGroup
+                      title="Institutions"
+                      count={searchResults.institutions.length}
+                      onMore={() => openSearchCategory('institutions')}
+                    >
+                      {searchResults.institutions.slice(0, 4).map((institution) => (
+                        <button
+                          key={institution.id}
+                          type="button"
+                          onClick={() => openSearchCategory('institutions')}
+                        >
+                          <strong>{institution.name}</strong>
+                          <small>{institution.registrationNumber || institution.email}</small>
+                        </button>
+                      ))}
+                    </SearchResultGroup>
+                  )}
+                  {searchResults.sessions.length > 0 && (
+                    <SearchResultGroup
+                      title="Live sessions"
+                      count={searchResults.sessions.length}
+                      onMore={() => openSearchCategory('sessions')}
+                    >
+                      {searchResults.sessions.slice(0, 4).map((liveSession) => (
+                        <button
+                          key={liveSession.id}
+                          type="button"
+                          onClick={() => openSearchCategory('sessions')}
+                        >
+                          <strong>
+                            #{liveSession.id} · {liveSession.requester.name}
+                          </strong>
+                          <small>
+                            {liveSession.interpreter?.name ?? 'Unassigned'} · {liveSession.sector}
+                          </small>
+                        </button>
+                      ))}
+                    </SearchResultGroup>
+                  )}
+                  {searchResults.users.length +
+                    searchResults.institutions.length +
+                    searchResults.sessions.length ===
+                    0 &&
+                    searchResults.failedGroups === 0 && (
+                      <p className="ad-search-results__empty">
+                        No users, institutions, or live sessions match your search.
+                      </p>
+                    )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+
         <div className="ad-actions">
           {/* Notifications */}
           <div className="ad-bell-wrap" ref={bellRef}>

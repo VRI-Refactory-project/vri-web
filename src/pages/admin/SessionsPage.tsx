@@ -1,5 +1,6 @@
 // src/pages/admin/SessionsPage.tsx
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { useInterval } from '../../features/community/useInterval';
 import {
@@ -76,11 +77,12 @@ interface Props {
  * what is said in a call is never shown.
  */
 export function SessionsPage({ openSocket = openLiveSessionsSocket }: Props) {
+  const [searchParams] = useSearchParams();
   const [stats, setStats] = useState<LiveStats | null>(null);
   const [sessions, setSessions] = useState<LiveSession[] | null>(null);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<LiveFilter>('all');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [liveConnected, setLiveConnected] = useState(false);
   // The row whose "flag for follow-up" form is open, and its note.
   const [flagging, setFlagging] = useState<number | null>(null);

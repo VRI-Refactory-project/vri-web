@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Building2,
   Check,
@@ -541,10 +541,11 @@ function ConfirmDialog({
 
 export function InstitutionAccountsPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [statusFilter, setStatusFilter] = useState<'all' | InstitutionStatus>('all');
   const [sectorFilter, setSectorFilter] = useState<'all' | InstitutionSector>('all');
   const [page, setPage] = useState(1);

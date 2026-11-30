@@ -371,12 +371,17 @@ body {
   /* 5. Keep the remaining admin dashboard actions aligned without placeholder controls */
   .ad-topbar {
     flex-direction: row !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: flex-end !important;
   }
+  .ad-search-wrap {
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+  }
   .ad-actions {
     justify-content: flex-end !important;
-    width: auto !important;
+    width: 100% !important;
   }
 
   /* 6. Force ALL grids to single column so nothing goes left */

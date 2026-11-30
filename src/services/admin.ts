@@ -333,7 +333,7 @@ export async function fetchInterpreterMetrics(
       specialisation:
         formatAdminSpecialisations(
           item.specialisations ?? item.specialisation,
-          item.specialisation_other,
+          item.specialisation_other ?? '',
         ) || 'Not specified',
       averageRating: item.average_rating,
       ratingCount: item.rating_count,

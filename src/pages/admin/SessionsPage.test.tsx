@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LiveSessionsEvents } from '../../features/admin/liveSessionsSocket';
 import {
@@ -77,7 +78,11 @@ function fakeSocket() {
 async function show(sessions = [row(), waiting]) {
   vi.mocked(fetchLiveSessions).mockResolvedValue(sessions);
   const { socket, open } = fakeSocket();
-  render(<SessionsPage openSocket={open} />);
+  render(
+    <MemoryRouter initialEntries={['/dashboard/admin/sessions']}>
+      <SessionsPage openSocket={open} />
+    </MemoryRouter>,
+  );
   await screen.findAllByTestId('live-session');
   return socket;
 }

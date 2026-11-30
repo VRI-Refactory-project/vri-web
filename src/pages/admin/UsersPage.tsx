@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Download, Search, Pencil, Check, Trash2, XCircle, RotateCcw } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useSearchParams } from 'react-router-dom';
 import { formatAdminDate, formatAdminRole } from '../../lib/adminFormatting';
 import {
   fetchAllAdminUsers,
@@ -22,12 +23,13 @@ const PAGE_SIZE = 10;
 
 export function UsersPage() {
   const { session } = useAuth();
+  const [searchParams] = useSearchParams();
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [totalUsers, setTotalUsers] = useState(0);
   const [error, setError] = useState('');
 
   // Filter states
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [type, setType] = useState('all-types');
   const [status, setStatus] = useState('all-statuses');
   const [range, setRange] = useState('all-time');
