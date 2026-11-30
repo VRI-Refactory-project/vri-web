@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { needsEmailVerification } from '../features/auth/emailGate';
 import { useAuth } from '../hooks/useAuth';
+import { WebPushSync } from '../features/notifications/WebPushSync';
 import { SessionCheckScreen } from './SessionCheckScreen';
 import type { Role } from '../types';
 
@@ -39,5 +40,10 @@ export function ProtectedRoute({
     const next = `${location.pathname}${location.search}`;
     return <Navigate to="/verify-email" replace state={{ next }} />;
   }
-  return <Outlet />;
+  return (
+    <>
+      <WebPushSync userId={session.user.id} />
+      <Outlet />
+    </>
+  );
 }
