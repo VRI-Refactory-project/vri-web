@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Download, Search, Pencil, Check, Trash2, XCircle, RotateCcw } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useSearchParams } from 'react-router-dom';
+import { formatAdminDate, formatAdminRole } from '../../lib/adminFormatting';
 import {
   fetchAllAdminUsers,
   fetchAdminUsersPage,
@@ -21,12 +23,13 @@ const PAGE_SIZE = 10;
 
 export function UsersPage() {
   const { session } = useAuth();
+  const [searchParams] = useSearchParams();
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [totalUsers, setTotalUsers] = useState(0);
   const [error, setError] = useState('');
 
   // Filter states
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [type, setType] = useState('all-types');
   const [status, setStatus] = useState('all-statuses');
   const [range, setRange] = useState('all-time');
@@ -99,17 +102,6 @@ export function UsersPage() {
     }
   };
 
-  const formatDate = (value: string | null | undefined) => {
-    if (!value) return '—';
-    const d = new Date(value);
-    if (isNaN(d.getTime())) return '—';
-    return d.toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-  };
-
   const statusBadgeStyle = (status: string) => {
     const s = status.toLowerCase();
     if (s === 'verified') return { background: '#dcfce7', color: '#15803d' };
@@ -131,11 +123,11 @@ export function UsersPage() {
       const headers = ['Name', 'Role', 'Verification Status', 'Email', 'Phone', 'Registered At'];
       const rows = exportUsers.map((u) => [
         `"${u.name}"`,
-        `"${u.role}"`,
+        `"${formatAdminRole(u.role)}"`,
         `"${u.verificationStatus}"`,
         `"${u.email}"`,
         `"${u.phone || ''}"`,
-        `"${formatDate(u.registeredAt)}"`,
+        `"${formatAdminDate(u.registeredAt)}"`,
       ]);
 
       const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
@@ -428,7 +420,7 @@ export function UsersPage() {
                     <td data-card-primary>
                       <strong>{u.name}</strong>
                     </td>
-                    <td data-label="Type">{u.role}</td>
+                    <td data-label="Type">{formatAdminRole(u.role)}</td>
                     <td data-label="Verification status">
                       <span
                         style={{
@@ -451,8 +443,8 @@ export function UsersPage() {
                       {u.email}
                       {u.phone ? ` · ${u.phone}` : ''}
                     </td>
-                    <td data-label="Registered">{formatDate(u.registeredAt)}</td>
-                    <td data-label="Last active">{formatDate(u.lastActive)}</td>
+                    <td data-label="Registered">{formatAdminDate(u.registeredAt)}</td>
+                    <td data-label="Last active">{formatAdminDate(u.lastActive)}</td>
                     <td data-card-actions>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <button

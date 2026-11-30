@@ -205,6 +205,12 @@
   overflow-wrap: anywhere;
 }
 
+.audit-row__text time {
+  color: #6f7696;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
 /* 👇 New Icon Styles */
 .audit-icon {
   display: flex;

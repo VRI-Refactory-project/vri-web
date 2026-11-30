@@ -86,11 +86,11 @@ function fakeSocket() {
   return { socket, open };
 }
 
-async function show(sessions = [row(), waiting]) {
+async function show(sessions = [row(), waiting], path = '/dashboard/admin/sessions') {
   vi.mocked(fetchLiveSessions).mockResolvedValue(sessions);
   const { socket, open } = fakeSocket();
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <SessionsPage openSocket={open} />
     </MemoryRouter>,
   );
@@ -175,6 +175,14 @@ describe('SessionsPage (V2-047 live monitor)', () => {
     await user.clear(search);
     await user.type(search, 'nobody');
     expect(screen.getByText('No live sessions match your search.')).toBeInTheDocument();
+  });
+
+  it('initializes the live search from the URL', async () => {
+    await show([row(), waiting], '/dashboard/admin/sessions?search=peter');
+
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toHaveTextContent('#13');
+    expect(screen.getByRole('searchbox', { name: 'Search live sessions' })).toHaveValue('peter');
   });
 
   it('marks a call for follow-up with a note', async () => {

@@ -10,7 +10,8 @@ export interface InterpreterRow {
   phoneNumber: string;
   email: string;
   status: VerificationStatus;
-  specialisation: string | null;
+  specialisations: string[];
+  specialisationOther: string;
   certificationCount: number;
   createdAt: string;
 }
@@ -47,7 +48,9 @@ interface ApiRow {
   phone_number: string;
   email: string | null;
   verification_status: VerificationStatus;
-  specialisation: string | null;
+  specialisation?: string | string[] | null;
+  specialisations?: string | string[] | null;
+  specialisation_other?: string | null;
   certification_count: number;
   created_at: string;
 }
@@ -81,10 +84,16 @@ const toRow = (r: ApiRow): InterpreterRow => ({
   phoneNumber: r.phone_number,
   email: r.email ?? '',
   status: r.verification_status,
-  specialisation: r.specialisation,
+  specialisations: normaliseSpecialisations(r.specialisations ?? r.specialisation),
+  specialisationOther: r.specialisation_other ?? '',
   certificationCount: r.certification_count,
   createdAt: r.created_at,
 });
+
+function normaliseSpecialisations(value: string | string[] | null | undefined): string[] {
+  const values = Array.isArray(value) ? value : value ? value.split(/[,;|]/) : [];
+  return values.map((item) => item.trim()).filter(Boolean);
+}
 
 const toDetail = (r: ApiDetail): InterpreterDetail => ({
   ...toRow(r),

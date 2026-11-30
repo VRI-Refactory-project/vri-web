@@ -29,18 +29,8 @@ import {
   type VerificationStage,
 } from '../../services/institutions';
 import { describeError } from '../../services/api';
+import { formatAdminDate } from '../../lib/adminFormatting';
 import './InstitutionReviewPage.css';
-
-function formatDate(iso: string) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(d);
-}
 
 const STATUS_LABEL: Record<InstitutionStatus, string> = {
   approved: 'Approved',
@@ -228,7 +218,7 @@ export function InstitutionReviewPage() {
                         {[
                           document.type,
                           document.issuingAuthority,
-                          document.uploadedAt && `Uploaded ${formatDate(document.uploadedAt)}`,
+                          document.uploadedAt && `Uploaded ${formatAdminDate(document.uploadedAt)}`,
                         ]
                           .filter(Boolean)
                           .join(' · ') || 'Submitted document'}
@@ -268,7 +258,9 @@ export function InstitutionReviewPage() {
               <div>
                 <small>Founded date</small>
                 <strong>
-                  {institution.foundedDate ? formatDate(institution.foundedDate) : 'Not provided'}
+                  {institution.foundedDate
+                    ? formatAdminDate(institution.foundedDate)
+                    : 'Not provided'}
                 </strong>
               </div>
               <div>
@@ -371,12 +363,14 @@ export function InstitutionReviewPage() {
             <div className="ir-contact-foot">
               <div>
                 <small>Registration date</small>
-                <strong>{formatDate(institution.createdAt)}</strong>
+                <strong>{formatAdminDate(institution.createdAt)}</strong>
               </div>
               <div>
                 <small>Last active</small>
                 <strong>
-                  {institution.lastActive ? formatDate(institution.lastActive) : 'Not recorded'}
+                  {institution.lastActive
+                    ? formatAdminDate(institution.lastActive)
+                    : 'Not recorded'}
                 </strong>
               </div>
               <div>

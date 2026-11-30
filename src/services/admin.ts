@@ -1,4 +1,5 @@
 import { ApiError, api } from './api';
+import { formatAdminSpecialisations } from '../lib/adminFormatting';
 
 /* ---------- Summary (existing endpoint) ---------- */
 export interface AdminDashboardSummary {
@@ -233,7 +234,9 @@ export interface InterpreterMetrics {
 interface ApiInterpreterRow {
   interpreter_id: number;
   interpreter_name: string;
-  specialisation: string | null;
+  specialisation?: string | string[] | null;
+  specialisations?: string | string[] | null;
+  specialisation_other?: string | null;
   average_rating: number | null;
   rating_count: number;
   completed_sessions: number;
@@ -327,7 +330,11 @@ export async function fetchInterpreterMetrics(
     interpreters: rows.map((item) => ({
       interpreterId: item.interpreter_id,
       interpreterName: item.interpreter_name,
-      specialisation: item.specialisation ?? 'Not specified',
+      specialisation:
+        formatAdminSpecialisations(
+          item.specialisations ?? item.specialisation,
+          item.specialisation_other ?? '',
+        ) || 'Not specified',
       averageRating: item.average_rating,
       ratingCount: item.rating_count,
       completedSessions: item.completed_sessions,

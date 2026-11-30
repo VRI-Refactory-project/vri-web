@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, Star, Video, MessageSquare } from 'lucide-react';
 import { describeError } from '../../services/api';
+import { formatAdminDate, formatAdminMonth } from '../../lib/adminFormatting';
 import {
   fetchInterpreterMetrics,
   type InterpreterMetrics,
@@ -120,7 +121,7 @@ export function InterpreterPerformancePage() {
               <div className="ipm-trends">
                 {trend.map((point) => (
                   <div className="ipm-trend" key={point.month}>
-                    <span>{point.month}</span>
+                    <span>{formatAdminMonth(point.month)}</span>
                     <div className="ipm-track">
                       <i
                         style={{
@@ -225,7 +226,7 @@ export function InterpreterPerformancePage() {
                   <article key={item.id}>
                     <div>
                       <strong>{item.interpreterName}</strong>
-                      <span>{new Date(item.sessionDate).toLocaleDateString()}</span>
+                      <span>{formatAdminDate(item.sessionDate)}</span>
                       <b>{item.rating} / 5</b>
                     </div>
                     <p>{item.comment || 'No written comment provided.'}</p>
