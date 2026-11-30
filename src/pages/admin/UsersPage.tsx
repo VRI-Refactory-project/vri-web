@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Download, Search, Pencil, Check, Trash2, XCircle, RotateCcw } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { formatAdminDate } from '../../lib/adminFormatting';
+import { formatAdminDate, formatAdminRole } from '../../lib/adminFormatting';
 import {
   fetchAllAdminUsers,
   fetchAdminUsersPage,
@@ -121,7 +121,7 @@ export function UsersPage() {
       const headers = ['Name', 'Role', 'Verification Status', 'Email', 'Phone', 'Registered At'];
       const rows = exportUsers.map((u) => [
         `"${u.name}"`,
-        `"${u.role}"`,
+        `"${formatAdminRole(u.role)}"`,
         `"${u.verificationStatus}"`,
         `"${u.email}"`,
         `"${u.phone || ''}"`,
@@ -418,7 +418,7 @@ export function UsersPage() {
                     <td data-card-primary>
                       <strong>{u.name}</strong>
                     </td>
-                    <td data-label="Type">{u.role}</td>
+                    <td data-label="Type">{formatAdminRole(u.role)}</td>
                     <td data-label="Verification status">
                       <span
                         style={{

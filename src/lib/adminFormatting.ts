@@ -57,3 +57,54 @@ export function formatAdminMonth(value: string): string {
   const date = new Date(Number(match[1]), Number(match[2]) - 1, 1);
   return new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' }).format(date);
 }
+
+export function formatAdminRole(value: string): string {
+  const role = value.trim().toLowerCase();
+  const labels: Record<string, string> = {
+    deaf: 'DHH User',
+    deaf_hoh: 'DHH User',
+    interpreter: 'Interpreter',
+    institution: 'Institution',
+    admin: 'Admin',
+  };
+  return (
+    labels[role] ??
+    role
+      .split(/[_\s-]+/)
+      .filter(Boolean)
+      .map((word) => word[0].toUpperCase() + word.slice(1))
+      .join(' ')
+  );
+}
+
+export function formatAdminSpecialisation(value: string, other = ''): string {
+  const normalized = value.trim().toUpperCase();
+  if (normalized === 'OTHER' && other.trim()) return other.trim();
+
+  const labels: Record<string, string> = {
+    GENERAL: 'General',
+    MEDICAL: 'Medical',
+    LEGAL: 'Legal',
+    OTHER: 'Other',
+  };
+  return (
+    labels[normalized] ??
+    value
+      .trim()
+      .split(/[_\s-]+/)
+      .filter(Boolean)
+      .map((word) => word[0].toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ')
+  );
+}
+
+export function formatAdminSpecialisations(
+  values: string | string[] | null | undefined,
+  other = '',
+): string {
+  const list = Array.isArray(values) ? values : values ? values.split(/[,;|]/) : [];
+  return list
+    .map((value) => formatAdminSpecialisation(value, other))
+    .filter(Boolean)
+    .join(', ');
+}

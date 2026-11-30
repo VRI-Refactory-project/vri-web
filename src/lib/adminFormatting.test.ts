@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatAdminDate, formatAdminDateTime, formatAdminMonth } from './adminFormatting';
+import {
+  formatAdminDate,
+  formatAdminDateTime,
+  formatAdminMonth,
+  formatAdminRole,
+  formatAdminSpecialisation,
+  formatAdminSpecialisations,
+} from './adminFormatting';
 
 describe('admin date formatting', () => {
   it('uses the shared day, abbreviated month and year format', () => {
@@ -14,5 +21,15 @@ describe('admin date formatting', () => {
   it('formats rating trend months consistently', () => {
     expect(formatAdminMonth('2026-01')).toBe('Jan 2026');
     expect(formatAdminMonth('unknown')).toBe('unknown');
+  });
+
+  it('uses consistent role and specialisation labels', () => {
+    expect(formatAdminRole('deaf')).toBe('DHH User');
+    expect(formatAdminRole('deaf_hoh')).toBe('DHH User');
+    expect(formatAdminRole('institution')).toBe('Institution');
+    expect(formatAdminSpecialisation('MEDICAL')).toBe('Medical');
+    expect(formatAdminSpecialisation('OTHER', 'Farming')).toBe('Farming');
+    expect(formatAdminSpecialisations(['GENERAL', 'LEGAL'])).toBe('General, Legal');
+    expect(formatAdminSpecialisations('MEDICAL, GENERAL')).toBe('Medical, General');
   });
 });

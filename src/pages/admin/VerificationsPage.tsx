@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { describeError } from '../../services/api';
-import { formatAdminDate } from '../../lib/adminFormatting';
+import { formatAdminDate, formatAdminSpecialisations } from '../../lib/adminFormatting';
 import {
   listInterpreters,
   type InterpreterRow,
@@ -144,7 +144,10 @@ export function VerificationsPage() {
                     <div className="vp-who">
                       <strong>{r.fullName}</strong>
                       <small>
-                        {[r.specialisation, `Submitted ${formatAdminDate(r.createdAt)}`]
+                        {[
+                          formatAdminSpecialisations(r.specialisations, r.specialisationOther),
+                          `Submitted ${formatAdminDate(r.createdAt)}`,
+                        ]
                           .filter(Boolean)
                           .join(' · ')}
                       </small>

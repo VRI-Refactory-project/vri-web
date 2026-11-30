@@ -5,7 +5,7 @@ import './CredentialReviewPage.css';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useAuth } from '../../hooks/useAuth';
 import { describeError } from '../../services/api';
-import { formatAdminDate } from '../../lib/adminFormatting';
+import { formatAdminDate, formatAdminSpecialisations } from '../../lib/adminFormatting';
 import {
   certificateBlobUrl,
   decideInterpreter,
@@ -263,7 +263,13 @@ export function CredentialReviewPage() {
             <div className="crp-applicant-details">
               <DetailRow label="Email" value={detail.email || 'Not given'} />
               <DetailRow label="Phone" value={detail.phoneNumber} />
-              <DetailRow label="Specialisation" value={detail.specialisation || 'Not given'} />
+              <DetailRow
+                label="Specialisation"
+                value={
+                  formatAdminSpecialisations(detail.specialisations, detail.specialisationOther) ||
+                  'Not given'
+                }
+              />
               <DetailRow label="Registered" value={formatAdminDate(detail.createdAt)} />
             </div>
           </section>

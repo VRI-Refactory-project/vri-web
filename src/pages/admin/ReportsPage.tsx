@@ -10,7 +10,7 @@ import {
   type UsageReport,
 } from '../../services/adminReports';
 import { describeError } from '../../services/api';
-import { formatAdminDate } from '../../lib/adminFormatting';
+import { formatAdminDate, formatAdminSpecialisation } from '../../lib/adminFormatting';
 import './ReportsPage.css';
 import { exportReportCsv, exportReportExcel, previewReportPdf } from '../../services/reportExports';
 
@@ -29,13 +29,6 @@ const STATUS_LABELS: Record<string, string> = {
   COMPLETED: 'Completed',
   CANCELLED: 'Cancelled',
   FAILED: 'Nobody available',
-};
-
-const SPECIALISATION_LABELS: Record<string, string> = {
-  GENERAL: 'General',
-  MEDICAL: 'Medical',
-  LEGAL: 'Legal',
-  OTHER: 'Other',
 };
 
 /** What was last loaded, and for which tab and range, so a slow answer never shows under the wrong tab. */
@@ -246,7 +239,7 @@ function UsageView({ report }: { report: UsageReport }) {
           </header>
           <BarList
             rows={report.bySpecialisation.map((row) => ({
-              label: SPECIALISATION_LABELS[row.specialisation] ?? row.specialisation,
+              label: formatAdminSpecialisation(row.specialisation),
               value: row.count,
             }))}
           />
