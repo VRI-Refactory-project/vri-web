@@ -50,6 +50,7 @@ export function StaffProfilePage() {
 
   // Edit form
   const [form, setForm] = useState({ fullName: '', department: '', role: 'Staff' as string });
+  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string>();
   const [saved, setSaved] = useState(false);
@@ -113,12 +114,19 @@ export function StaffProfilePage() {
         }),
       );
       setSaved(true);
+      setEditing(false);
     } catch (err) {
       // e.g. "Your institution must keep at least one active administrator."
       setSaveError(describeError(err));
     } finally {
       setSaving(false);
     }
+  };
+
+  const cancelEdit = () => {
+    if (person) showPerson(person);
+    setSaveError(undefined);
+    setEditing(false);
   };
 
   const changeAccess = async (action: typeof revokeStaff) => {
@@ -194,92 +202,127 @@ export function StaffProfilePage() {
           </p>
         </section>
 
-        {/* Edit */}
+        {/* Staff member: plain text until Edit profile is clicked */}
         <section className="sp-card" aria-labelledby="sp-edit-title">
-          <h2 id="sp-edit-title">Edit staff member</h2>
-          <form onSubmit={onSave} noValidate>
-            <div className="sp-field">
-              <label htmlFor="sp-fullName">Full name</label>
-              <input
-                id="sp-fullName"
-                type="text"
-                value={form.fullName}
-                onChange={(e) => {
-                  setForm((f) => ({ ...f, fullName: e.target.value }));
-                  setSaved(false);
-                }}
-                aria-invalid={errors.fullName ? true : undefined}
-                aria-describedby={errors.fullName ? 'sp-fullName-error' : undefined}
-                className={errors.fullName ? 'sp-input sp-input--error' : 'sp-input'}
-              />
-              {errors.fullName && (
-                <p className="sp-field-error" id="sp-fullName-error">
-                  {errors.fullName}
+          <h2 id="sp-edit-title">{editing ? 'Edit staff member' : 'Staff member'}</h2>
+
+          {saved && (
+            <p className="sp-success" role="status">
+              Changes saved.
+            </p>
+          )}
+
+          {editing ? (
+            <form onSubmit={onSave} noValidate>
+              <div className="sp-field">
+                <label htmlFor="sp-fullName">Full name</label>
+                <input
+                  id="sp-fullName"
+                  type="text"
+                  value={form.fullName}
+                  onChange={(e) => {
+                    setForm((f) => ({ ...f, fullName: e.target.value }));
+                    setSaved(false);
+                  }}
+                  aria-invalid={errors.fullName ? true : undefined}
+                  aria-describedby={errors.fullName ? 'sp-fullName-error' : undefined}
+                  className={errors.fullName ? 'sp-input sp-input--error' : 'sp-input'}
+                />
+                {errors.fullName && (
+                  <p className="sp-field-error" id="sp-fullName-error">
+                    {errors.fullName}
+                  </p>
+                )}
+              </div>
+
+              <div className="sp-field">
+                <label htmlFor="sp-department">Department</label>
+                <div className="sp-select-wrap">
+                  <select
+                    id="sp-department"
+                    className="sp-input"
+                    value={form.department}
+                    onChange={(e) => {
+                      setForm((f) => ({ ...f, department: e.target.value }));
+                      setSaved(false);
+                    }}
+                  >
+                    <option value="">No department</option>
+                    {departments.map((d) => (
+                      <option key={d.id} value={d.name}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={16} className="sp-select-icon" />
+                </div>
+              </div>
+
+              <div className="sp-field">
+                <label htmlFor="sp-role">Role</label>
+                <div className="sp-select-wrap">
+                  <select
+                    id="sp-role"
+                    className="sp-input"
+                    value={form.role}
+                    onChange={(e) => {
+                      setForm((f) => ({ ...f, role: e.target.value }));
+                      setSaved(false);
+                    }}
+                  >
+                    {ROLES.map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={16} className="sp-select-icon" />
+                </div>
+                <p className="sp-hint">Admins can also manage staff accounts.</p>
+              </div>
+
+              {saveError && (
+                <p className="sp-alert" role="alert">
+                  {saveError}
                 </p>
               )}
-            </div>
 
-            <div className="sp-field">
-              <label htmlFor="sp-department">Department</label>
-              <div className="sp-select-wrap">
-                <select
-                  id="sp-department"
-                  className="sp-input"
-                  value={form.department}
-                  onChange={(e) => {
-                    setForm((f) => ({ ...f, department: e.target.value }));
-                    setSaved(false);
-                  }}
+              <div className="sp-actions">
+                <button
+                  type="button"
+                  className="sp-btn sp-btn--outline"
+                  onClick={cancelEdit}
+                  disabled={saving}
                 >
-                  <option value="">No department</option>
-                  {departments.map((d) => (
-                    <option key={d.id} value={d.name}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={16} className="sp-select-icon" />
+                  Cancel
+                </button>
+                <button type="submit" className="sp-btn sp-btn--primary" disabled={saving}>
+                  {saving ? 'Saving…' : 'Save changes'}
+                </button>
               </div>
-            </div>
-
-            <div className="sp-field">
-              <label htmlFor="sp-role">Role</label>
-              <div className="sp-select-wrap">
-                <select
-                  id="sp-role"
-                  className="sp-input"
-                  value={form.role}
-                  onChange={(e) => {
-                    setForm((f) => ({ ...f, role: e.target.value }));
-                    setSaved(false);
-                  }}
-                >
-                  {ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={16} className="sp-select-icon" />
-              </div>
-              <p className="sp-hint">Admins can also manage staff accounts.</p>
-            </div>
-
-            {saveError && (
-              <p className="sp-alert" role="alert">
-                {saveError}
-              </p>
-            )}
-            {saved && (
-              <p className="sp-success" role="status">
-                Changes saved.
-              </p>
-            )}
-
-            <button type="submit" className="sp-btn sp-btn--primary" disabled={saving}>
-              {saving ? 'Saving…' : 'Save changes'}
-            </button>
-          </form>
+            </form>
+          ) : (
+            <>
+              <dl className="sp-details">
+                <dt>Full name</dt>
+                <dd>{person.name}</dd>
+                <dt>Department</dt>
+                <dd>{person.department || 'No department'}</dd>
+                <dt>Role</dt>
+                <dd>{person.role}</dd>
+              </dl>
+              <button
+                type="button"
+                className="sp-btn sp-btn--primary"
+                onClick={() => {
+                  setSaved(false);
+                  setEditing(true);
+                }}
+              >
+                Edit profile
+              </button>
+            </>
+          )}
         </section>
 
         {/* Access */}

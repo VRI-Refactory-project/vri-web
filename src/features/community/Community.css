@@ -95,20 +95,23 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 12px;
 }
 .cm-person {
   display: flex;
   align-items: center;
   gap: 12px;
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
   padding: 14px;
   background: #fff;
   border: 1px solid #ece9f7;
   border-radius: 16px;
 }
 .cm-person-text {
-  flex: 1;
+  flex: 0 0 auto;
   min-width: 0;
 }
 .cm-person-text strong,
@@ -121,7 +124,7 @@
 .cm-person-text strong {
   overflow: visible;
   text-overflow: clip;
-  white-space: normal;
+  white-space: nowrap;
 }
 .cm-person-text small {
   color: #64748b;

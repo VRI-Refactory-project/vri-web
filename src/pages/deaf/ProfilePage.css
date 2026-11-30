@@ -509,6 +509,37 @@
   line-height: 1.5;
 }
 
+/* Viewing: the values show as plain text, with no box, border or background.
+   The boxed form fields only appear once the page is in edit mode. */
+.pr-page:not(.pr-page--editing) .pr-field > input,
+.pr-page:not(.pr-page--editing) .pr-field > select,
+.pr-page:not(.pr-page--editing) .pr-field > textarea,
+.pr-page:not(.pr-page--editing) .pr-input {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #0f172a;
+  -webkit-text-fill-color: #0f172a;
+  opacity: 1;
+  cursor: default;
+}
+.pr-page:not(.pr-page--editing) .pr-input input {
+  color: #0f172a;
+  -webkit-text-fill-color: #0f172a;
+  opacity: 1;
+  cursor: default;
+}
+.pr-page:not(.pr-page--editing) .pr-field > select {
+  appearance: none;
+  -webkit-appearance: none;
+}
+.pr-page:not(.pr-page--editing) .pr-field > textarea {
+  min-height: 0;
+  resize: none;
+}
+
 /* Viewing: the fields are disabled (same as the Deaf profile).
    Editing: the fields you can change turn white with a purple border. */
 .pr-page--editing .pr-field > input:not(:disabled),

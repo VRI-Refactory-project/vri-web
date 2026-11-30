@@ -803,3 +803,154 @@
   outline: 3px solid #d8b4fe;
   outline-offset: 2px;
 }
+
+/* ------------------------------------------------------------------
+   Phone layout of the control bar (like Google Meet): five round buttons across the bottom,
+   and everything else in a sheet that slides up from the More button.
+   ------------------------------------------------------------------ */
+.ls--call .cc.cc--compact {
+  align-self: stretch;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
+  border-radius: 1.75rem;
+}
+
+.cc__round {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #4a3a86;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* Muted, camera off, chat open: the button turns white so the state is easy to see. */
+.cc__round[aria-pressed='true'] {
+  background: #fff;
+  color: #2a1b5c;
+}
+
+.cc__round:focus-visible,
+.cc-sheet__item:focus-visible {
+  outline: 3px solid #d8b4fe;
+  outline-offset: 2px;
+}
+
+.cc__round--end {
+  width: 4.25rem;
+  border-radius: 999px;
+  background: #ef4444;
+}
+
+.cc-sheet__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(15, 10, 40, 0.55);
+}
+
+.cc-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 51;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 0.5rem 1rem;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: #2a1b5c;
+  color: #e8e4f8;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.cc-sheet__grab {
+  width: 2.5rem;
+  height: 0.3rem;
+  margin: 0.25rem auto 0.75rem;
+  border-radius: 999px;
+  background: #6f5fb0;
+}
+
+.cc-sheet h3 {
+  margin: 1rem 0 0.35rem;
+  padding: 0 0.75rem;
+  color: #b9b0e6;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cc-sheet__emoji {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0 0.25rem 0.6rem;
+}
+
+.cc-sheet__emoji button {
+  padding: 0.4rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cc-sheet__emoji button:active {
+  background: #4a3a86;
+}
+
+.cc-sheet__item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.85rem 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cc-sheet__item svg {
+  flex: none;
+}
+
+.cc-sheet__item:active,
+.cc-sheet__item.is-selected,
+.cc-sheet__item[aria-pressed='true'] {
+  background: #4a3a86;
+}
+
+.cc-sheet__item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cc-sheet__item--danger {
+  margin-top: 0.5rem;
+  color: #fecaca;
+}
+
+.cc-sheet__hint {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}

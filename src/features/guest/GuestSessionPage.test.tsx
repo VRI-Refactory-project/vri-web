@@ -147,7 +147,7 @@ describe('GuestSessionPage: how the hearing guest joins', () => {
 
     await user.click(screen.getByRole('button', { name: /leave call/i }));
 
-    expect(await screen.findByText(/you can close this tab/i)).toBeInTheDocument();
+    expect(await screen.findByText(/thank you for using signconnect/i)).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
@@ -158,7 +158,7 @@ describe('GuestSessionPage: how the hearing guest joins', () => {
 
     await user.click(screen.getByRole('button', { name: /leave call/i }));
 
-    expect(await screen.findByText(/you can close this tab/i)).toBeInTheDocument();
+    expect(await screen.findByText(/thank you for using signconnect/i)).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });

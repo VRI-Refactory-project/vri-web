@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CallControls } from './CallControls';
 import { ChatPanel } from './ChatPanel';
 
@@ -155,5 +155,125 @@ describe('ChatPanel', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: /Participants \(3\)/ }));
 
     expect(onToggleParticipants).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('CallControls on a phone', () => {
+  const originalMatchMedia = window.matchMedia;
+
+  beforeEach(() => {
+    // A small screen: the (max-width: 800px) query matches.
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+  });
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  const everything = {
+    ...base,
+    onLeave: vi.fn(),
+    onShareScreen: vi.fn(),
+    onPopOut: vi.fn(),
+    onPickQuality: vi.fn(),
+    onToggleChat: vi.fn(),
+    onToggleHand: vi.fn(),
+    onToggleParticipants: vi.fn(),
+  };
+
+  it('shows only mic, camera, chat, More and leave on the bar', () => {
+    render(<CallControls {...everything} />);
+
+    for (const name of ['Mute', 'Stop Video', 'Chat', 'More', 'Leave Call']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole('button', { name: /share screen/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /pop out/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^quality$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /live captions/i })).not.toBeInTheDocument();
+  });
+
+  it('keeps the other buttons under More and closes the sheet after one is used', async () => {
+    const onShareScreen = vi.fn();
+    render(<CallControls {...everything} onShareScreen={onShareScreen} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    const sheet = screen.getByRole('dialog', { name: 'More options' });
+    expect(sheet).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /live captions/i })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: /share screen/i }));
+
+    expect(onShareScreen).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('picks a video quality from the sheet', async () => {
+    const onPickQuality = vi.fn();
+    render(<CallControls {...everything} quality="auto" onPickQuality={onPickQuality} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('button', { name: /data saver/i }));
+
+    expect(onPickQuality).toHaveBeenCalledWith('data_saver');
+  });
+
+  it('closes the sheet with Escape', async () => {
+    render(<CallControls {...everything} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('leaves from the red button, and ends for everyone from the sheet', async () => {
+    const onLeave = vi.fn();
+    const onEnd = vi.fn();
+    render(<CallControls {...everything} onLeave={onLeave} onEnd={onEnd} canEnd />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Leave Call' }));
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(onEnd).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('button', { name: /end call for everyone/i }));
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('never offers to end the call for everyone to someone who cannot', async () => {
+    render(<CallControls {...everything} canEnd={false} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+
+    expect(
+      screen.queryByRole('button', { name: /end call for everyone/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('says Unmute and shows the unread count', () => {
+    render(<CallControls {...everything} micOn={false} unread={4} />);
+
+    expect(screen.getByRole('button', { name: 'Unmute' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByLabelText('4 unread messages')).toBeInTheDocument();
+  });
+
+  it('has no mic or camera button for a listen-only guest', () => {
+    render(<CallControls {...everything} canMic={false} canCam={false} />);
+
+    expect(screen.queryByRole('button', { name: /mute/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /video/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Leave Call' })).toBeInTheDocument();
+  });
+
+  it('keeps the lobby preview to the mic and camera, even on a phone', () => {
+    render(<CallControls {...base} lobby onToggleChat={vi.fn()} />);
+
+    expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /chat/i })).not.toBeInTheDocument();
   });
 });

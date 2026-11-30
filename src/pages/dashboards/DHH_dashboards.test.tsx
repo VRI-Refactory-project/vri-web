@@ -35,16 +35,21 @@ const amina = {
  * - `interpreters`  → available interpreters list
  * - `bookedSessions`→ the /interpreters/sessions/booked/ endpoint
  */
+
 function respondWith(
   sessions: unknown[] = [],
   interpreters: unknown[] = [],
   bookedSessions: unknown[] = [],
+  notifications: unknown[] = [],
 ) {
   fetchMock.mockImplementation(async (url: string) => {
     const u = String(url);
+
+    if (u.includes('/api/v1/notifications/')) return ok(notifications);
     if (u.includes('/interpreters/sessions/booked/')) return ok(bookedSessions);
     if (u.includes('available-interpreters')) return ok(interpreters);
     if (u.includes('/deaf/interpreters/')) return ok({ ...amina, available_now: true });
+
     return ok({ user: {}, requests: [], sessions, chats: [] });
   });
 }
@@ -286,6 +291,60 @@ describe('DashboardPage (deaf)', () => {
 
       const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
       expect(String(post?.[0])).toContain('/interpreters/sessions/booked/7/cancel/');
+    });
+  });
+
+  describe('notifications', () => {
+    const sessionEndedNotification = {
+      id: 52,
+      title: 'Session completed',
+      body: 'The session has ended.',
+      category: 'general',
+      read_at: null,
+      created_at: '2026-11-30T10:00:00Z',
+    };
+
+    it('displays session-ended notifications in the dropdown', async () => {
+      respondWith([], [], [], [sessionEndedNotification]);
+
+      renderPage();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Toggle notifications' }));
+
+      expect(await screen.findByText('Session completed')).toBeInTheDocument();
+      expect(screen.getByText('The session has ended.')).toBeInTheDocument();
+    });
+
+    it('marks an unread notification as read when clicked', async () => {
+      respondWith([], [], [], [sessionEndedNotification]);
+
+      renderPage();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Toggle notifications' }));
+
+      await userEvent.click(await screen.findByText('Session completed'));
+
+      await waitFor(() => {
+        const markReadRequest = fetchMock.mock.calls.find(
+          ([url, init]) =>
+            String(url).includes('/api/v1/notifications/52/read/') && init?.method === 'POST',
+        );
+
+        expect(markReadRequest).toBeDefined();
+      });
+    });
+
+    it('sets up notification polling every 30 seconds', async () => {
+      const intervalSpy = vi.spyOn(window, 'setInterval');
+
+      const { unmount } = renderPage();
+
+      await screen.findByText('No upcoming sessions yet.');
+
+      expect(intervalSpy).toHaveBeenCalledWith(expect.any(Function), 30000);
+
+      unmount();
+      intervalSpy.mockRestore();
     });
   });
 });

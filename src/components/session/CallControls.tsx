@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Captions,
   ChevronUp,
   Ellipsis,
+  EllipsisVertical,
   Hand,
   LogOut,
   MessageSquare,
@@ -250,8 +251,283 @@ function MoreMenu({
   );
 }
 
-/** The bar under the call: mute, video, share, chat, leave, end call (starter only), and two later buttons. */
-export function CallControls({
+/** Phones and small tablets get the short bar (the call layout switches at the same width). */
+const COMPACT_QUERY = '(max-width: 800px)';
+
+function useCompactScreen(): boolean {
+  const [compact, setCompact] = useState(() => window.matchMedia?.(COMPACT_QUERY).matches ?? false);
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const mediaQuery = window.matchMedia(COMPACT_QUERY);
+    const update = () => setCompact(mediaQuery.matches);
+    update();
+    mediaQuery.addEventListener('change', update);
+    return () => mediaQuery.removeEventListener('change', update);
+  }, []);
+  return compact;
+}
+
+/**
+ * The bar under the call. On a computer it shows every button. On a phone it is a short bar like
+ * Google Meet's (mic, camera, chat, More, leave), and everything else sits under More.
+ */
+export function CallControls(props: Props) {
+  const compact = useCompactScreen();
+  return compact && !props.lobby ? <CompactControls {...props} /> : <FullControls {...props} />;
+}
+
+/** The phone version: five round buttons, and a sheet that slides up from More. */
+function CompactControls({
+  micOn,
+  camOn,
+  onToggleMic,
+  onToggleCam,
+  onEnd,
+  onLeave,
+  canEnd = true,
+  canMic = true,
+  canCam = true,
+  mics = [],
+  cams = [],
+  selectedMic,
+  selectedCam,
+  onPickDevice,
+  onShareScreen,
+  sharing,
+  onPopOut,
+  poppedOut,
+  quality = 'auto',
+  onPickQuality,
+  onToggleChat,
+  chatOpen,
+  unread = 0,
+  onToggleHand,
+  handRaised,
+  onReact,
+  onToggleParticipants,
+  participantCount,
+}: Props) {
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const close = () => setSheetOpen(false);
+  // Pick something in the sheet, and the sheet goes away.
+  const run = (action: () => void) => () => {
+    action();
+    close();
+  };
+
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSheetOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [sheetOpen]);
+
+  // The red button is Leave. Where there is no Leave, it is End Call.
+  const redAction = onLeave ?? onEnd;
+  const redLabel = onLeave ? 'Leave Call' : 'End Call';
+
+  return (
+    <>
+      <div className="cc cc--compact" role="toolbar" aria-label="Call controls">
+        {canMic && (
+          <button
+            type="button"
+            className="cc__round"
+            onClick={onToggleMic}
+            aria-pressed={!micOn}
+            aria-label={micOn ? 'Mute' : 'Unmute'}
+          >
+            {micOn ? <Mic size={22} /> : <MicOff size={22} />}
+          </button>
+        )}
+        {canCam && (
+          <button
+            type="button"
+            className="cc__round"
+            onClick={onToggleCam}
+            aria-pressed={!camOn}
+            aria-label={camOn ? 'Stop Video' : 'Start Video'}
+          >
+            {camOn ? <Video size={22} /> : <VideoOff size={22} />}
+          </button>
+        )}
+        {onToggleChat && (
+          <button
+            type="button"
+            className="cc__round"
+            onClick={onToggleChat}
+            aria-pressed={Boolean(chatOpen)}
+            aria-label="Chat"
+          >
+            <MessageSquare size={22} />
+            {unread > 0 && (
+              <span className="cc__badge" aria-label={`${unread} unread messages`}>
+                {unread}
+              </span>
+            )}
+          </button>
+        )}
+        <button
+          type="button"
+          className="cc__round"
+          aria-label="More"
+          aria-haspopup="dialog"
+          aria-expanded={sheetOpen}
+          onClick={() => setSheetOpen((open) => !open)}
+        >
+          <EllipsisVertical size={22} />
+        </button>
+        <button
+          type="button"
+          className="cc__round cc__round--end"
+          aria-label={redLabel}
+          onClick={redAction}
+        >
+          <PhoneOff size={22} />
+        </button>
+      </div>
+
+      {sheetOpen && (
+        <>
+          <div className="cc-sheet__backdrop" onClick={close} aria-hidden="true" />
+          <div className="cc-sheet" role="dialog" aria-modal="true" aria-label="More options">
+            <div className="cc-sheet__grab" aria-hidden="true" />
+
+            {onReact && (
+              <div className="cc-sheet__emoji">
+                {REACTIONS.map((r) => (
+                  <button
+                    key={r.emoji}
+                    type="button"
+                    aria-label={`Send ${r.label}`}
+                    title={r.label}
+                    onClick={run(() => onReact(r.emoji))}
+                  >
+                    {r.emoji}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {onToggleHand && (
+              <button
+                type="button"
+                className="cc-sheet__item"
+                aria-pressed={Boolean(handRaised)}
+                onClick={run(onToggleHand)}
+              >
+                <Hand size={20} /> {handRaised ? 'Lower hand' : 'Raise hand'}
+              </button>
+            )}
+            {onToggleParticipants && (
+              <button type="button" className="cc-sheet__item" onClick={run(onToggleParticipants)}>
+                <Users size={20} /> Participants
+                {participantCount !== undefined && ` (${participantCount})`}
+              </button>
+            )}
+            {onShareScreen && (
+              <button
+                type="button"
+                className="cc-sheet__item"
+                aria-pressed={Boolean(sharing)}
+                onClick={run(onShareScreen)}
+              >
+                <MonitorUp size={20} /> {sharing ? 'Stop sharing' : 'Share screen'}
+              </button>
+            )}
+            {onPopOut && (
+              <button
+                type="button"
+                className="cc-sheet__item"
+                aria-pressed={Boolean(poppedOut)}
+                onClick={run(onPopOut)}
+              >
+                <PictureInPicture2 size={20} /> {poppedOut ? 'Pop in' : 'Pop out'}
+              </button>
+            )}
+            <button type="button" className="cc-sheet__item" disabled>
+              <Captions size={20} />
+              <span>
+                Live Captions
+                <small className="cc-sheet__hint">Coming soon</small>
+              </span>
+            </button>
+
+            {onPickQuality && (
+              <>
+                <h3>Video quality</h3>
+                {QUALITY_ORDER.map((choice) => (
+                  <button
+                    key={choice}
+                    type="button"
+                    className={`cc-sheet__item${choice === quality ? ' is-selected' : ''}`}
+                    aria-pressed={choice === quality}
+                    onClick={run(() => onPickQuality(choice))}
+                  >
+                    <Signal size={20} />
+                    <span>
+                      {QUALITY_PRESETS[choice].label}
+                      <small className="cc-sheet__hint">{QUALITY_PRESETS[choice].hint}</small>
+                    </span>
+                  </button>
+                ))}
+              </>
+            )}
+
+            {onPickDevice && mics.length > 1 && (
+              <>
+                <h3>Microphone</h3>
+                {mics.map((device) => (
+                  <button
+                    key={device.id}
+                    type="button"
+                    className={`cc-sheet__item${device.id === selectedMic ? ' is-selected' : ''}`}
+                    aria-pressed={device.id === selectedMic}
+                    onClick={run(() => onPickDevice('audio', device.id))}
+                  >
+                    <Mic size={20} /> {device.label}
+                  </button>
+                ))}
+              </>
+            )}
+            {onPickDevice && cams.length > 1 && (
+              <>
+                <h3>Camera</h3>
+                {cams.map((device) => (
+                  <button
+                    key={device.id}
+                    type="button"
+                    className={`cc-sheet__item${device.id === selectedCam ? ' is-selected' : ''}`}
+                    aria-pressed={device.id === selectedCam}
+                    onClick={run(() => onPickDevice('video', device.id))}
+                  >
+                    <Video size={20} /> {device.label}
+                  </button>
+                ))}
+              </>
+            )}
+
+            {/* The person who started the session can still end it for everyone. */}
+            {canEnd && onLeave && (
+              <button
+                type="button"
+                className="cc-sheet__item cc-sheet__item--danger"
+                onClick={run(onEnd)}
+              >
+                <PhoneOff size={20} /> End call for everyone
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+/** The computer version: every button on one bar. */
+function FullControls({
   micOn,
   camOn,
   onToggleMic,

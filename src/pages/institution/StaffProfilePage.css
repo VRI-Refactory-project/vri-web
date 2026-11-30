@@ -193,6 +193,12 @@
   pointer-events: none;
 }
 
+.sp-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 /* ── MESSAGES ─────────────────────────────────────────── */
 .sp-alert {
   background: #fef2f2;
