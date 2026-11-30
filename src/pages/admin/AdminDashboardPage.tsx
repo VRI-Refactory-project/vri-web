@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Search,
   Calendar,
   Bell,
   ChevronDown,
@@ -161,8 +160,6 @@ export function AdminDashboardPage() {
   const [bellOpen, setBellOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement | null>(null);
 
-  // Search
-  const [query, setQuery] = useState('');
   const [upcomingPage, setUpcomingPage] = useState(1);
 
   // Fetch dashboard data
@@ -272,28 +269,10 @@ export function AdminDashboardPage() {
   const getVerificationPercentage = (value: number) =>
     verificationTotal ? `${Math.round((value / verificationTotal) * 100)}%` : '0%';
 
-  // Search filtering
-  const searchTerm = query.trim().toLowerCase();
-
-  const filteredFeed = useMemo(() => {
-    if (!feed || !searchTerm) return feed;
-
-    return feed.filter((item) => item.text.toLowerCase().includes(searchTerm));
-  }, [feed, searchTerm]);
-
-  const filteredSessions = useMemo(() => {
-    if (!sessions || !searchTerm) return sessions;
-
-    return sessions.filter((item) =>
-      [item.id, item.client, item.interpreter, item.type, item.status].some((value) =>
-        value.toLowerCase().includes(searchTerm),
-      ),
-    );
-  }, [sessions, searchTerm]);
-  const upcomingCount = filteredSessions?.length ?? 0;
+  const upcomingCount = sessions?.length ?? 0;
   const upcomingPageCount = Math.max(1, Math.ceil(upcomingCount / UPCOMING_PAGE_SIZE));
   const currentUpcomingPage = Math.min(upcomingPage, upcomingPageCount);
-  const visibleUpcomingSessions = (filteredSessions ?? []).slice(
+  const visibleUpcomingSessions = (sessions ?? []).slice(
     (currentUpcomingPage - 1) * UPCOMING_PAGE_SIZE,
     currentUpcomingPage * UPCOMING_PAGE_SIZE,
   );
@@ -325,26 +304,7 @@ export function AdminDashboardPage() {
     <div className="ad-page">
       {/* Top bar */}
       <div className="ad-topbar">
-        <div className="ad-search">
-          <Search size={16} aria-hidden="true" />
-
-          <input
-            placeholder="Search name, organization, country..."
-            aria-label="Search dashboard"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setUpcomingPage(1);
-            }}
-          />
-        </div>
-
         <div className="ad-actions">
-          <button type="button" className="ad-date">
-            <Calendar size={15} />
-            <span>Sep 29/2025 - Oct 5, 2025</span>
-          </button>
-
           {/* Notifications */}
           <div className="ad-bell-wrap" ref={bellRef}>
             <button
@@ -810,9 +770,9 @@ export function AdminDashboardPage() {
             </button>
           </div>
 
-          {filteredFeed && filteredFeed.length > 0 ? (
+          {feed && feed.length > 0 ? (
             <div className="ad-feed">
-              {filteredFeed.slice(0, 5).map((item, index) => {
+              {feed.slice(0, 5).map((item, index) => {
                 const { Icon, bg, color } = getActivityIcon(item.text);
 
                 return (
@@ -871,16 +831,12 @@ export function AdminDashboardPage() {
               })}
             </div>
           ) : (
-            <p className="ad-empty">
-              {feed && feed.length > 0 && searchTerm
-                ? 'No activity matches your search.'
-                : 'No data yet.'}
-            </p>
+            <p className="ad-empty">No data yet.</p>
           )}
         </div>
       </div>
 
-      {/* Row 2: Top session types, user growth and quick insights */}
+      {/* Row 2: Top session types and user growth */}
       <div className="ad-row ad-row--mid" style={{ alignItems: 'stretch' }}>
         {/* Top session types */}
         <div className="ad-panel">
@@ -1135,30 +1091,6 @@ export function AdminDashboardPage() {
           ) : (
             <p className="ad-empty">No data yet.</p>
           )}
-        </div>
-
-        {/* Quick insights */}
-        <div className="ad-panel">
-          <div className="ad-panel-head">
-            <h3>Quick insights</h3>
-          </div>
-
-          <div className="ad-insights">
-            <div className="ad-insight">
-              <Lightbulb size={14} />
-              <span>VRI sessions completed up 22% this week.</span>
-            </div>
-
-            <div className="ad-insight">
-              <Lightbulb size={14} />
-              <span>Kampala accounts for 62% of active users.</span>
-            </div>
-
-            <div className="ad-insight">
-              <Lightbulb size={14} />
-              <span>Interpreter sign-ups increased by 13%.</span>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1457,7 +1389,7 @@ export function AdminDashboardPage() {
           </a>
         </div>
 
-        {filteredSessions && filteredSessions.length > 0 ? (
+        {sessions && sessions.length > 0 ? (
           <div className="mobile-data-cards ad-upcoming-mobile-cards">
             <table className="ad-table">
               <thead>
@@ -1566,11 +1498,7 @@ export function AdminDashboardPage() {
             />
           </div>
         ) : (
-          <p className="ad-empty">
-            {sessions && sessions.length > 0 && searchTerm
-              ? 'No sessions match your search.'
-              : 'No upcoming sessions yet.'}
-          </p>
+          <p className="ad-empty">No upcoming sessions yet.</p>
         )}
       </div>
     </div>

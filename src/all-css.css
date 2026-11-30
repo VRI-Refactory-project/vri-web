@@ -368,19 +368,15 @@ body {
     display: block !important; /* Show text on mobile sidebar */
   }
 
-  /* 5. Fix the Admin Dashboard Header Overflow */
+  /* 5. Keep the remaining admin dashboard actions aligned without placeholder controls */
   .ad-topbar {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 12px !important;
-  }
-  .ad-search {
-    width: 100% !important;
-    max-width: 100% !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
   }
   .ad-actions {
-    justify-content: space-between !important;
-    width: 100% !important;
+    justify-content: flex-end !important;
+    width: auto !important;
   }
 
   /* 6. Force ALL grids to single column so nothing goes left */
