@@ -1445,7 +1445,7 @@ export function AdminDashboardPage() {
           </div>
 
           <a
-            href="/dashboard/admin/sessions"
+            href="/dashboard/admin/sessions?tab=upcoming"
             style={{
               color: '#4b34a0',
               fontWeight: 600,
