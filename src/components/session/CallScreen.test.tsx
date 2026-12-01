@@ -104,6 +104,10 @@ describe('CallScreen', () => {
     expect(sendButton).toBeEnabled();
     await userEvent.click(sendButton);
     expect(sendChat).toHaveBeenCalledWith('Yes, I can hear you.');
+
+    await userEvent.click(panel.getByRole('button', { name: 'Close chat' }));
+    expect(screen.queryByRole('complementary', { name: 'Chat' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Chat' })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('spotlights the interpreter for the Deaf user without being asked', () => {
