@@ -71,6 +71,7 @@ import { InstitutionSessionDetailPage } from '../pages/institution/InstitutionSe
 import { AuditLogsPage } from '../pages/admin/AuditLogsPage';
 import { InterpreterSettingsPage } from '../pages/interpreter/SettingsPage';
 import { InterpreterWalletPage } from '../pages/interpreter/WalletPage';
+import { MyPaymentsPage } from '../pages/deaf/MyPaymentsPage';
 import { GuestVideoPage } from '../features/video/GuestVideoPage';
 import { GuestSessionPage } from '../features/guest/GuestSessionPage';
 import { HelpSupportPage } from '../features/support/HelpSupportPage';
@@ -171,6 +172,7 @@ const appRoutes: RouteObject[] = [
           { path: 'accessibility', element: <AccessibilityPage /> },
           { path: 'messages', element: <MessagesPage /> },
           { path: 'messages/community', element: <CommunityPage /> },
+          { path: 'payments', element: <MyPaymentsPage /> },
           { path: 'profile', element: <DeafProfilePage /> },
           { path: 'settings', element: <DeafSettingsPage /> },
           { path: 'help', element: <HelpSupportPage audience="deaf" /> },

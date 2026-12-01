@@ -164,7 +164,9 @@ describe('DashboardPage (deaf)', () => {
       ],
     );
     renderPage();
-    await waitFor(() => expect(screen.getAllByText('2 sessions')).toHaveLength(2));
+    await waitFor(() => {
+      expect(screen.getAllByText('2 sessions')).toHaveLength(2);
+    });
   });
 
   it('lists the interpreters the API says are available', async () => {

@@ -31,9 +31,21 @@ describe('AccessibilityPage', () => {
     );
   });
 
-  it('changes the text size', () => {
-    render(<AccessibilityPage />);
-    fireEvent.change(screen.getByLabelText('Text size'), { target: { value: 'large' } });
+  it('changes the text size and remembers it', () => {
+    const { unmount } = render(<AccessibilityPage />);
+    expect(screen.getByRole('radio', { name: /medium/i })).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(screen.getByRole('radio', { name: /large/i }));
     expect(document.documentElement.dataset.textSize).toBe('large');
+    unmount();
+    render(<AccessibilityPage />);
+    expect(screen.getByRole('radio', { name: /large/i })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('moves between text sizes with the arrow keys', () => {
+    render(<AccessibilityPage />);
+    fireEvent.keyDown(screen.getByRole('radio', { name: /medium/i }), { key: 'ArrowRight' });
+    expect(document.documentElement.dataset.textSize).toBe('large');
+    fireEvent.keyDown(screen.getByRole('radio', { name: /large/i }), { key: 'ArrowLeft' });
+    expect(document.documentElement.dataset.textSize).toBe('medium');
   });
 });
