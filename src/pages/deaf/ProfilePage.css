@@ -310,6 +310,21 @@
   color: #fff;
 }
 
+.pr-signout .signout-btn {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #fff;
+}
+
+.pr-signout .signout-btn:hover {
+  border-color: #b91c1c;
+  background: #b91c1c;
+}
+
+.pr-signout .signout-btn:focus-visible {
+  outline-color: #dc2626;
+}
+
 @media (max-width: 900px) {
   .pr-columns {
     grid-template-columns: 1fr;

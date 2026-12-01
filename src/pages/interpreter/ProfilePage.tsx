@@ -402,7 +402,13 @@ export function ProfilePage() {
             )}
             {errors.languages && <span className="pr-msg">{errors.languages}</span>}
           </div>
+          <div className="pr-signout">
+            <SignOutButton />
+          </div>
+        </div>
 
+        {/* RIGHT */}
+        <div className="pr-right">
           <div className="pr-card">
             <h2>Specialisations</h2>
             <div className="pr-chips">
@@ -440,10 +446,7 @@ export function ProfilePage() {
             )}
             {errors.specialisations && <span className="pr-msg">{errors.specialisations}</span>}
           </div>
-        </div>
 
-        {/* RIGHT */}
-        <div className="pr-right">
           <div className="pr-card">
             <h2>
               <Clock size={15} /> Availability
@@ -514,7 +517,6 @@ export function ProfilePage() {
               </button>
             )}
           </div>
-          <SignOutButton />
         </div>
       </div>
 
