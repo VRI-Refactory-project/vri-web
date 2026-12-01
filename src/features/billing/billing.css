@@ -5,7 +5,6 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
-  max-width: 1100px;
   color: #1e293b;
 }
 
@@ -69,6 +68,71 @@
   border: 1px solid #e4e7f2;
   border-radius: 14px;
   background: #fff;
+}
+
+.bl-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.bl-card__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  color: #211d42;
+}
+
+.bl-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.bl-summary > div {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f8f7fd;
+}
+
+.bl-summary h3 {
+  margin: 0 0 6px;
+  color: #382c77;
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bl-summary p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.bl-summary small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.bl-unset {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.bl-form__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bl-ok + .bl-summary {
+  margin-top: 12px;
 }
 
 .bl-badges {
@@ -188,6 +252,25 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
+}
+
+.bl-plans-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bl-plan--current {
+  border: 2px solid #382c77;
+}
+
+.bl-plan__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .bl-switch {

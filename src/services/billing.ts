@@ -70,6 +70,8 @@ export interface BillingDetails {
   tin: string;
   /** Used when billing_email is empty: the institution administrator's email. */
   default_email?: string;
+  /** The institution's name, shown first under "Bill to". */
+  institution_name?: string;
 }
 
 export interface CompanyDetails {
@@ -79,7 +81,7 @@ export interface CompanyDetails {
   vat_percent: number;
   payment_terms_days: number;
   bank: { label: string; value: string }[];
-  /** True while the TIN or bank details are still placeholders: invoices are marked DRAFT. */
+  /** True while the TIN, bank or contact details are still placeholders on invoices. */
   placeholder: boolean;
   missing: string[];
 }

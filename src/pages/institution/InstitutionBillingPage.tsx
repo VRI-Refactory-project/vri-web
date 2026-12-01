@@ -1,4 +1,4 @@
-import { CalendarClock, Download, FileText, ShieldCheck } from 'lucide-react';
+import { CalendarClock, Download, FileText, Pencil, ShieldCheck } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Modal } from '../../components/Modal';
 import { describeError } from '../../services/api';
@@ -33,6 +33,24 @@ const TABS: { value: Tab; label: string }[] = [
   { value: 'invoices', label: 'Invoices' },
   { value: 'details', label: 'Billing details' },
 ];
+
+// Whether this administrator has hidden the plan cards (a per-browser convenience).
+const HIDE_PLANS_KEY = 'sc-billing-hide-plans';
+const readHidePlans = () => {
+  try {
+    return localStorage.getItem(HIDE_PLANS_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const writeHidePlans = (hide: boolean) => {
+  try {
+    if (hide) localStorage.setItem(HIDE_PLANS_KEY, '1');
+    else localStorage.removeItem(HIDE_PLANS_KEY);
+  } catch {
+    // storage unavailable: the choice just isn't remembered
+  }
+};
 
 const daysUntil = (iso: string) =>
   Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
@@ -79,7 +97,7 @@ function PlanTab() {
     {},
   );
   const [period, setPeriod] = useState<BillingPeriod>('monthly');
-  const [choosing, setChoosing] = useState(false);
+  const [hidePlans, setHidePlans] = useState(readHidePlans);
   const [confirm, setConfirm] = useState<{ plan: Plan } | 'cancel' | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState('');
@@ -104,7 +122,11 @@ function PlanTab() {
   if (!state.sub || !state.plans) return <p className="bl-muted">Loading your plan…</p>;
 
   const current = state.sub.subscription;
-  const showPlans = !current || choosing;
+  const showPlans = !current || !hidePlans;
+  const toggleHidePlans = (hide: boolean) => {
+    setHidePlans(hide);
+    writeHidePlans(hide);
+  };
 
   const act = async (action: () => Promise<unknown>) => {
     setBusy(true);
@@ -112,7 +134,6 @@ function PlanTab() {
     try {
       await action();
       setConfirm(null);
-      setChoosing(false);
       setVersion((v) => v + 1);
     } catch (err) {
       setActionError(describeError(err));
@@ -203,15 +224,19 @@ function PlanTab() {
               >
                 {busy ? 'Saving…' : 'Keep my subscription'}
               </button>
-              <button type="button" className="bl-btn" onClick={() => setChoosing((c) => !c)}>
-                {choosing ? 'Hide plans' : 'See plans'}
-              </button>
+              {hidePlans && (
+                <button type="button" className="bl-btn" onClick={() => toggleHidePlans(false)}>
+                  Show plans
+                </button>
+              )}
             </div>
           ) : (
             <div className="bl-actions">
-              <button type="button" className="bl-btn" onClick={() => setChoosing((c) => !c)}>
-                {choosing ? 'Keep this plan' : 'Change plan'}
-              </button>
+              {hidePlans && (
+                <button type="button" className="bl-btn" onClick={() => toggleHidePlans(false)}>
+                  Change plan
+                </button>
+              )}
               <button
                 type="button"
                 className="bl-btn bl-btn--danger-text"
@@ -227,24 +252,25 @@ function PlanTab() {
       {showPlans && (
         <section aria-label="Plans">
           <div className="bl-plans-head">
-            <h2>
-              {!current
-                ? 'Choose a plan'
-                : current.cancel_at_period_end
-                  ? 'Plans'
-                  : 'Choose a new plan'}
-            </h2>
-            <div className="bl-switch" role="group" aria-label="Billing period">
-              {(['monthly', 'annual'] as BillingPeriod[]).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={period === value}
-                  onClick={() => setPeriod(value)}
-                >
-                  {value === 'monthly' ? 'Monthly' : 'Annual (2 months free)'}
+            <h2>{current ? 'Plans' : 'Choose a plan'}</h2>
+            <div className="bl-plans-tools">
+              <div className="bl-switch" role="group" aria-label="Billing period">
+                {(['monthly', 'annual'] as BillingPeriod[]).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={period === value}
+                    onClick={() => setPeriod(value)}
+                  >
+                    {value === 'monthly' ? 'Monthly' : 'Annual (2 months free)'}
+                  </button>
+                ))}
+              </div>
+              {current && (
+                <button type="button" className="bl-btn" onClick={() => toggleHidePlans(true)}>
+                  Hide plans
                 </button>
-              ))}
+              )}
             </div>
           </div>
           {current?.cancel_at_period_end && (
@@ -263,8 +289,17 @@ function PlanTab() {
               const price = period === 'annual' ? plan.annual_price : plan.monthly_price;
               const isCurrent = current?.plan.id === plan.id && current.billing_period === period;
               return (
-                <article key={plan.id} className="bl-card bl-plan" data-testid="plan">
-                  <h3>{plan.name}</h3>
+                <article
+                  key={plan.id}
+                  className={`bl-card bl-plan${current?.plan.id === plan.id ? ' bl-plan--current' : ''}`}
+                  data-testid="plan"
+                >
+                  <div className="bl-plan__title">
+                    <h3>{plan.name}</h3>
+                    {current?.plan.id === plan.id && (
+                      <span className="bl-badge bl-badge--active">Current plan</span>
+                    )}
+                  </div>
                   <p className="bl-muted">{plan.description}</p>
                   <p className="bl-price">
                     {ugx(price)}
@@ -471,8 +506,13 @@ function InvoicesTab() {
 
 // --- Billing details ---------------------------------------------------------------------------
 
+type DetailsForm = Pick<BillingDetails, 'billing_email' | 'address' | 'tin'>;
+
+/** The saved details as a summary (laid out like the invoice's "Bill to" box); "Edit details" opens
+ *  the form. Nothing changes until Save, and Cancel puts the saved details back. */
 function DetailsTab() {
   const [details, setDetails] = useState<BillingDetails | null>(null);
+  const [form, setForm] = useState<DetailsForm | null>(null);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -498,24 +538,20 @@ function DetailsTab() {
     );
   }
 
-  const edit = (change: Partial<BillingDetails>) => {
+  const startEditing = () => {
     setSaved(false);
-    setDetails({ ...details, ...change });
+    setError('');
+    setForm({ billing_email: details.billing_email, address: details.address, tin: details.tin });
   };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!form) return;
     setBusy(true);
     setError('');
-    setSaved(false);
     try {
-      setDetails(
-        await saveBillingDetails({
-          billing_email: details.billing_email,
-          address: details.address,
-          tin: details.tin,
-        }),
-      );
+      setDetails(await saveBillingDetails(form));
+      setForm(null);
       setSaved(true);
     } catch (err) {
       setError(describeError(err));
@@ -524,54 +560,86 @@ function DetailsTab() {
     }
   };
 
+  if (form) {
+    return (
+      <form className="bl-card bl-form" onSubmit={submit} aria-label="Edit billing details">
+        <h2 className="bl-card__title">Edit billing details</h2>
+        <label>
+          Invoices are emailed to
+          <input
+            type="email"
+            value={form.billing_email}
+            placeholder={details.default_email}
+            onChange={(e) => setForm({ ...form, billing_email: e.target.value })}
+          />
+          <small>Leave empty to use {details.default_email}.</small>
+        </label>
+        <label>
+          Postal address
+          <textarea
+            rows={3}
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+          />
+        </label>
+        <label>
+          Your institution&rsquo;s TIN (optional)
+          <input
+            type="text"
+            inputMode="numeric"
+            maxLength={20}
+            value={form.tin}
+            onChange={(e) => setForm({ ...form, tin: e.target.value })}
+          />
+        </label>
+        {error && (
+          <p className="bl-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="bl-form__buttons">
+          <button type="button" className="bl-btn" disabled={busy} onClick={() => setForm(null)}>
+            Cancel
+          </button>
+          <button type="submit" className="bl-btn bl-btn--primary" disabled={busy}>
+            {busy ? 'Saving…' : 'Save details'}
+          </button>
+        </div>
+      </form>
+    );
+  }
+
   return (
-    <form className="bl-card bl-form" onSubmit={submit} aria-label="Billing details">
-      <p className="bl-muted">
-        Invoices and reminders are emailed to this address, and the address and TIN appear under
-        &ldquo;Bill to&rdquo; on invoices and proformas. Invoices already issued keep the details
-        they were issued with.
-      </p>
-      <label>
-        Invoices are emailed to
-        <input
-          type="email"
-          value={details.billing_email}
-          placeholder={details.default_email}
-          onChange={(e) => edit({ billing_email: e.target.value })}
-        />
-        <small>Leave empty to use {details.default_email}.</small>
-      </label>
-      <label>
-        Postal address
-        <textarea
-          rows={3}
-          value={details.address}
-          onChange={(e) => edit({ address: e.target.value })}
-        />
-      </label>
-      <label>
-        Your institution&rsquo;s TIN (optional)
-        <input
-          type="text"
-          inputMode="numeric"
-          maxLength={20}
-          value={details.tin}
-          onChange={(e) => edit({ tin: e.target.value })}
-        />
-      </label>
-      {error && (
-        <p className="bl-error" role="alert">
-          {error}
-        </p>
-      )}
+    <section className="bl-card" aria-label="Billing details">
+      <div className="bl-card__head">
+        <h2 className="bl-card__title">Billing details</h2>
+        <button type="button" className="bl-btn" onClick={startEditing}>
+          <Pencil size={14} aria-hidden="true" /> Edit details
+        </button>
+      </div>
       {saved && (
         <p className="bl-ok" role="status">
           Saved. New invoices and proformas will use these details.
         </p>
       )}
-      <button type="submit" className="bl-btn bl-btn--primary" disabled={busy}>
-        {busy ? 'Saving…' : 'Save details'}
-      </button>
-    </form>
+      <div className="bl-summary">
+        <div>
+          <h3>Invoices are emailed to</h3>
+          <p>{details.billing_email || details.default_email}</p>
+          {!details.billing_email && <small>Your administrator email (the default)</small>}
+        </div>
+        <div>
+          <h3>Bill to (on invoices)</h3>
+          <p>{details.institution_name}</p>
+          <p className={details.address ? undefined : 'bl-unset'}>
+            {details.address || 'No postal address yet'}
+          </p>
+          <p className={details.tin ? undefined : 'bl-unset'}>TIN: {details.tin || 'not set'}</p>
+        </div>
+      </div>
+      <p className="bl-muted bl-small">
+        Invoices already issued keep the details they were issued with.
+      </p>
+    </section>
   );
 }

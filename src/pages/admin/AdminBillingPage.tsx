@@ -58,8 +58,8 @@ export function AdminBillingPage() {
             <strong>
               Set SignConnect&rsquo;s TIN and bank details before sending real invoices.
             </strong>{' '}
-            Still placeholders: {company.missing.join(', ')}. Until then every invoice PDF is marked
-            DRAFT.
+            Still placeholders: {company.missing.join(', ')}. Until then invoices show placeholder
+            values for these.
           </span>
         </p>
       )}

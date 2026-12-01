@@ -140,7 +140,23 @@ describe('InstitutionBillingPage', () => {
     expect(await screen.findByText('Standard plan')).toBeInTheDocument();
     expect(screen.getByText(/Free trial: 5 days left/)).toBeInTheDocument();
     expect(screen.getByText(/Emergency sessions are never blocked/)).toBeInTheDocument();
+    expect(screen.getAllByTestId('plan')[1]).toHaveTextContent('Current plan');
+  });
+
+  it('the administrator can hide the plans, and the choice is remembered', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getSubscription).mockResolvedValue({ subscription: sub(), trial_available: false });
+    const { unmount } = render(<InstitutionBillingPage />);
+
+    await user.click(await screen.findByRole('button', { name: 'Hide plans' }));
     expect(screen.queryByTestId('plan')).not.toBeInTheDocument();
+    unmount();
+
+    render(<InstitutionBillingPage />);
+    await screen.findByText('Standard plan');
+    expect(screen.queryByTestId('plan')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Change plan' }));
+    expect(screen.getAllByTestId('plan')).toHaveLength(2);
   });
 
   it('cancelling during the trial says nothing is owed', async () => {
@@ -167,9 +183,10 @@ describe('InstitutionBillingPage', () => {
     vi.mocked(changePlan).mockResolvedValue(sub());
     render(<InstitutionBillingPage />);
 
-    await user.click(await screen.findByRole('button', { name: 'Change plan' }));
     await user.click(
-      within(screen.getAllByTestId('plan')[0]).getByRole('button', { name: 'Switch to this plan' }),
+      within((await screen.findAllByTestId('plan'))[0]).getByRole('button', {
+        name: 'Switch to this plan',
+      }),
     );
     expect(screen.getByRole('dialog')).toHaveTextContent('applies from the next period');
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
@@ -196,7 +213,6 @@ describe('InstitutionBillingPage', () => {
     expect(await screen.findByText(/Cancelled · ends 1 Jan 2027/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel subscription' })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'See plans' }));
     expect(screen.getAllByTestId('plan')).toHaveLength(2);
     expect(screen.queryByRole('button', { name: 'Switch to this plan' })).not.toBeInTheDocument();
 
@@ -237,36 +253,61 @@ describe('InstitutionBillingPage', () => {
     );
   });
 
-  it('saves the billing details', async () => {
+  it('shows the saved billing details and edits them', async () => {
     const user = userEvent.setup();
+    const saved = {
+      billing_email: '',
+      address: 'Plot 1, Kampala',
+      tin: '',
+      default_email: 'admin@mulago.example',
+      institution_name: 'Mulago Hospital',
+    };
     vi.mocked(getSubscription).mockResolvedValue({ subscription: sub(), trial_available: false });
-    vi.mocked(getBillingDetails).mockResolvedValue({
-      billing_email: '',
-      address: '',
-      tin: '',
-      default_email: 'admin@mulago.example',
-    });
-    vi.mocked(saveBillingDetails).mockImplementation(async (d) => ({
-      billing_email: '',
-      address: '',
-      tin: '',
-      default_email: 'admin@mulago.example',
-      ...d,
-    }));
+    vi.mocked(getBillingDetails).mockResolvedValue(saved);
+    vi.mocked(saveBillingDetails).mockImplementation(async (d) => ({ ...saved, ...d }));
     render(<InstitutionBillingPage />);
 
     await user.click(screen.getByRole('tab', { name: 'Billing details' }));
-    await user.type(await screen.findByLabelText(/emailed to/), 'accounts@mulago.example');
+    const summary = await screen.findByRole('region', { name: 'Billing details' });
+    expect(summary).toHaveTextContent('admin@mulago.example');
+    expect(summary).toHaveTextContent('Mulago Hospital');
+    expect(summary).toHaveTextContent('TIN: not set');
+
+    await user.click(screen.getByRole('button', { name: 'Edit details' }));
+    await user.type(screen.getByLabelText(/emailed to/), 'accounts@mulago.example');
     await user.click(screen.getByRole('button', { name: 'Save details' }));
 
     expect(saveBillingDetails).toHaveBeenCalledWith({
       billing_email: 'accounts@mulago.example',
-      address: '',
+      address: 'Plot 1, Kampala',
       tin: '',
     });
     expect(await screen.findByText(/Saved\. New invoices/)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Billing details' })).toHaveTextContent(
+      'accounts@mulago.example',
+    );
+  });
 
-    await user.type(screen.getByLabelText(/TIN/), '1');
-    expect(screen.queryByText(/Saved\./)).not.toBeInTheDocument();
+  it('cancelling an edit keeps the saved details', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getSubscription).mockResolvedValue({ subscription: sub(), trial_available: false });
+    vi.mocked(getBillingDetails).mockResolvedValue({
+      billing_email: 'accounts@mulago.example',
+      address: '',
+      tin: '',
+      default_email: 'admin@mulago.example',
+      institution_name: 'Mulago Hospital',
+    });
+    render(<InstitutionBillingPage />);
+
+    await user.click(screen.getByRole('tab', { name: 'Billing details' }));
+    await user.click(await screen.findByRole('button', { name: 'Edit details' }));
+    await user.clear(screen.getByLabelText(/emailed to/));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(saveBillingDetails).not.toHaveBeenCalled();
+    expect(screen.getByRole('region', { name: 'Billing details' })).toHaveTextContent(
+      'accounts@mulago.example',
+    );
   });
 });
