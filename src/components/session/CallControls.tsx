@@ -429,6 +429,8 @@ function CompactControls({
             className="cc__round"
             onClick={onToggleChat}
             aria-pressed={Boolean(chatOpen)}
+            aria-expanded={Boolean(chatOpen)}
+            aria-controls="call-chat-panel"
             aria-label="Chat"
           >
             <MessageSquare size={22} />
@@ -744,6 +746,8 @@ function FullControls({
               className="cc__btn"
               onClick={onToggleChat}
               aria-pressed={Boolean(chatOpen)}
+              aria-expanded={Boolean(chatOpen)}
+              aria-controls="call-chat-panel"
             >
               <span className="cc__icon">
                 <MessageSquare size={18} />
