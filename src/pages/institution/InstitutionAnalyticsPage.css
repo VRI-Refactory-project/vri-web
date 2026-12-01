@@ -1,7 +1,18 @@
-/* Institution analytics. Same look as the wallet and Deaf pages: Manrope, white cards with a soft purple
-   border and 16px corners, deep purple (#3b2579) as the main colour, icon boxes on the stat cards. */
+/* =========================================================
+   SIGNCONNECT VRI — INSTITUTION ANALYTICS
+   Aligned with InstitutionDashboardPage design tokens
+   ========================================================= */
 
 .analytics-page {
+  --ia-purple: #4b38a2;
+  --ia-purple-dark: #382b78;
+  --ia-purple-soft: #eee9ff;
+  --ia-teal: #008b91;
+  --ia-text: #211e35;
+  --ia-muted: #77738f;
+  --ia-border: #dedaf0;
+  --ia-surface: #ffffff;
+
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -10,30 +21,40 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 0 0 40px;
-  font-family: 'Manrope', system-ui, sans-serif;
-  color: #0f172a;
+  color: var(--ia-text);
+  font-family: 'Manrope', 'Plus Jakarta Sans', system-ui, sans-serif;
+  line-height: 1.45;
 }
+
+.analytics-page *,
+.analytics-page *::before,
+.analytics-page *::after {
+  box-sizing: border-box;
+}
+
+/* -------------------- Page Header -------------------- */
 
 .analytics-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
 }
 
 .analytics-header h1 {
   margin: 0;
-  font-size: 26px;
+  color: var(--ia-text);
+  font-size: clamp(23px, 2vw, 27px);
   font-weight: 800;
-  line-height: 1.2;
-  color: #0f172a;
+  line-height: 1.25;
+  letter-spacing: -0.6px;
 }
 
 .analytics-header p {
-  margin: 6px 0 0;
-  font-size: 14px;
-  color: #64748b;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ia-muted);
 }
 
 .btn-export {
@@ -41,32 +62,36 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 42px;
   padding: 0 18px;
   border: 0;
-  border-radius: 12px;
-  background: #3b2579;
+  border-radius: 10px;
+  background: var(--ia-purple);
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s;
+  box-shadow: 0 2px 6px rgba(75, 56, 162, 0.2);
+  transition:
+    background 0.16s ease,
+    transform 0.12s ease;
 }
 
 .btn-export:hover:not(:disabled) {
-  background: #2a2060;
+  background: var(--ia-purple-dark);
 }
 
 .btn-export:disabled {
-  background: #7c6ab5;
+  background: #9f94cf;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
 .btn-export:focus-visible,
 .filter-select:focus-visible,
 .chart-toggles button:focus-visible {
-  outline: 3px solid #7a44d7;
+  outline: 2px solid #6b55d9;
   outline-offset: 2px;
 }
 
@@ -90,57 +115,75 @@
 }
 
 .text-error {
-  margin: 8px 0 0;
-  font-size: 13px;
+  margin: 6px 0 0;
+  font-size: 12.5px;
   font-weight: 600;
-  color: #b42318;
+  color: #bd3151;
 }
 
-/* Filters */
+/* -------------------- Filter Toolbar -------------------- */
+
 .analytics-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 12px 16px;
-  background: #fff;
-  border: 1px solid #ece9f7;
-  border-radius: 16px;
+  background: var(--ia-surface);
+  border: 1px solid var(--ia-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgb(48 36 105 / 2%);
 }
 
 .filter-select {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid #e0daf5;
-  border-radius: 12px;
-  background: #f3efff;
-  color: #3b2579;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--ia-border);
+  border-radius: 9px;
+  background: #faf9ff;
+  color: var(--ia-text);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.filter-select:hover {
+  border-color: #bfb5eb;
+  background: var(--ia-purple-soft);
+  color: var(--ia-purple-dark);
 }
 
 .analytics-status {
-  font-size: 13px;
-  color: #64748b;
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ia-teal);
 }
 
 .analytics-alert {
   margin: 0;
   padding: 12px 16px;
+  border: 1px solid #f5c2ce;
   border-radius: 12px;
-  background: #fef2f2;
-  color: #b42318;
-  font-size: 14px;
+  background: #fbe8ed;
+  color: #bd3151;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .analytics-note {
   margin: 0;
   padding: 12px 16px;
+  border: 1px solid var(--ia-border);
   border-radius: 12px;
-  background: #f3efff;
-  color: #3b2579;
-  font-size: 14px;
+  background: var(--ia-purple-soft);
+  color: var(--ia-purple-dark);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .analytics-empty {
@@ -149,160 +192,179 @@
   font-size: 13px;
 }
 
-/* Stat cards */
+/* -------------------- KPI Summary Grid -------------------- */
+
 .analytics-metrics {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px;
+  gap: 14px;
 }
 
 .metric-card {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
-  padding: 18px;
-  background: #fff;
-  border: 1px solid #ece9f7;
-  border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  padding: 15px 16px;
+  background: var(--ia-surface);
+  border: 1px solid var(--ia-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgb(48 36 105 / 2%);
 }
 
 .metric-icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
 }
 
 .metric-icon--purple {
-  background: #efeafb;
-  color: #3b2579;
+  background: #ece7ff;
+  color: var(--ia-purple);
 }
 .metric-icon--green {
-  background: #e1f5ea;
-  color: #15803d;
+  background: #e4f4ee;
+  color: #11886b;
 }
 .metric-icon--amber {
-  background: #fdf3d8;
-  color: #a16207;
+  background: #fef5e0;
+  color: #b77900;
 }
 .metric-icon--violet {
-  background: #f3e8ff;
-  color: #7e22ce;
+  background: #e6f6f7;
+  color: var(--ia-teal);
 }
 
 .metric-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
 .metric-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #64748b;
+  color: #656080;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .metric-value {
-  font-size: 24px;
+  color: var(--ia-text);
+  font-size: 22px;
   font-weight: 800;
-  line-height: 1.15;
-  color: #0f172a;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-sub {
-  font-size: 12px;
+  font-size: 11.5px;
+  line-height: 1.35;
 }
 
 .text-success {
-  color: #15803d;
+  color: #11886b;
 }
 .text-muted {
-  color: #64748b;
+  color: var(--ia-muted);
 }
 .text-danger {
-  color: #b42318;
+  color: #bd3151;
 }
 
-/* Cards with a chart or a list in them */
+/* -------------------- Chart & Breakdown Cards -------------------- */
+
 .analytics-chart-card,
 .analytics-list-card {
   min-width: 0;
-  padding: 24px;
-  background: #fff;
-  border: 1px solid #ece9f7;
-  border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  padding: 20px;
+  background: var(--ia-surface);
+  border: 1px solid var(--ia-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgb(48 36 105 / 2%);
 }
 
 .chart-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 28px;
+  margin-bottom: 22px;
 }
 
 .chart-header h2,
 .analytics-list-card h2 {
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 700;
+  margin: 0 0 2px;
+  color: #24213a;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.15px;
 }
 
-.chart-header p,
-.subtitle {
+.chart-header p {
   margin: 0;
-  font-size: 13px;
-  color: #64748b;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ia-teal);
 }
 
 .subtitle {
-  margin-bottom: 20px;
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--ia-muted);
 }
 
+/* Pill Toggle matching Institution Dashboard */
 .chart-toggles {
-  display: flex;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 12px;
-  background: #f3efff;
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--ia-border);
+  border-radius: 999px;
+  background: #faf9ff;
 }
 
 .chart-toggles button {
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 30px;
+  padding: 0 13px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 999px;
   background: transparent;
-  color: #3b2579;
+  color: var(--ia-muted);
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.chart-toggles button:hover:not(.active) {
+  color: var(--ia-purple);
+  background: #eee9ff;
 }
 
 .chart-toggles button.active {
-  background: #3b2579;
+  background: var(--ia-purple);
   color: #fff;
 }
 
-/* Bar chart */
+/* Bar Chart */
 .bar-chart-container {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  height: 220px;
-  padding-top: 20px;
+  gap: 6px;
+  height: 200px;
+  padding-top: 12px;
 }
 
-/* Every column is the same: a number, the bar's track, a label. Number and label keep their height even
-   when empty, so all bars stand on the same line. */
 .bar-column {
   min-width: 0;
   display: flex;
@@ -310,7 +372,7 @@
   align-items: center;
   flex: 1;
   height: 100%;
-  gap: 6px;
+  gap: 5px;
 }
 
 .bar-track {
@@ -319,59 +381,69 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  border-bottom: 1px solid #ece9f7;
+  border-bottom: 1px solid #efedf7;
 }
 
 .bar {
-  /* Up to 40px wide, narrower when a long period has many bars. */
-  width: 70%;
-  max-width: 40px;
-  background: #3b2579;
-  border-radius: 6px 6px 0 0;
-  transition: height 0.3s;
+  width: 72%;
+  max-width: 36px;
+  background: var(--ia-purple);
+  border-radius: 6px 6px 4px 4px;
+  transition:
+    height 0.25s ease,
+    opacity 0.15s ease;
+}
+
+.bar-column:hover .bar {
+  opacity: 0.85;
 }
 
 .bar-value,
 .bar-label {
   height: 16px;
   line-height: 16px;
-  font-size: 12px;
+  font-size: 11px;
   white-space: nowrap;
 }
+
 .bar-value {
-  font-weight: 700;
-  color: #0f172a;
-}
-.bar-label {
-  color: #64748b;
+  font-weight: 750;
+  color: var(--ia-text);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Two cards side by side */
+.bar-label {
+  font-weight: 650;
+  color: #5e597e;
+}
+
+/* -------------------- Two-Column Breakdown -------------------- */
+
 .analytics-split-layout {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
 }
 
-/* Bar lists */
 .progress-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 20px;
+  gap: 14px;
+  margin-top: 16px;
 }
 
 .progress-item {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 
 .progress-label {
   flex: none;
-  width: 120px;
-  font-size: 13px;
-  color: #334155;
+  width: 130px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ia-text);
   overflow-wrap: anywhere;
 }
 
@@ -379,14 +451,14 @@
   flex: 1;
   min-width: 0;
   height: 8px;
-  background: #f1edf9;
+  background: #efedf7;
   border-radius: 999px;
   overflow: hidden;
 }
 
 .progress-bar-fill {
   height: 100%;
-  background: #3b2579;
+  background: var(--ia-purple);
   border-radius: 999px;
 }
 
@@ -394,37 +466,39 @@
   flex: none;
   width: 32px;
   text-align: right;
-  font-size: 13px;
-  font-weight: 700;
-  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--ia-text);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Outcomes */
 .outcomes-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 20px;
+  gap: 14px;
+  margin-top: 16px;
 }
 
 .outcome-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .outcome-dot {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
 }
 
 .outcome-label {
   flex: none;
-  width: 88px;
-  font-size: 13px;
-  color: #334155;
+  width: 92px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ia-text);
 }
 
 .outcome-progress-wrap {
@@ -432,7 +506,7 @@
   min-width: 0;
   height: 8px;
   border-radius: 999px;
-  background: #f1edf9;
+  background: #efedf7;
   overflow: hidden;
 }
 
@@ -445,12 +519,14 @@
   flex: none;
   width: 32px;
   text-align: right;
-  font-size: 13px;
-  font-weight: 700;
-  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--ia-text);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Staff usage: three plain number cards */
+/* -------------------- Staff Adoption Row -------------------- */
+
 .staff-usage {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -458,22 +534,32 @@
 .staff-usage .metric-card {
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  justify-content: center;
+  gap: 3px;
+  padding: 16px 18px;
 }
 
 .staff-usage .metric-value {
-  font-size: 28px;
+  font-size: 24px;
+}
+
+.staff-usage .metric-sub {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .staff-usage .metric-card.bordered {
-  border-left: 4px solid #15803d;
+  border-left: 3px solid #11886b;
 }
 
 .purpose-list .progress-label {
   width: 180px;
 }
 
-/* Tablets and phones */
+/* -------------------- Responsive Breakpoints -------------------- */
+
 @media (max-width: 1100px) {
   .analytics-metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -483,63 +569,91 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 860px) {
   .analytics-page {
     gap: 16px;
     padding: 0 0 28px;
   }
+
   .analytics-filters {
     padding: 12px;
   }
-  .analytics-filters > * {
+
+  .analytics-filters > select,
+  .analytics-filters > input {
     min-width: 0;
     flex: 1 1 140px;
   }
+
   .analytics-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
+
   .analytics-chart-card,
   .analytics-list-card {
-    padding: 18px;
+    padding: 16px;
   }
+
   .analytics-split-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 14px;
   }
+
   .purpose-list .progress-label {
-    width: 120px;
+    width: 130px;
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 540px) {
+  .analytics-header {
+    align-items: stretch;
+  }
+
   .analytics-header h1 {
     font-size: 22px;
   }
+
   .btn-export {
     width: 100%;
   }
+
+  .analytics-filters > select,
+  .analytics-filters > input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
   .analytics-metrics,
   .staff-usage {
     grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
+
   .metric-card {
     padding: 14px;
   }
+
   .chart-toggles {
     width: 100%;
   }
+
   .chart-toggles button {
     flex: 1;
   }
+
   .bar-chart-container {
-    height: 180px;
+    height: 175px;
+    gap: 3px;
   }
+
   .progress-item {
     gap: 10px;
   }
+
   .progress-label,
   .purpose-list .progress-label {
-    width: 96px;
+    width: 100px;
+    font-size: 12px;
   }
 }
