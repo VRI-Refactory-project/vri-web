@@ -1,88 +1,256 @@
 .ac-page {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 24px;
+  width: 100%;
   max-width: 52rem;
+  min-width: 0;
+  box-sizing: border-box;
+  /* Room below the last card, so it never sits against the bottom of the screen. */
+  padding: 0 0 32px;
   font-family: 'Manrope', system-ui, sans-serif;
   color: #0f172a;
 }
-.ac-page h1 {
+
+.ac-header h1 {
   margin: 0;
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1.2;
 }
-.ac-page header p {
-  margin: 4px 0 0;
-  font-size: 13px;
+
+.ac-header p {
+  margin: 6px 0 0;
+  font-size: 14px;
   color: #64748b;
 }
-.ac-page h2 {
-  margin: 10px 0 0;
+
+.ac-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ac-section h2 {
+  margin: 0;
   font-size: 16px;
   font-weight: 700;
 }
+
 .ac-card {
   background: #fff;
   border: 1px solid #ece9f7;
   border-radius: 16px;
-  padding: 4px 20px;
+  padding: 4px 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
 }
+
+/* One setting: words on the left, the control on the right. */
 .ac-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid #f1f0f7;
+  gap: 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid #f1edf9;
 }
-.ac-row:last-child {
+
+.ac-row:last-of-type {
   border-bottom: 0;
 }
-.ac-row strong {
-  font-size: 15px;
+
+.ac-row-text {
+  min-width: 0;
+  flex: 1 1 auto;
 }
-.ac-row p {
-  margin: 2px 0 0;
-  font-size: 12.5px;
+
+.ac-row-text strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ac-row-text p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
   color: #64748b;
 }
+
+.ac-row-control {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+}
+
 .ac-select {
+  min-height: 44px;
   padding: 10px 14px;
   border-radius: 12px;
-  border: 0;
-  background: #efeafb;
+  border: 1px solid #e0daf5;
+  background: #f3efff;
   color: #3b2579;
   font: inherit;
+  font-size: 14px;
   font-weight: 600;
+  cursor: pointer;
 }
+
+/* The switch is 52 x 32 and its touch area reaches 44px high. */
 .ac-switch {
+  position: relative;
   flex: none;
-  width: 40px;
-  height: 22px;
-  padding: 3px;
+  width: 52px;
+  height: 32px;
+  padding: 4px;
   border: 0;
   border-radius: 999px;
-  background: #e1def0;
+  background: #cfc9e6;
   cursor: pointer;
   transition: background 0.15s;
 }
+
+.ac-switch::before {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+
 .ac-switch span {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   transition: transform 0.15s;
 }
+
 .ac-switch--on {
   background: #3b2579;
 }
+
 .ac-switch--on span {
-  transform: translateX(18px);
+  transform: translateX(20px);
 }
+
+/* Small / Medium / Large */
+.ac-sizes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f3efff;
+}
+
+.ac-size {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #3b2579;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ac-size span {
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ac-size--on {
+  background: #3b2579;
+  color: #fff;
+}
+
+.ac-switch:focus-visible,
+.ac-select:focus-visible,
+.ac-size:focus-visible {
+  outline: 3px solid #7a44d7;
+  outline-offset: 2px;
+}
+
+/* A line of real text that follows the chosen size. */
+.ac-preview {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f6f5fc;
+  font-size: 1rem;
+}
+
+.ac-preview-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ac-switch,
   .ac-switch span {
     transition: none;
+  }
+}
+
+/* Phones: the words get the whole width, the control sits under them. */
+@media (max-width: 600px) {
+  .ac-page {
+    gap: 20px;
+  }
+
+  .ac-header h1 {
+    font-size: 22px;
+  }
+
+  .ac-card {
+    padding: 2px 16px;
+  }
+
+  .ac-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px 0;
+  }
+
+  /* A switch stays beside its words: it is small enough and reads better that way. */
+  .ac-row:has(.ac-switch) {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .ac-row-control {
+    justify-content: stretch;
+  }
+
+  .ac-row:has(.ac-switch) .ac-row-control {
+    justify-content: flex-end;
+  }
+
+  .ac-select {
+    width: 100%;
+  }
+
+  .ac-sizes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+
+  .ac-size {
+    padding: 0 6px;
   }
 }

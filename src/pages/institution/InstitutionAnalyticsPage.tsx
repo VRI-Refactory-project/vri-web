@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import {
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  Download,
+  Loader2,
+  Timer,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { describeError } from '../../services/api';
 import {
   changeVsLastPeriod,
@@ -24,11 +33,12 @@ const PERIODS = [
   { value: 'custom', label: 'Custom dates' },
 ];
 
+/** The app's own colours: purple for work in hand, green for done, amber for stopped, red for failed. */
 const OUTCOME_COLOURS: Record<string, string> = {
-  COMPLETED: '#10b981',
-  ASSIGNED: '#4f46e5',
-  CANCELLED: '#f59e0b',
-  FAILED: '#ef4444',
+  COMPLETED: '#15803d',
+  ASSIGNED: '#3b2579',
+  CANCELLED: '#d97706',
+  FAILED: '#b42318',
 };
 
 /** V2-029: how much the institution uses VRI, for a period and optionally one staff member or department. */
@@ -199,26 +209,34 @@ function UsageReport({ usage, periodLabel, grouping, onGrouping }: UsageReportPr
     <>
       <section className="analytics-metrics" aria-label="Summary">
         <Metric
+          icon={CalendarDays}
           label="Total sessions"
           value={usage.sessions}
           sub={changeVsLastPeriod(usage.sessions, usage.previousPeriodSessions)}
         />
         <Metric
+          icon={CheckCircle2}
+          tone="green"
           label="Completed sessions"
           value={usage.completed}
           sub={`${usage.completionRate}% completion rate`}
         />
         <Metric
+          icon={Timer}
+          tone="amber"
           label="Avg. session duration"
           value={formatMinutes(usage.avgDurationMinutes)}
           sub="Per session with an interpreter"
         />
         <Metric
+          icon={Clock}
+          tone="violet"
           label="Total usage"
           value={formatMinutes(usage.totalMinutes)}
           sub="Time with an interpreter"
         />
         <Metric
+          icon={Users}
           label="Active staff"
           value={usage.staff.usedVri}
           sub={`of ${usage.staff.total} total staff`}
@@ -233,7 +251,7 @@ function UsageReport({ usage, periodLabel, grouping, onGrouping }: UsageReportPr
               {periodLabel} · {usage.sessions} {usage.sessions === 1 ? 'session' : 'sessions'} total
             </p>
           </div>
-          <div className="chart-toggles">
+          <div className="chart-toggles" role="group" aria-label="Group by">
             {(['Daily', 'Weekly', 'Monthly'] as const).map((option) => (
               <button
                 key={option}
@@ -271,7 +289,7 @@ function UsageReport({ usage, periodLabel, grouping, onGrouping }: UsageReportPr
           <div className="outcomes-list">
             {usage.byOutcome.length === 0 && <NoData />}
             {usage.byOutcome.map((row) => {
-              const colour = OUTCOME_COLOURS[row.key] ?? '#9ca3af';
+              const colour = OUTCOME_COLOURS[row.key] ?? '#94a3b8';
               return (
                 <div key={row.key} className="outcome-item">
                   <span className="outcome-dot" style={{ backgroundColor: colour }}></span>
@@ -316,12 +334,29 @@ function UsageReport({ usage, periodLabel, grouping, onGrouping }: UsageReportPr
   );
 }
 
-function Metric({ label, value, sub }: { label: string; value: string | number; sub: string }) {
+function Metric({
+  icon: Icon,
+  tone = 'purple',
+  label,
+  value,
+  sub,
+}: {
+  icon: LucideIcon;
+  tone?: 'purple' | 'green' | 'amber' | 'violet';
+  label: string;
+  value: string | number;
+  sub: string;
+}) {
   return (
     <div className="metric-card">
-      <span className="metric-label">{label}</span>
-      <span className="metric-value">{value}</span>
-      <span className="metric-sub text-muted">{sub}</span>
+      <span className={`metric-icon metric-icon--${tone}`}>
+        <Icon size={20} aria-hidden="true" />
+      </span>
+      <div className="metric-text">
+        <span className="metric-label">{label}</span>
+        <span className="metric-value">{value}</span>
+        <span className="metric-sub text-muted">{sub}</span>
+      </div>
     </div>
   );
 }
@@ -379,12 +414,12 @@ function ExportButton({ filters }: { filters: UsageFilters | null }) {
       >
         {isExporting ? (
           <>
-            <Loader2 size={16} className="animate-spin" />
+            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
             Generating report...
           </>
         ) : (
           <>
-            <Download size={16} />
+            <Download size={16} aria-hidden="true" />
             Export report
           </>
         )}
