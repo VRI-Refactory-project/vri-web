@@ -1050,6 +1050,15 @@
     flex: 1 1 auto;
     min-height: 0;
     max-height: none !important;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+
+  .ls--call .chat__msg {
+    flex: 0 0 auto;
+    width: fit-content;
+    max-width: 85%;
+    min-height: 0;
   }
 }
 
