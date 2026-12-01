@@ -1,11 +1,16 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Call } from '../../features/session/useCall';
 import { ALONE_MS, ANSWER_SECONDS } from './AloneCheck';
 import { CallScreen } from './CallScreen';
 
-afterEach(cleanup);
+const originalMatchMedia = window.matchMedia;
+afterEach(() => {
+  cleanup();
+  window.matchMedia = originalMatchMedia;
+});
 
 /** The parts of a call the screen reads, with sensible defaults. */
 function fakeCall(overrides: Partial<Record<string, unknown>> = {}): Call {
@@ -61,6 +66,39 @@ const interpreted = [
 ];
 
 describe('CallScreen', () => {
+  it('opens mobile chat and shows incoming messages with a working composer', async () => {
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }) as unknown as typeof window.matchMedia;
+
+    const sendChat = vi.fn();
+    function MobileCall() {
+      const [chatOpen, setChatOpen] = useState(false);
+      const call = fakeCall({
+        chatOpen,
+        messages: [
+          { id: 'incoming-1', from: 'Amina', text: 'Can you hear me?', mine: false, at: 1 },
+        ],
+        openChat: setChatOpen,
+        sendChat,
+      });
+      return <CallScreen call={call} selfName="Shadia" onLeave={vi.fn()} />;
+    }
+    render(<MobileCall />);
+
+    const chatButton = screen.getByRole('button', { name: 'Chat' });
+    expect(chatButton).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(chatButton);
+    expect(screen.getByRole('button', { name: 'Chat' })).toHaveAttribute('aria-expanded', 'true');
+
+    const panel = within(screen.getByRole('complementary', { name: 'Chat' }));
+    expect(panel.getByText('Can you hear me?')).toBeInTheDocument();
+    await userEvent.type(panel.getByRole('textbox', { name: 'Message' }), 'Yes, I can hear you.{enter}');
+    expect(sendChat).toHaveBeenCalledWith('Yes, I can hear you.');
+  });
+
   it('spotlights the interpreter for the Deaf user without being asked', () => {
     const call = fakeCall({ selfRole: 'deaf', others: interpreted });
     render(<CallScreen call={call} selfName="Shadia" onLeave={vi.fn()} />);
