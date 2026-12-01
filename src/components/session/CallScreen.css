@@ -991,14 +991,15 @@
     position: fixed !important;
     z-index: 40;
     right: 12px;
-    bottom: calc(7rem + env(safe-area-inset-bottom));
+    top: max(4.75rem, calc(env(safe-area-inset-top) + 3.5rem));
+    bottom: max(8rem, calc(env(safe-area-inset-bottom) + 7rem));
     left: 12px;
     display: flex !important;
     flex: none !important;
     width: auto !important;
-    height: min(34dvh, 24rem) !important;
+    height: auto !important;
     min-height: 0 !important;
-    max-height: calc(100dvh - 9rem) !important;
+    max-height: none !important;
   }
 
   .ls--call .chat__head,
@@ -1026,8 +1027,6 @@
 
 @media (max-width: 420px) {
   .ls--call .ls-body > .chat {
-    bottom: calc(12rem + env(safe-area-inset-bottom));
-    height: min(32dvh, 22rem) !important;
-    max-height: calc(100dvh - 14rem) !important;
+    bottom: max(10.5rem, calc(env(safe-area-inset-bottom) + 9rem));
   }
 }
