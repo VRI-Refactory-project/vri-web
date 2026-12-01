@@ -70,10 +70,10 @@ describe('InstitutionAnalyticsPage', () => {
     expect(within(summary).getByText('75% completion rate')).toBeInTheDocument();
     expect(within(summary).getByText('2h 05m')).toBeInTheDocument();
     expect(within(summary).getByText('of 5 total staff')).toBeInTheDocument();
+    expect(within(summary).getByText('of 5 total staff').previousSibling).toHaveTextContent('2');
     expect(screen.getByText('Last 7 days · 4 sessions total')).toBeInTheDocument();
     expect(screen.getByText('Medical')).toBeInTheDocument();
     expect(screen.getByText('Cancelled')).toBeInTheDocument();
-    expect(screen.getByText('Have not used VRI').previousSibling).toHaveTextContent('3');
 
     const { from, to } = lastCall();
     expect((Date.parse(to) - Date.parse(from)) / 86_400_000 + 1).toBe(7);
