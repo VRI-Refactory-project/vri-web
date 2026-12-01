@@ -742,6 +742,19 @@
   .ls-side > .vt {
     flex: 0 0 12rem;
   }
+
+  .ls--call .ls-side {
+    flex: 0 0 clamp(7.5rem, 16dvh, 9rem);
+    height: clamp(7.5rem, 16dvh, 9rem);
+    min-height: 7.5rem;
+  }
+
+  .ls--call .ls-side > .vt {
+    flex: 0 0 min(52vw, 15rem);
+    width: min(52vw, 15rem);
+    height: 100%;
+    min-height: 0;
+  }
 }
 
 /* The call in the floating picture-in-picture window (PipView). */
