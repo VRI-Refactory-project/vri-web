@@ -598,24 +598,19 @@ export function AvailabilityPage() {
           {/* PROFESSIONAL CALENDAR START */}
           <div className="av-calendar-card ih-calendar-card">
             <div className="av-cal-header">
-              <h3><CalendarIcon size={16} className="ih-calendar-icon" />Exceptions</h3>
+              <h3>
+                <CalendarIcon size={16} className="ih-calendar-icon" />
+                Exceptions
+              </h3>
               <p className="av-cal-subtitle">Dates when your normal schedule changes</p>
             </div>
 
             <div className="ih-cal-header">
-              <button
-                type="button"
-                aria-label="Previous month"
-                onClick={() => changeMonth(-1)}
-              >
+              <button type="button" aria-label="Previous month" onClick={() => changeMonth(-1)}>
                 <ChevronLeft size={18} />
               </button>
               <span>{monthLabel}</span>
-              <button
-                type="button"
-                aria-label="Next month"
-                onClick={() => changeMonth(1)}
-              >
+              <button type="button" aria-label="Next month" onClick={() => changeMonth(1)}>
                 <ChevronRight size={18} />
               </button>
             </div>

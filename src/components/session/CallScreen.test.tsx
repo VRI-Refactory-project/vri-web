@@ -303,12 +303,13 @@ describe('CallScreen', () => {
     expect(document.querySelector('.ls-profile')).toBeNull();
   });
 
-  it('gives End Call only to the person allowed to end it, and Quality and Chat to everyone', () => {
+  it('keeps call essentials visible and offers Quality and Share Screen from More', async () => {
     const { rerender } = render(<CallScreen call={fakeCall()} selfName="S" onLeave={vi.fn()} />);
     expect(screen.queryByRole('button', { name: /end call/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /quality/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^chat$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /share screen/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getByRole('menuitem', { name: 'Quality' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Share screen' })).toBeInTheDocument();
 
     rerender(<CallScreen call={fakeCall()} selfName="S" onLeave={vi.fn()} onEnd={vi.fn()} />);
     expect(screen.getByRole('button', { name: /end call/i })).toBeInTheDocument();
@@ -451,6 +452,11 @@ describe('picture-in-picture (staying on the call in other tabs)', () => {
       ...overrides,
     });
 
+  const choosePopOut = async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Pop out' }));
+  };
+
   it('has no Pop out button where the browser cannot float a call (Firefox)', () => {
     render(<CallScreen call={deafCall()} selfName="Shadia" onLeave={vi.fn()} />);
 
@@ -466,7 +472,7 @@ describe('picture-in-picture (staying on the call in other tabs)', () => {
       <CallScreen call={deafCall({ toggleMic, toggleCam })} selfName="Shadia" onLeave={onLeave} />,
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Pop out' }));
+    await choosePopOut();
 
     expect(pip.api.requestWindow).toHaveBeenCalledTimes(1);
     const floating = within(pip.doc.body);
@@ -490,7 +496,7 @@ describe('picture-in-picture (staying on the call in other tabs)', () => {
   it('goes back to normal when the floating window is closed', async () => {
     const pip = fakePipWindow();
     render(<CallScreen call={deafCall()} selfName="Shadia" onLeave={vi.fn()} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Pop out' }));
+    await choosePopOut();
 
     act(() => pip.pagehide());
 
@@ -507,7 +513,7 @@ describe('picture-in-picture (staying on the call in other tabs)', () => {
     const { unmount } = render(
       <CallScreen call={deafCall()} selfName="Shadia" onLeave={vi.fn()} />,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Pop out' }));
+    await choosePopOut();
 
     unmount();
 
@@ -549,7 +555,7 @@ describe('picture-in-picture (staying on the call in other tabs)', () => {
     });
     render(<CallScreen call={call} selfName="Shadia" onLeave={vi.fn()} />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Pop out' }));
+    await choosePopOut();
 
     expect(requestPictureInPicture).toHaveBeenCalledTimes(1);
     expect(requestPictureInPicture.mock.contexts[0]).toBe(document.querySelector('.ls-main video'));

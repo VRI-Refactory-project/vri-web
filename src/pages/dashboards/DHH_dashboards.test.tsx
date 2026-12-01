@@ -164,7 +164,6 @@ describe('DashboardPage (deaf)', () => {
       ],
     );
     renderPage();
-    // await waitFor(() => expect(screen.getByText('2 sessions')).toBeInTheDocument());
     await waitFor(() => expect(screen.getAllByText('2 sessions')).toHaveLength(2));
   });
 

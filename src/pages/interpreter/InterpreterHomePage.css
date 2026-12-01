@@ -957,13 +957,27 @@ a.ih-recent-details {
   height: 52px;
 }
 
-.ih-booked-table th:nth-child(1) { width: 23%; }
-.ih-booked-table th:nth-child(2) { width: 8%; }
-.ih-booked-table th:nth-child(3) { width: 9%; }
-.ih-booked-table th:nth-child(4) { width: 11%; }
-.ih-booked-table th:nth-child(5) { width: 20%; }
-.ih-booked-table th:nth-child(6) { width: 13%; }
-.ih-booked-table th:nth-child(7) { width: 16%; }
+.ih-booked-table th:nth-child(1) {
+  width: 23%;
+}
+.ih-booked-table th:nth-child(2) {
+  width: 8%;
+}
+.ih-booked-table th:nth-child(3) {
+  width: 9%;
+}
+.ih-booked-table th:nth-child(4) {
+  width: 11%;
+}
+.ih-booked-table th:nth-child(5) {
+  width: 20%;
+}
+.ih-booked-table th:nth-child(6) {
+  width: 13%;
+}
+.ih-booked-table th:nth-child(7) {
+  width: 16%;
+}
 
 .ih-booked-table td:nth-child(2),
 .ih-booked-table td:nth-child(3),
@@ -1009,5 +1023,7 @@ a.ih-recent-details {
     gap: 6px;
   }
 
-  .ih-booked-table .ih-booking-actions button { padding: 8px 14px; }
+  .ih-booked-table .ih-booking-actions button {
+    padding: 8px 14px;
+  }
 }
