@@ -79,6 +79,7 @@ export function InterpreterHomePage() {
     error: bookingError,
     loading: bookingsLoading,
     loadError,
+    reload: reloadBookings,
   } = useBookedSessions();
   const navigate = useNavigate();
   const [joinError, setJoinError] = useState<string | null>(null);
@@ -289,105 +290,119 @@ export function InterpreterHomePage() {
                 </p>
               )}
 
-              {!loadError && (
-                <div className="ih-booked-wrap mobile-data-cards">
-                  <table className="ih-booked-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Deaf user</th>
-                        <th scope="col">Date</th>
-                        <th scope="col">Time</th>
-                        <th scope="col">Duration</th>
-                        <th scope="col">Session type</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">
-                          <span className="ih-sr-only">Actions</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {bookingsLoading ? (
-                        <tr>
-                          <td colSpan={7} className="ih-time-label ih-empty-note">
-                            Loading sessions…
-                          </td>
-                        </tr>
-                      ) : bookings.length === 0 ? (
-                        <tr>
-                          <td colSpan={7} className="ih-time-label ih-empty-note">
-                            No sessions have been booked yet.
-                          </td>
-                        </tr>
-                      ) : (
-                        bookings.slice(0, 4).map((booking) => (
-                          <tr key={booking.id}>
-                            <td data-label="Deaf user" data-card-primary>
-                              <span className="ih-booked-person">
-                                <Avatar name={booking.withName} photo={booking.photo} />
-                                {booking.withName}
-                              </span>
-                            </td>
-                            <td data-label="Date">{dayLabel(booking.startsAt, today)}</td>
-                            <td data-label="Time">{timeOf(booking.startsAt)}</td>
-                            <td data-label="Duration">{formatDuration(booking.durationMinutes)}</td>
-                            <td data-label="Session type">{booking.typeLabel}</td>
-                            <td data-label="Status">
-                              <span
-                                className={`ih-status ih-status--${bookingStatus(booking).tone}`}
-                              >
-                                {bookingStatus(booking).label}
-                              </span>
-                            </td>
-                            <td data-label="Actions" data-card-actions>
-                              <div className="ih-booking-actions">
-                                {booking.offered ? (
-                                  <>
-                                    <button
-                                      type="button"
-                                      className="ih-btn-primary ih-btn-small"
-                                      disabled={busyId === booking.id}
-                                      onClick={() => answer(booking.id, 'accept')}
-                                    >
-                                      Accept
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="ih-btn-secondary ih-btn-small"
-                                      disabled={busyId === booking.id}
-                                      onClick={() => answer(booking.id, 'decline')}
-                                    >
-                                      Decline
-                                    </button>
-                                  </>
-                                ) : booking.confirmed ? (
-                                  booking.canJoin ? (
-                                    <button
-                                      type="button"
-                                      className="ih-btn-primary ih-btn-small"
-                                      onClick={() => join(booking.id)}
-                                    >
-                                      Join call
-                                    </button>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      className="ih-btn-secondary ih-btn-small"
-                                      disabled={busyId === booking.id}
-                                      onClick={() => answer(booking.id, 'release')}
-                                    >
-                                      Give back
-                                    </button>
-                                  )
-                                ) : null}
-                              </div>
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+              {loadError && bookings.length > 0 && (
+                <p className="ih-time-label ih-empty-note" role="alert">
+                  {loadError}{' '}
+                  <button type="button" onClick={reloadBookings}>
+                    Retry
+                  </button>
+                </p>
               )}
+
+              <div className="ih-booked-wrap mobile-data-cards">
+                <table className="ih-booked-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Deaf user</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">Time</th>
+                      <th scope="col">Duration</th>
+                      <th scope="col">Session type</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">
+                        <span className="ih-sr-only">Actions</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loadError && bookings.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="ih-time-label ih-empty-note" role="alert">
+                          {loadError}{' '}
+                          <button type="button" onClick={reloadBookings}>
+                            Retry
+                          </button>
+                        </td>
+                      </tr>
+                    ) : bookingsLoading ? (
+                      <tr>
+                        <td colSpan={7} className="ih-time-label ih-empty-note">
+                          Loading sessions…
+                        </td>
+                      </tr>
+                    ) : bookings.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="ih-time-label ih-empty-note">
+                          No sessions have been booked yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      bookings.slice(0, 4).map((booking) => (
+                        <tr key={booking.id}>
+                          <td data-label="Deaf user" data-card-primary>
+                            <span className="ih-booked-person">
+                              <Avatar name={booking.withName} photo={booking.photo} />
+                              {booking.withName}
+                            </span>
+                          </td>
+                          <td data-label="Date">{dayLabel(booking.startsAt, today)}</td>
+                          <td data-label="Time">{timeOf(booking.startsAt)}</td>
+                          <td data-label="Duration">{formatDuration(booking.durationMinutes)}</td>
+                          <td data-label="Session type">{booking.typeLabel}</td>
+                          <td data-label="Status">
+                            <span className={`ih-status ih-status--${bookingStatus(booking).tone}`}>
+                              {bookingStatus(booking).label}
+                            </span>
+                          </td>
+                          <td data-label="Actions" data-card-actions>
+                            <div className="ih-booking-actions">
+                              {booking.offered ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="ih-btn-primary ih-btn-small"
+                                    disabled={busyId === booking.id}
+                                    onClick={() => answer(booking.id, 'accept')}
+                                  >
+                                    Accept
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="ih-btn-secondary ih-btn-small"
+                                    disabled={busyId === booking.id}
+                                    onClick={() => answer(booking.id, 'decline')}
+                                  >
+                                    Decline
+                                  </button>
+                                </>
+                              ) : booking.confirmed ? (
+                                booking.canJoin ? (
+                                  <button
+                                    type="button"
+                                    className="ih-btn-primary ih-btn-small"
+                                    onClick={() => join(booking.id)}
+                                  >
+                                    Join call
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="ih-btn-secondary ih-btn-small"
+                                    disabled={busyId === booking.id}
+                                    onClick={() => answer(booking.id, 'release')}
+                                  >
+                                    Give back
+                                  </button>
+                                )
+                              ) : null}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </section>
         </div>
