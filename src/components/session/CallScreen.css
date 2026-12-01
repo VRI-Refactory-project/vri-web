@@ -985,4 +985,13 @@
     bottom: 5.5rem;
     width: calc(100vw - 1.5rem);
   }
+
+  /* Keep the chat composer and messages in a usable panel above the compact call bar. */
+  .ls--call .ls-body > .chat {
+    position: fixed !important;
+    z-index: 40;
+    right: 12px;
+    bottom: calc(7rem + env(safe-area-inset-bottom));
+    left: 12px;
+  }
 }
