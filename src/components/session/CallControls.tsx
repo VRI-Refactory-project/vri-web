@@ -317,7 +317,10 @@ function CompactControls({
   onReact,
   onToggleParticipants,
   participantCount,
+  onToggleCaptions,
+  captionsOn,
 }: Props) {
+  const [toolbarItem, setToolbarItem] = useState<'chat' | 'share' | 'popout' | 'quality' | 'captions'>('chat');
   const [sheetOpen, setSheetOpen] = useState(false);
   const close = () => setSheetOpen(false);
   // Pick something in the sheet, and the sheet goes away.
@@ -364,7 +367,23 @@ function CompactControls({
             {camOn ? <Video size={22} /> : <VideoOff size={22} />}
           </button>
         )}
-        {onToggleChat && (
+        {toolbarItem !== 'chat' && (
+          <button
+            type="button"
+            className="cc__round"
+            aria-label={toolbarItem === 'share' ? (sharing ? 'Stop sharing' : 'Share screen') : toolbarItem === 'popout' ? (poppedOut ? 'Pop in' : 'Pop out') : toolbarItem === 'quality' ? 'Quality' : captionsOn ? 'Turn captions off' : 'Live captions'}
+            aria-pressed={toolbarItem === 'share' ? Boolean(sharing) : toolbarItem === 'popout' ? Boolean(poppedOut) : toolbarItem === 'captions' ? Boolean(captionsOn) : undefined}
+            onClick={() => {
+              if (toolbarItem === 'share') onShareScreen?.();
+              else if (toolbarItem === 'popout') onPopOut?.();
+              else if (toolbarItem === 'quality') setSheetOpen(true);
+              else onToggleCaptions?.();
+            }}
+          >
+            {toolbarItem === 'share' ? <MonitorUp size={22} /> : toolbarItem === 'popout' ? <PictureInPicture2 size={22} /> : toolbarItem === 'quality' ? <Signal size={22} /> : <Captions size={22} />}
+          </button>
+        )}
+        {toolbarItem === 'chat' && onToggleChat && (
           <button
             type="button"
             className="cc__round"
@@ -438,12 +457,17 @@ function CompactControls({
                 {participantCount !== undefined && ` (${participantCount})`}
               </button>
             )}
+            {onToggleChat && toolbarItem !== 'chat' && (
+              <button type="button" className="cc-sheet__item" onClick={run(() => { setToolbarItem('chat'); onToggleChat(); })}>
+                <MessageSquare size={20} /> Chat
+              </button>
+            )}
             {onShareScreen && (
               <button
                 type="button"
                 className="cc-sheet__item"
                 aria-pressed={Boolean(sharing)}
-                onClick={run(onShareScreen)}
+                onClick={run(() => { setToolbarItem('share'); onShareScreen(); })}
               >
                 <MonitorUp size={20} /> {sharing ? 'Stop sharing' : 'Share screen'}
               </button>
@@ -453,18 +477,12 @@ function CompactControls({
                 type="button"
                 className="cc-sheet__item"
                 aria-pressed={Boolean(poppedOut)}
-                onClick={run(onPopOut)}
+                onClick={run(() => { setToolbarItem('popout'); onPopOut(); })}
               >
                 <PictureInPicture2 size={20} /> {poppedOut ? 'Pop in' : 'Pop out'}
               </button>
             )}
-            <button type="button" className="cc-sheet__item" disabled>
-              <Captions size={20} />
-              <span>
-                Live Captions
-                <small className="cc-sheet__hint">Coming soon</small>
-              </span>
-            </button>
+            {onToggleCaptions && <button type="button" className="cc-sheet__item" aria-pressed={Boolean(captionsOn)} onClick={run(() => { setToolbarItem('captions'); onToggleCaptions(); })}><Captions size={20} /> {captionsOn ? 'Turn captions off' : 'Live captions'}</button>}
 
             {onPickQuality && (
               <>
@@ -475,7 +493,7 @@ function CompactControls({
                     type="button"
                     className={`cc-sheet__item${choice === quality ? ' is-selected' : ''}`}
                     aria-pressed={choice === quality}
-                    onClick={run(() => onPickQuality(choice))}
+                    onClick={run(() => { setToolbarItem('quality'); onPickQuality(choice); })}
                   >
                     <Signal size={20} />
                     <span>
