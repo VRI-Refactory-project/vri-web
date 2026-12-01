@@ -742,6 +742,34 @@
   .ls-side > .vt {
     flex: 0 0 12rem;
   }
+
+  .ls--call .ls-side {
+    flex: 0 0 clamp(7.5rem, 16dvh, 9rem);
+    height: clamp(7.5rem, 16dvh, 9rem);
+    min-height: 7.5rem;
+  }
+
+  .ls--call .ls-side > .vt {
+    flex: 0 0 min(52vw, 15rem);
+    width: min(52vw, 15rem);
+    height: 100%;
+    min-height: 0;
+  }
+
+  .ls--call .ls-side .vt__name {
+    right: 6px;
+    bottom: 6px;
+    left: 42px;
+    max-width: calc(100% - 48px);
+    padding: 4px 7px;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+
+  .ls--call .ls-side .vt__bars {
+    left: 6px;
+    bottom: 6px;
+  }
 }
 
 /* The call in the floating picture-in-picture window (PipView). */
@@ -991,14 +1019,15 @@
     position: fixed !important;
     z-index: 40;
     right: 12px;
-    bottom: calc(7rem + env(safe-area-inset-bottom));
+    top: max(4.75rem, calc(env(safe-area-inset-top) + 3.5rem));
+    bottom: max(8rem, calc(env(safe-area-inset-bottom) + 7rem));
     left: 12px;
     display: flex !important;
     flex: none !important;
     width: auto !important;
-    height: min(34dvh, 24rem) !important;
+    height: auto !important;
     min-height: 0 !important;
-    max-height: calc(100dvh - 9rem) !important;
+    max-height: none !important;
   }
 
   .ls--call .chat__head,
@@ -1021,13 +1050,20 @@
     flex: 1 1 auto;
     min-height: 0;
     max-height: none !important;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+
+  .ls--call .chat__msg {
+    flex: 0 0 auto;
+    width: fit-content;
+    max-width: 85%;
+    min-height: 0;
   }
 }
 
 @media (max-width: 420px) {
   .ls--call .ls-body > .chat {
-    bottom: calc(12rem + env(safe-area-inset-bottom));
-    height: min(32dvh, 22rem) !important;
-    max-height: calc(100dvh - 14rem) !important;
+    bottom: max(10.5rem, calc(env(safe-area-inset-bottom) + 9rem));
   }
 }
