@@ -954,3 +954,35 @@
   font-size: 0.75rem;
   opacity: 0.75;
 }
+
+.ls-captions {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 6.5rem;
+  z-index: 20;
+  width: min(32rem, calc(100vw - 3rem));
+  max-height: 30vh;
+  overflow-y: auto;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: rgba(31, 21, 69, 0.94);
+  color: white;
+  box-shadow: 0 8px 24px rgba(20, 12, 52, 0.28);
+}
+
+.ls-captions p {
+  margin: 0.25rem 0;
+  line-height: 1.45;
+}
+
+.ls-captions .is-interim {
+  opacity: 0.75;
+}
+
+@media (max-width: 800px) {
+  .ls-captions {
+    right: 0.75rem;
+    bottom: 5.5rem;
+    width: calc(100vw - 1.5rem);
+  }
+}
