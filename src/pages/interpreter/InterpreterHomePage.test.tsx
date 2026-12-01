@@ -281,7 +281,7 @@ describe('InterpreterHomePage', () => {
     ]);
 
     const [offered, confirmed] = within(list).getAllByRole('row').slice(1);
-    expect(within(offered).getByText('Awaiting your answer')).toBeInTheDocument();
+    expect(within(offered).getByText('Pending')).toBeInTheDocument();
     expect(within(offered).getByText('Tomorrow')).toBeInTheDocument();
     expect(within(offered).getByText('9:00 AM')).toBeInTheDocument();
     expect(within(offered).getByText('45 mins')).toBeInTheDocument();

@@ -3,7 +3,7 @@ import { api } from './api';
 export type SessionStatus = 'upcoming' | 'completed' | 'cancelled' | 'failed';
 
 export const STATUS_LABEL: Record<SessionStatus, string> = {
-  upcoming: 'Yet to start',
+  upcoming: 'Booked',
   completed: 'Completed',
   cancelled: 'Cancelled',
   failed: 'Failed',
