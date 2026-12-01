@@ -37,23 +37,24 @@ describe('CallControls', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  it('only offers Share Screen and Chat when the screen gives them a handler', () => {
+  it('keeps Chat visible and offers Share Screen from More when supported', async () => {
     const { rerender } = render(<CallControls {...base} onLeave={vi.fn()} />);
-    expect(screen.queryByRole('button', { name: /share screen/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: /share screen/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^chat$/i })).not.toBeInTheDocument();
 
     rerender(<CallControls {...base} onShareScreen={vi.fn()} onToggleChat={vi.fn()} />);
-    expect(screen.getByRole('button', { name: /share screen/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getByRole('menuitem', { name: /share screen/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^chat$/i })).toBeInTheDocument();
   });
 
-  it('says "Stop Sharing" while sharing and counts unread chat messages', () => {
-    render(
-      <CallControls {...base} onShareScreen={vi.fn()} sharing onToggleChat={vi.fn()} unread={3} />,
-    );
+  it('says "Stop Sharing" while sharing and counts unread chat messages', async () => {
+    render(<CallControls {...base} onShareScreen={vi.fn()} sharing onToggleChat={vi.fn()} unread={3} />);
 
-    expect(screen.getByRole('button', { name: /stop sharing/i })).toBeInTheDocument();
     expect(screen.getByLabelText('3 unread messages')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /stop sharing/i }));
+    expect(screen.getByRole('button', { name: /stop sharing/i })).toBeInTheDocument();
   });
 
   it('keeps the lobby preview to just the mic and camera buttons', () => {
@@ -69,6 +70,8 @@ describe('CallControls quality menu', () => {
     const onPickQuality = vi.fn();
     render(<CallControls {...base} quality="auto" onPickQuality={onPickQuality} />);
 
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Quality' }));
     await userEvent.click(screen.getByRole('button', { name: /quality/i }));
     expect(screen.getByRole('menuitemradio', { name: /auto/i })).toBeChecked();
     await userEvent.click(screen.getByRole('menuitemradio', { name: /data saver/i }));
@@ -181,6 +184,7 @@ describe('CallControls on a phone', () => {
     onPopOut: vi.fn(),
     onPickQuality: vi.fn(),
     onToggleChat: vi.fn(),
+    onToggleCaptions: vi.fn(),
     onToggleHand: vi.fn(),
     onToggleParticipants: vi.fn(),
   };
@@ -197,19 +201,21 @@ describe('CallControls on a phone', () => {
     expect(screen.queryByRole('button', { name: /live captions/i })).not.toBeInTheDocument();
   });
 
-  it('keeps the other buttons under More and closes the sheet after one is used', async () => {
+  it('replaces Chat with a selected More action and closes the sheet', async () => {
     const onShareScreen = vi.fn();
     render(<CallControls {...everything} onShareScreen={onShareScreen} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'More' }));
     const sheet = screen.getByRole('dialog', { name: 'More options' });
     expect(sheet).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /live captions/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /live captions/i })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /share screen/i }));
 
     expect(onShareScreen).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Chat' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /share screen/i })).toBeInTheDocument();
   });
 
   it('picks a video quality from the sheet', async () => {
