@@ -996,7 +996,7 @@
     display: flex !important;
     flex: none !important;
     width: auto !important;
-    height: min(42dvh, 28rem) !important;
+    height: min(34dvh, 24rem) !important;
     min-height: 0 !important;
     max-height: calc(100dvh - 9rem) !important;
   }
@@ -1004,6 +1004,17 @@
   .ls--call .chat__head,
   .ls--call .chat__form {
     flex: 0 0 auto;
+  }
+
+  .ls--call .chat__form input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .ls--call .chat__form button {
+    flex: 0 0 44px;
+    width: 44px;
+    min-height: 44px;
   }
 
   .ls--call .chat__list {
@@ -1016,7 +1027,7 @@
 @media (max-width: 420px) {
   .ls--call .ls-body > .chat {
     bottom: calc(12rem + env(safe-area-inset-bottom));
-    height: min(40dvh, 25rem) !important;
+    height: min(32dvh, 22rem) !important;
     max-height: calc(100dvh - 14rem) !important;
   }
 }
