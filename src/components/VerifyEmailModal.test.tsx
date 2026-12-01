@@ -99,10 +99,11 @@ describe('VerifyEmailModal', () => {
     vi.useFakeTimers();
     try {
       renderModal({ email: 'a@b.com', emailVerified: false });
-      expect(screen.getByRole('timer')).toHaveTextContent('The code expires in 1:00.');
+      // Codes last 10 minutes (RecoveryCode.LIFETIME in vri-api).
+      expect(screen.getByRole('timer')).toHaveTextContent('The code expires in 10:00.');
       tick(18);
-      expect(screen.getByRole('timer')).toHaveTextContent('The code expires in 0:42.');
-      tick(42);
+      expect(screen.getByRole('timer')).toHaveTextContent('The code expires in 9:42.');
+      tick(582);
       expect(screen.getByRole('timer')).toHaveTextContent('This code has expired');
     } finally {
       vi.useRealTimers();

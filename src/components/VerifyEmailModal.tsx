@@ -7,8 +7,8 @@ import illustration from '../assets/verify-email-illustration.png';
 import './VerifyEmailModal.css';
 
 const RESEND_WAIT_SECONDS = 60;
-// Must match the server (RecoveryCode.LIFETIME in vri-api).
-const CODE_LIFETIME_SECONDS = 60;
+// Must match the server (RecoveryCode.LIFETIME in vri-api): 10 minutes.
+const CODE_LIFETIME_SECONDS = 10 * 60;
 const CODE_LENGTH = 6;
 
 /**
