@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { LockKeyhole, LogOut } from 'lucide-react';
 import { BrowserNotificationsCard } from '../../components/BrowserNotificationsCard';
 import { FieldError } from '../../components/FieldError';
 import { useAuth } from '../../hooks/useAuth';
@@ -28,14 +29,18 @@ export function StaffSettingsPage() {
     next: validatePassword(next),
     confirm: confirm === next ? undefined : 'Passwords do not match.',
   });
+
   const { shown, fieldProps, check } = useFieldErrors(errors, ORDER, (name) => `staff-pw-${name}`);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setDone(false);
+
     if (!check()) return;
+
     setSaving(true);
+
     try {
       // The server signs out every device and hands back a fresh session for this one.
       login(await changePassword(current, next));
@@ -51,74 +56,110 @@ export function StaffSettingsPage() {
   };
 
   return (
-    <div className="sh-page">
-      <header className="sh-header">
+    <div className="staff-settings">
+      <header className="staff-settings__header">
         <h1>Settings</h1>
-        <p>Your password and notifications.</p>
+        <p>Manage your password, notifications and account security.</p>
       </header>
 
-      <section className="sp-card" aria-labelledby="sp-pw-title">
-        <h2 id="sp-pw-title">Change password</h2>
-        <p>Changing it signs you out on your other devices.</p>
-        <form className="sp-form" onSubmit={submit} noValidate>
-          <div className="sp-field">
-            <label htmlFor="staff-pw-current">Current password</label>
-            <input
-              {...fieldProps('current')}
-              type="password"
-              autoComplete="current-password"
-              value={current}
-              onChange={(e) => setCurrent(e.target.value)}
-            />
-            <FieldError id="staff-pw-current" message={shown('current')} />
+      <div className="staff-settings__grid">
+        <section className="staff-settings__card" aria-labelledby="staff-settings-password-title">
+          <div className="staff-settings__card-header">
+            <span className="staff-settings__icon">
+              <LockKeyhole size={23} aria-hidden="true" />
+            </span>
+
+            <div>
+              <h2 id="staff-settings-password-title">Change password</h2>
+              <p>Update your account password securely.</p>
+            </div>
           </div>
-          <div className="sp-field">
-            <label htmlFor="staff-pw-next">New password</label>
-            <input
-              {...fieldProps('next')}
-              type="password"
-              autoComplete="new-password"
-              value={next}
-              onChange={(e) => setNext(e.target.value)}
-            />
-            <FieldError id="staff-pw-next" message={shown('next')} />
+
+          <form className="staff-settings__form" onSubmit={submit} noValidate>
+            <div className="sp-field">
+              <label htmlFor="staff-pw-current">Current password</label>
+              <input
+                {...fieldProps('current')}
+                type="password"
+                autoComplete="current-password"
+                value={current}
+                onChange={(e) => setCurrent(e.target.value)}
+              />
+              <FieldError id="staff-pw-current" message={shown('current')} />
+            </div>
+
+            <div className="sp-field">
+              <label htmlFor="staff-pw-next">New password</label>
+              <input
+                {...fieldProps('next')}
+                type="password"
+                autoComplete="new-password"
+                value={next}
+                onChange={(e) => setNext(e.target.value)}
+              />
+              <FieldError id="staff-pw-next" message={shown('next')} />
+            </div>
+
+            <div className="sp-field">
+              <label htmlFor="staff-pw-confirm">Confirm new password</label>
+              <input
+                {...fieldProps('confirm')}
+                type="password"
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+              />
+              <FieldError id="staff-pw-confirm" message={shown('confirm')} />
+            </div>
+
+            {error && (
+              <p className="sp-error" role="alert">
+                {error}
+              </p>
+            )}
+
+            {done && (
+              <p className="sp-ok" role="status">
+                Your password has been changed.
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="staff-settings__button staff-settings__button--primary"
+              disabled={saving}
+            >
+              {saving ? 'Saving…' : 'Change password'}
+            </button>
+          </form>
+        </section>
+
+        <BrowserNotificationsCard />
+
+        <section
+          className="staff-settings__card staff-settings__card--danger"
+          aria-labelledby="staff-settings-signout-title"
+        >
+          <div className="staff-settings__card-header">
+            <span className="staff-settings__icon staff-settings__icon--danger">
+              <LogOut size={23} aria-hidden="true" />
+            </span>
+
+            <div>
+              <h2 id="staff-settings-signout-title">Sign out</h2>
+              <p>Sign out of SignConnect on this device.</p>
+            </div>
           </div>
-          <div className="sp-field">
-            <label htmlFor="staff-pw-confirm">Confirm new password</label>
-            <input
-              {...fieldProps('confirm')}
-              type="password"
-              autoComplete="new-password"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-            />
-            <FieldError id="staff-pw-confirm" message={shown('confirm')} />
-          </div>
-          {error && (
-            <p className="sp-error" role="alert">
-              {error}
-            </p>
-          )}
-          {done && (
-            <p className="sp-ok" role="status">
-              Your password has been changed.
-            </p>
-          )}
-          <button type="submit" className="sp-btn" disabled={saving}>
-            {saving ? 'Saving…' : 'Change password'}
+
+          <button
+            type="button"
+            className="staff-settings__button staff-settings__button--danger"
+            onClick={logout}
+          >
+            Sign out
           </button>
-        </form>
-      </section>
-
-      <BrowserNotificationsCard />
-
-      <section className="sp-card" aria-labelledby="sp-out-title">
-        <h2 id="sp-out-title">Sign out</h2>
-        <p>Sign out of SignConnect on this device.</p>
-        <button type="button" className="sp-btn sp-btn--danger" onClick={logout}>
-          Sign out
-        </button>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
