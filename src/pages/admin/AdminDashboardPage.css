@@ -15,6 +15,171 @@
   padding: 6px 0 4px;
 }
 
+.ad-search-wrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 460px;
+  z-index: 40;
+}
+
+.ad-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px 9px 14px;
+  border: 1px solid #e2e0ee;
+  border-radius: 12px;
+  background: #fff;
+  color: #8a86a5;
+}
+
+.ad-search:focus-within {
+  border-color: #6d50c7;
+  box-shadow: 0 0 0 3px rgba(109, 80, 199, 0.12);
+}
+
+.ad-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #1e293b;
+  font: inherit;
+  font-size: 13px;
+}
+
+.ad-search input::placeholder {
+  color: #9a96b3;
+}
+
+.ad-search > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: #f3f0fb;
+  color: #4b34a0;
+  cursor: pointer;
+}
+
+.ad-search > button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.ad-search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(100%, 460px);
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  border: 1px solid #e6e2f2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 16px 38px rgba(32, 24, 68, 0.18);
+}
+
+.ad-search-results__head,
+.ad-search-results__group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ad-search-results__head {
+  position: sticky;
+  top: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid #eeeaf5;
+  background: #fff;
+  color: #29234a;
+  font-size: 13px;
+  z-index: 1;
+}
+
+.ad-search-results__head > button,
+.ad-search-results__group-head > button {
+  border: 0;
+  background: transparent;
+  color: #4b34a0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ad-search-results__head > button {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+}
+
+.ad-search-results__group {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f1eff7;
+}
+
+.ad-search-results__group-head {
+  margin-bottom: 6px;
+  color: #6b6681;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ad-search-results__items {
+  display: flex;
+  flex-direction: column;
+}
+
+.ad-search-results__items > button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #1e293b;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ad-search-results__items > button:hover,
+.ad-search-results__items > button:focus-visible {
+  background: #f8f6fc;
+  outline: none;
+}
+
+.ad-search-results__items strong {
+  font-size: 13px;
+}
+
+.ad-search-results__items small,
+.ad-search-results__empty,
+.ad-search-results__notice {
+  color: #77728c;
+  font-size: 11px;
+}
+
+.ad-search-results__empty,
+.ad-search-results__notice {
+  margin: 0;
+  padding: 14px;
+}
+
+.ad-search-results__notice {
+  color: #9a6700;
+  background: #fffbeb;
+}
+
 .ad-actions {
   display: flex;
   align-items: center;
@@ -627,6 +792,9 @@
     position: relative; /* the notification panel lines up with this row */
     gap: 8px !important;
     justify-content: flex-end;
+  }
+  .ad-search-wrap {
+    max-width: none;
   }
   /* The global button rule was squeezing the bell. Give it its size back. */
   .ad-icon-btn {

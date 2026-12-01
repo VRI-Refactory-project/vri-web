@@ -163,15 +163,17 @@ export function SettingsPage() {
 
         <div className="st-row">
           <div>
-            <strong>One-step verification</strong>
+            <strong>One-step sign-in verification</strong>
             <p>
-              {prefs.oneStepVerification ? 'Enabled for this account' : 'Disabled for this account'}
+              {prefs.oneStepVerification
+                ? 'This account signs in with a single verification step.'
+                : 'Single-step verification is disabled for this account.'}
             </p>
           </div>
           <button
             type="button"
             className={`st-switch ${prefs.oneStepVerification ? 'st-switch--on' : ''}`}
-            aria-label="Toggle one-step verification"
+            aria-label="Toggle one-step sign-in verification"
             disabled={!loaded || saving}
             onClick={() => void toggle('oneStepVerification', !prefs.oneStepVerification)}
           />
