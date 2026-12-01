@@ -6,8 +6,7 @@
   max-width: 52rem;
   min-width: 0;
   box-sizing: border-box;
-  /* Room below the last card, so it never sits against the bottom of the screen. */
-  padding: 0 0 32px;
+  padding: 0 0 36px;
   font-family: 'Manrope', system-ui, sans-serif;
   color: #0f172a;
 }
@@ -16,12 +15,14 @@
   margin: 0;
   font-size: 26px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.25;
+  color: #1b1533;
 }
 
 .ac-header p {
   margin: 6px 0 0;
   font-size: 14px;
+  line-height: 1.5;
   color: #64748b;
 }
 
@@ -35,6 +36,7 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
+  color: #1b1533;
 }
 
 .ac-card {
@@ -42,10 +44,9 @@
   border: 1px solid #ece9f7;
   border-radius: 16px;
   padding: 4px 24px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 4px 12px rgba(56, 44, 119, 0.04);
 }
 
-/* One setting: words on the left, the control on the right. */
 .ac-row {
   display: flex;
   align-items: center;
@@ -68,10 +69,11 @@
   display: block;
   font-size: 15px;
   font-weight: 700;
+  color: #1b1533;
 }
 
 .ac-row-text p {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   font-size: 13px;
   line-height: 1.45;
   color: #64748b;
@@ -89,14 +91,14 @@
   border-radius: 12px;
   border: 1px solid #e0daf5;
   background: #f3efff;
-  color: #3b2579;
+  color: #382c77;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
 
-/* The switch is 52 x 32 and its touch area reaches 44px high. */
+/* Fixed Toggle Switch: strict border-box + flex centering prevents thumb overflow */
 .ac-switch {
   position: relative;
   flex: none;
@@ -111,7 +113,7 @@
   border-radius: 999px;
   background: #cfc9e6;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s ease;
 }
 
 .ac-switch::before {
@@ -122,47 +124,56 @@
 
 .ac-switch span {
   display: block;
+  flex-shrink: 0;
   width: 24px;
   height: 24px;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s;
+  transition: transform 0.15s ease;
 }
 
 .ac-switch--on {
-  background: #3b2579;
+  background: #382c77;
 }
 
 .ac-switch--on span {
   transform: translateX(20px);
 }
 
-/* Small / Medium / Large */
+/* Text Size Segmented Control */
 .ac-sizes {
   display: inline-flex;
+  align-items: center;
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
   background: #f3efff;
+  border: 1px solid #e6e0fa;
 }
 
 .ac-size {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 14px;
+  gap: 6px;
+  min-width: 76px;
+  min-height: 40px;
+  padding: 6px 12px !important;
+  margin: 0;
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #3b2579;
-  font: inherit;
-  font-size: 14px;
+  color: #382c77;
+  font-family: inherit;
+  font-size: 13.5px;
   font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .ac-size span {
@@ -171,8 +182,9 @@
 }
 
 .ac-size--on {
-  background: #3b2579;
+  background: #382c77;
   color: #fff;
+  box-shadow: 0 2px 6px rgba(56, 44, 119, 0.2);
 }
 
 .ac-switch:focus-visible,
@@ -182,13 +194,16 @@
   outline-offset: 2px;
 }
 
-/* A line of real text that follows the chosen size. */
+/* Live Preview Box */
 .ac-preview {
-  margin: 0 0 20px;
+  margin: 4px 0 20px;
   padding: 14px 16px;
   border-radius: 12px;
-  background: #f6f5fc;
+  border: 1px solid #e6e0fa;
+  background: #f8f6ff;
+  color: #1b1533;
   font-size: 1rem;
+  line-height: 1.5;
 }
 
 .ac-preview-label {
@@ -203,44 +218,53 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ac-switch,
-  .ac-switch span {
+  .ac-switch span,
+  .ac-size {
     transition: none;
   }
 }
 
-/* Phones: the words get the whole width, the control sits under them. */
-@media (max-width: 600px) {
+/* Mobile Layout (<= 640px) */
+@media (max-width: 640px) {
   .ac-page {
-    gap: 20px;
+    gap: 18px;
+    padding: 4px 0 28px;
   }
 
   .ac-header h1 {
     font-size: 22px;
   }
 
+  .ac-header p {
+    font-size: 13.5px;
+  }
+
   .ac-card {
     padding: 2px 16px;
+    border-radius: 14px;
   }
 
   .ac-row {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
-    padding: 16px 0;
+    padding: 15px 0;
   }
 
-  /* A switch stays beside its words: it is small enough and reads better that way. */
   .ac-row:has(.ac-switch) {
     flex-direction: row;
     align-items: center;
-    gap: 16px;
+    justify-content: space-between;
+    gap: 14px;
   }
 
   .ac-row-control {
+    width: 100%;
     justify-content: stretch;
   }
 
   .ac-row:has(.ac-switch) .ac-row-control {
+    width: auto;
     justify-content: flex-end;
   }
 
@@ -250,11 +274,21 @@
 
   .ac-sizes {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
+    box-sizing: border-box;
   }
 
   .ac-size {
-    padding: 0 6px;
+    min-width: 0;
+    width: 100%;
+    padding: 8px 4px !important;
+    font-size: 13px;
+    gap: 4px;
+  }
+
+  .ac-preview {
+    margin: 2px 0 16px;
+    padding: 12px 14px;
   }
 }
