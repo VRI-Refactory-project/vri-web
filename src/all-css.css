@@ -232,16 +232,14 @@ body {
   }
 
   /* 10. Fix Chat Window Height */
-  .chat,
-  [class*='chat'] {
+  .chat {
     max-height: 60vh !important;
     min-height: 300px !important;
     width: 100% !important;
   }
 
   .chat__list,
-  .chat__messages,
-  [class*='chat'] ul {
+  .chat__messages {
     max-height: 40vh !important;
     overflow-y: auto !important;
   }
