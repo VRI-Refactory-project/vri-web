@@ -60,6 +60,8 @@ interface Props {
   onToggleChat?: () => void;
   chatOpen?: boolean;
   unread?: number;
+  onToggleCaptions?: () => void;
+  captionsOn?: boolean;
   /** The "More" menu: raise hand, reactions and the participants list. Leave out to keep it off. */
   onToggleHand?: () => void;
   handRaised?: boolean;
@@ -168,6 +170,7 @@ interface MoreMenuProps {
   onReact?: (emoji: string) => void;
   onToggleParticipants?: () => void;
   participantCount?: number;
+  actions?: Array<{ label: string; onSelect: () => void; selected?: boolean }>;
 }
 
 /** "More": raise or lower your hand, send a reaction, and open the participants list. */
@@ -177,6 +180,7 @@ function MoreMenu({
   onReact,
   onToggleParticipants,
   participantCount,
+  actions = [],
 }: MoreMenuProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -245,6 +249,13 @@ function MoreMenu({
               </button>
             </li>
           )}
+          {actions.map((action) => (
+            <li role="none" key={action.label}>
+              <button type="button" role="menuitem" onClick={() => { action.onSelect(); close(); }}>
+                {action.label}{action.selected ? ' (on toolbar)' : ''}
+              </button>
+            </li>
+          ))}
         </ul>
       )}
     </div>
@@ -526,7 +537,7 @@ function CompactControls({
   );
 }
 
-/** The computer version: every button on one bar. */
+/** The computer version keeps call essentials visible and puts optional actions under More. */
 function FullControls({
   micOn,
   camOn,
@@ -557,7 +568,12 @@ function FullControls({
   onReact,
   onToggleParticipants,
   participantCount,
+  onToggleCaptions,
+  captionsOn,
 }: Props) {
+  const [toolbarItem, setToolbarItem] = useState<
+    'chat' | 'share' | 'popout' | 'quality' | 'captions'
+  >('chat');
   return (
     <div className="cc" role="toolbar" aria-label="Call controls">
       {canMic && (
@@ -594,7 +610,7 @@ function FullControls({
       )}
       {!lobby && (
         <>
-          {onShareScreen && (
+          {onShareScreen && toolbarItem === 'share' && (
             <button
               type="button"
               className="cc__btn"
@@ -607,7 +623,7 @@ function FullControls({
               {sharing ? 'Stop Sharing' : 'Share Screen'}
             </button>
           )}
-          {onPopOut && (
+          {onPopOut && toolbarItem === 'popout' && (
             <button
               type="button"
               className="cc__btn"
@@ -620,8 +636,14 @@ function FullControls({
               {poppedOut ? 'Pop in' : 'Pop out'}
             </button>
           )}
-          {onPickQuality && <QualityMenu quality={quality} onPick={onPickQuality} />}
-          {onToggleChat && (
+          {onPickQuality && toolbarItem === 'quality' && <QualityMenu quality={quality} onPick={onPickQuality} />}
+          {onToggleCaptions && toolbarItem === 'captions' && (
+            <button type="button" className="cc__btn" onClick={onToggleCaptions} aria-pressed={Boolean(captionsOn)}>
+              <span className="cc__icon"><Captions size={18} /></span>
+              {captionsOn ? 'Captions on' : 'Live Captions'}
+            </button>
+          )}
+          {onToggleChat && toolbarItem === 'chat' && (
             <button
               type="button"
               className="cc__btn"
@@ -660,19 +682,20 @@ function FullControls({
               End Call
             </button>
           )}
-          <button type="button" className="cc__btn" disabled title="Coming soon">
-            <span className="cc__icon">
-              <Captions size={18} />
-            </span>
-            Live Captions
-          </button>
-          {(onToggleHand || onReact || onToggleParticipants) && (
+          {(onToggleHand || onReact || onToggleParticipants || onShareScreen || onPopOut || onPickQuality || onToggleCaptions || onToggleChat) && (
             <MoreMenu
               onToggleHand={onToggleHand}
               handRaised={handRaised}
               onReact={onReact}
               onToggleParticipants={onToggleParticipants}
               participantCount={participantCount}
+              actions={[
+                ...(onToggleChat && toolbarItem !== 'chat' ? [{ label: 'Chat', onSelect: () => { setToolbarItem('chat'); onToggleChat(); } }] : []),
+                ...(onShareScreen ? [{ label: sharing ? 'Stop sharing' : 'Share screen', selected: toolbarItem === 'share', onSelect: () => { setToolbarItem('share'); onShareScreen(); } }] : []),
+                ...(onPopOut ? [{ label: poppedOut ? 'Pop in' : 'Pop out', selected: toolbarItem === 'popout', onSelect: () => { setToolbarItem('popout'); onPopOut(); } }] : []),
+                ...(onPickQuality ? [{ label: 'Quality', selected: toolbarItem === 'quality', onSelect: () => setToolbarItem('quality') }] : []),
+                ...(onToggleCaptions ? [{ label: captionsOn ? 'Turn captions off' : 'Live captions', selected: toolbarItem === 'captions', onSelect: () => { setToolbarItem('captions'); onToggleCaptions(); } }] : []),
+              ]}
             />
           )}
         </>
