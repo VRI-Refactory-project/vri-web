@@ -109,7 +109,7 @@
   .animate-spin {
     animation: none;
   }
-  .bar {
+  .sa-bar {
     transition: none;
   }
 }
@@ -291,7 +291,7 @@
 .chart-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 24px;
@@ -300,41 +300,43 @@
 .chart-header h2,
 .analytics-list-card h2 {
   margin: 0 0 2px;
-  color: #24213a;
-  font-size: 15px;
+  color: #1b1533;
+  font-size: 16px;
   font-weight: 750;
   letter-spacing: -0.15px;
 }
 
-.chart-header p,
-.subtitle {
+.chart-subtitle-meta {
   margin: 0;
   font-size: 12.5px;
+  font-weight: 600;
   color: var(--ia-muted);
 }
 
 .subtitle {
-  margin-bottom: 18px;
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  color: var(--ia-muted);
 }
 
 .chart-toggles {
   display: inline-flex;
-  gap: 3px;
+  gap: 4px;
   padding: 3px;
   border: 1px solid var(--ia-border);
-  border-radius: 10px;
+  border-radius: 999px;
   background: #faf9ff;
 }
 
 .chart-toggles button {
-  min-height: 32px;
+  min-height: 30px;
   padding: 0 13px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 999px;
   background: transparent;
   color: var(--ia-muted);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -352,65 +354,113 @@
   color: #fff;
 }
 
-/* Bar Chart */
-.bar-chart-container {
+/* Session Activity Chart (0-50 Y-Axis + Dashed Gridlines + Rounded Purple Bars) */
+.sa-chart {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  height: 210px;
-  padding-top: 16px;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  padding-top: 6px;
 }
 
-.bar-column {
+.sa-chart-yaxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex: none;
+  width: 26px;
+  height: 220px;
+  padding-bottom: 24px;
+  color: #9491a6;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.sa-chart-plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 220px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sa-chart-grid {
+  position: absolute;
+  inset: 0 0 24px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.sa-chart-gridline {
+  width: 100%;
+  border-top: 1px dashed #ece9f7;
+}
+
+.sa-chart-gridline--base {
+  border-top: 1px solid #e4e0f3;
+}
+
+.sa-chart-bars {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  gap: 8px;
+}
+
+.sa-bar-col {
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 1;
-  height: 100%;
-  gap: 6px;
 }
 
-.bar-track {
+.sa-bar-track {
   flex: 1;
   width: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  border-bottom: 1px solid #efedf7;
 }
 
-.bar {
+.sa-bar {
   width: 68%;
-  max-width: 38px;
-  background: var(--ia-purple-dark);
-  border-radius: 6px 6px 0 0;
+  max-width: 44px;
+  background: #4527a0;
+  border-radius: 7px 7px 0 0;
   transition:
     height 0.25s ease,
-    opacity 0.15s ease;
+    background 0.15s ease;
 }
 
-.bar-column:hover .bar {
-  opacity: 0.85;
+.sa-bar--zero {
+  background: #4527a0;
+  border-radius: 5px 5px 0 0;
 }
 
-.bar-value,
-.bar-label {
-  height: 16px;
-  line-height: 16px;
-  font-size: 11.5px;
-  white-space: nowrap;
+.sa-bar-col:hover .sa-bar {
+  background: #382c77;
 }
 
-.bar-value {
-  font-weight: 750;
-  color: var(--ia-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.bar-label {
+.sa-bar-label {
+  height: 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 8px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--ia-muted);
+  color: #8c899e;
+  white-space: nowrap;
 }
 
 /* Two-Column Breakdown */
@@ -604,8 +654,27 @@
     flex: 1;
   }
 
-  .bar-chart-container {
-    height: 175px;
+  .sa-chart {
+    gap: 8px;
+  }
+
+  .sa-chart-yaxis,
+  .sa-chart-plot {
+    height: 185px;
+  }
+
+  .sa-chart-bars {
+    gap: 4px;
+  }
+
+  .sa-bar {
+    width: 78%;
+    max-width: 34px;
+    border-radius: 5px 5px 0 0;
+  }
+
+  .sa-bar-label {
+    font-size: 11px;
   }
 
   .progress-item {

@@ -201,8 +201,13 @@ interface UsageReportProps {
 
 function UsageReport({ usage, periodLabel, grouping, onGrouping }: UsageReportProps) {
   const bars = groupDays(usage.overTime, grouping);
-  const tallest = Math.max(1, ...bars.map((bar) => bar.count));
-  // A long period has too many bars to label each one: label about 14 of them.
+  const maxCount = Math.max(0, ...bars.map((bar) => bar.count));
+  // Default ceiling is 50 (0–50 Y-axis); scales up in steps of 10 if counts exceed 50
+  const ceiling = maxCount <= 50 ? 50 : Math.ceil(maxCount / 10) * 10;
+  const step = ceiling / 5;
+  const yTicks = [5, 4, 3, 2, 1, 0].map((n) => n * step);
+
+  // Label up to 14 columns cleanly so longer periods never overlap
   const labelEvery = Math.ceil(bars.length / 14);
 
   return (
@@ -247,7 +252,7 @@ function UsageReport({ usage, periodLabel, grouping, onGrouping }: UsageReportPr
         <div className="chart-header">
           <div>
             <h2>Sessions over time</h2>
-            <p>
+            <p className="chart-subtitle-meta">
               {periodLabel} · {usage.sessions} {usage.sessions === 1 ? 'session' : 'sessions'} total
             </p>
           </div>
@@ -265,16 +270,45 @@ function UsageReport({ usage, periodLabel, grouping, onGrouping }: UsageReportPr
             ))}
           </div>
         </div>
-        <div className="bar-chart-container">
-          {bars.map((bar, i) => (
-            <div key={i} className="bar-column" title={`${bar.label}: ${bar.count}`}>
-              <div className="bar-value">{labelEvery === 1 ? bar.count : ''}</div>
-              <div className="bar-track">
-                <div className="bar" style={{ height: `${(bar.count / tallest) * 100}%` }}></div>
-              </div>
-              <div className="bar-label">{i % labelEvery === 0 ? bar.label : ''}</div>
+
+        <div className="sa-chart">
+          <div className="sa-chart-yaxis" aria-hidden="true">
+            {yTicks.map((tick) => (
+              <span key={tick}>{tick}</span>
+            ))}
+          </div>
+
+          <div className="sa-chart-plot">
+            <div className="sa-chart-grid" aria-hidden="true">
+              {yTicks.map((tick) => (
+                <div
+                  key={tick}
+                  className={`sa-chart-gridline${tick === 0 ? ' sa-chart-gridline--base' : ''}`}
+                />
+              ))}
             </div>
-          ))}
+
+            <div className="sa-chart-bars">
+              {bars.map((bar, i) => {
+                const pct = ceiling > 0 ? Math.min(100, (bar.count / ceiling) * 100) : 0;
+                return (
+                  <div
+                    key={i}
+                    className="sa-bar-col"
+                    title={`${bar.label}: ${bar.count} ${bar.count === 1 ? 'session' : 'sessions'}`}
+                  >
+                    <div className="sa-bar-track">
+                      <div
+                        className={`sa-bar${bar.count === 0 ? ' sa-bar--zero' : ''}`}
+                        style={{ height: bar.count === 0 ? '5px' : `max(12px, ${pct}%)` }}
+                      />
+                    </div>
+                    <span className="sa-bar-label">{i % labelEvery === 0 ? bar.label : ''}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
