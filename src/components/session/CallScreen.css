@@ -993,5 +993,24 @@
     right: 12px;
     bottom: calc(7rem + env(safe-area-inset-bottom));
     left: 12px;
+    display: flex !important;
+    flex: none !important;
+    width: auto !important;
+    height: min(42dvh, 28rem) !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 9rem) !important;
+  }
+
+  .ls--call .chat__head,
+  .ls--call .chat__form {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .ls--call .ls-body > .chat {
+    bottom: calc(12rem + env(safe-area-inset-bottom));
+    height: min(40dvh, 25rem) !important;
+    max-height: calc(100dvh - 14rem) !important;
   }
 }
