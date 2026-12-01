@@ -183,7 +183,8 @@
   flex-direction: column;
   box-sizing: border-box;
   min-width: 0;
-  padding: 24px 68px 54px 33px;
+  /* The same gap on the left and the right of every dashboard page. */
+  padding: 24px 33px 54px;
 
   /* background-image:
     linear-gradient(rgba(248, 247, 252, 0.55), rgba(248, 247, 252, 0.55)),

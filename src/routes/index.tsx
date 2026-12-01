@@ -63,6 +63,8 @@ import { UsersPage } from '../pages/admin/UsersPage';
 import { OfflineGate } from '../components/OfflineGate';
 import { InstitutionProfilePage } from '../pages/institution/InstitutionProfilePage';
 import { SessionsPage } from '../pages/admin/SessionsPage';
+import { AdminBillingPage } from '../pages/admin/AdminBillingPage';
+import { InstitutionBillingPage } from '../pages/institution/InstitutionBillingPage';
 import { ReportsPage } from '../pages/admin/ReportsPage';
 import { InstitutionSettingsPage } from '../pages/institution/InstitutionSettingsPage';
 import { InstitutionAnalyticsPage } from '../pages/institution/InstitutionAnalyticsPage';
@@ -225,6 +227,7 @@ const appRoutes: RouteObject[] = [
               { path: 'sessions', element: <InstitutionSessionsPage /> },
               { path: 'sessions/:id', element: <InstitutionSessionDetailPage /> },
               { path: 'analytics', element: <InstitutionAnalyticsPage /> },
+              { path: 'billing', element: <InstitutionBillingPage /> },
               { path: 'settings', element: <InstitutionSettingsPage /> },
               { path: 'profile', element: <InstitutionProfilePage /> },
               { path: 'my-profile', element: <MyProfilePage isInstitutionAdmin /> },
@@ -282,6 +285,7 @@ const appRoutes: RouteObject[] = [
           { path: 'sessions', element: <SessionsPage /> },
           { path: 'interpreter-performance', element: <InterpreterPerformancePage /> },
           { path: 'reports', element: <ReportsPage /> },
+          { path: 'billing', element: <AdminBillingPage /> },
           { path: 'audit-logs', element: <AuditLogsPage /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'support-requests', element: <SupportInboxPage /> },
