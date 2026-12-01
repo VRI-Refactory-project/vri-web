@@ -291,10 +291,10 @@
 .chart-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 
 .chart-header h2,
@@ -306,38 +306,35 @@
   letter-spacing: -0.15px;
 }
 
-.chart-header p {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--ia-teal);
-}
-
+.chart-header p,
 .subtitle {
-  margin: 0 0 16px;
-  font-size: 12px;
+  margin: 0;
+  font-size: 12.5px;
   color: var(--ia-muted);
 }
 
-/* Pill Toggle matching Institution Dashboard */
+.subtitle {
+  margin-bottom: 18px;
+}
+
 .chart-toggles {
   display: inline-flex;
-  gap: 4px;
+  gap: 3px;
   padding: 3px;
   border: 1px solid var(--ia-border);
-  border-radius: 999px;
+  border-radius: 10px;
   background: #faf9ff;
 }
 
 .chart-toggles button {
-  min-height: 30px;
+  min-height: 32px;
   padding: 0 13px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 7px;
   background: transparent;
   color: var(--ia-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -360,9 +357,8 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 6px;
-  height: 200px;
-  padding-top: 12px;
+  height: 210px;
+  padding-top: 16px;
 }
 
 .bar-column {
@@ -372,7 +368,7 @@
   align-items: center;
   flex: 1;
   height: 100%;
-  gap: 5px;
+  gap: 6px;
 }
 
 .bar-track {
@@ -385,10 +381,10 @@
 }
 
 .bar {
-  width: 72%;
-  max-width: 36px;
-  background: var(--ia-purple);
-  border-radius: 6px 6px 4px 4px;
+  width: 68%;
+  max-width: 38px;
+  background: var(--ia-purple-dark);
+  border-radius: 6px 6px 0 0;
   transition:
     height 0.25s ease,
     opacity 0.15s ease;
@@ -402,7 +398,7 @@
 .bar-label {
   height: 16px;
   line-height: 16px;
-  font-size: 11px;
+  font-size: 11.5px;
   white-space: nowrap;
 }
 
@@ -413,12 +409,11 @@
 }
 
 .bar-label {
-  font-weight: 650;
-  color: #5e597e;
+  font-weight: 600;
+  color: var(--ia-muted);
 }
 
-/* -------------------- Two-Column Breakdown -------------------- */
-
+/* Two-Column Breakdown */
 .analytics-split-layout {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -525,35 +520,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* -------------------- Staff Adoption Row -------------------- */
-
-.staff-usage {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.staff-usage .metric-card {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 3px;
-  padding: 16px 18px;
-}
-
-.staff-usage .metric-value {
-  font-size: 24px;
-}
-
-.staff-usage .metric-sub {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-.staff-usage .metric-card.bordered {
-  border-left: 3px solid #11886b;
-}
-
 .purpose-list .progress-label {
   width: 180px;
 }
@@ -562,9 +528,6 @@
 
 @media (max-width: 1100px) {
   .analytics-metrics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .staff-usage {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -624,8 +587,7 @@
     width: 100%;
   }
 
-  .analytics-metrics,
-  .staff-usage {
+  .analytics-metrics {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
@@ -644,7 +606,6 @@
 
   .bar-chart-container {
     height: 175px;
-    gap: 3px;
   }
 
   .progress-item {
