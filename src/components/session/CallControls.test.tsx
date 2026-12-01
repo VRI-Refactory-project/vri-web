@@ -49,7 +49,9 @@ describe('CallControls', () => {
   });
 
   it('says "Stop Sharing" while sharing and counts unread chat messages', async () => {
-    render(<CallControls {...base} onShareScreen={vi.fn()} sharing onToggleChat={vi.fn()} unread={3} />);
+    render(
+      <CallControls {...base} onShareScreen={vi.fn()} sharing onToggleChat={vi.fn()} unread={3} />,
+    );
 
     expect(screen.getByLabelText('3 unread messages')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'More' }));
