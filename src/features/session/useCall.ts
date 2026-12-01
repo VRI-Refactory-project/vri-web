@@ -10,6 +10,12 @@ import {
 import { REACTION_MS, type Reaction } from './reactions';
 import { useLocalMedia } from './useLocalMedia';
 import { QUALITY_PRESETS, type ConnectionQuality, type VideoQualityChoice } from './videoQuality';
+import type { TranscriptionSegment } from 'livekit-client';
+
+export interface LiveCaption extends TranscriptionSegment {
+  participantIdentity?: string;
+  participantName: string;
+}
 
 /** What the person is allowed to send. "Audio only" is { video: false }, "Listen only" is neither. */
 export interface CallMode {
@@ -32,6 +38,8 @@ export function useCall({ createConnection, mode = { video: true, audio: true } 
   const [others, setOthers] = useState<RemotePerson[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatOpen, setChatOpen] = useState(false);
+  const [captionsOn, setCaptionsOn] = useState(false);
+  const [captions, setCaptions] = useState<LiveCaption[]>([]);
   // How many messages were there when the chat was last open, so the rest count as unread.
   const [seenCount, setSeenCount] = useState(0);
   const [sharing, setSharing] = useState(false);
@@ -68,6 +76,15 @@ export function useCall({ createConnection, mode = { video: true, audio: true } 
         setLost(true);
       },
       onChat: (message) => setMessages((all) => [...all, message]),
+      onTranscription: (segments) => setCaptions((current) => {
+        const byId = new Map(current.map((caption) => [caption.id, caption]));
+        for (const segment of segments) {
+          byId.set(segment.id, {
+            ...segment,
+          });
+        }
+        return [...byId.values()].slice(-8);
+      }),
       onSharing: (on, screen) => {
         setSharing(on);
         setSelfScreen(on ? (screen ?? null) : null);
@@ -189,6 +206,8 @@ export function useCall({ createConnection, mode = { video: true, audio: true } 
     others,
     messages,
     chatOpen,
+    captionsOn,
+    captions,
     unread,
     sharing,
     selfScreen,
@@ -215,6 +234,7 @@ export function useCall({ createConnection, mode = { video: true, audio: true } 
     toggleHand,
     react: (emoji: string) => connection.sendReaction?.(emoji),
     openChat,
+    toggleCaptions: () => setCaptionsOn((on) => !on),
     sendChat: (text: string) => connection.sendChat?.(text),
   };
 }
