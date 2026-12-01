@@ -308,21 +308,6 @@ function UsageReport({ usage, periodLabel, grouping, onGrouping }: UsageReportPr
         </section>
       </div>
 
-      <section className="analytics-metrics staff-usage" aria-label="Staff usage">
-        <div className="metric-card">
-          <span className="metric-value">{usage.staff.total}</span>
-          <span className="metric-sub text-muted">Active staff</span>
-        </div>
-        <div className="metric-card bordered">
-          <span className="metric-value text-success">{usage.staff.usedVri}</span>
-          <span className="metric-sub text-muted">Used VRI this period</span>
-        </div>
-        <div className="metric-card">
-          <span className="metric-value">{usage.staff.notUsed}</span>
-          <span className="metric-sub text-muted">Have not used VRI</span>
-        </div>
-      </section>
-
       <section className="analytics-list-card">
         <h2>Sessions by type</h2>
         <p className="subtitle">

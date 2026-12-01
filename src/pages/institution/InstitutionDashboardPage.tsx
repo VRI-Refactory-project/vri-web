@@ -71,7 +71,7 @@ interface InstitutionDashboardData {
   sessions: StaffSession[];
 }
 
-const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const SESSION_PAGE_SIZE = 5;
 
 export interface InstitutionDashboardPageProps {
@@ -196,15 +196,6 @@ export function InstitutionDashboardPage({
           };
         });
 
-        // Count active requests by staff category/department
-        const activeByDepartment = new Map<string, number>();
-
-        mappedSessions.forEach((session) => {
-          const department = session.department;
-
-          activeByDepartment.set(department, (activeByDepartment.get(department) || 0) + 1);
-        });
-
         setData((current) => ({
           ...current,
           sessions: mappedSessions,
@@ -272,6 +263,9 @@ export function InstitutionDashboardPage({
     currentSessionPage * SESSION_PAGE_SIZE,
   );
   const maxUsage = Math.max(0, ...data.weeklyActivity);
+  const chartCeiling = maxUsage <= 50 ? 50 : Math.ceil(maxUsage / 10) * 10;
+  const chartStep = chartCeiling / 5;
+  const chartTicks = [5, 4, 3, 2, 1, 0].map((n) => n * chartStep);
 
   const goTo = (section: string) => {
     navigate(`/dashboard/institution/${section}`);
@@ -322,7 +316,6 @@ export function InstitutionDashboardPage({
         <article className="id-kpi">
           <span className="id-kpi-label">Active sessions</span>
           <strong>{data.activeSessions}</strong>
-          {/* Fixed: Added span tag back */}
           <span className="id-kpi-note">
             {data.activeSessions > 0
               ? `Across ${data.departments.length} departments`
@@ -349,75 +342,97 @@ export function InstitutionDashboardPage({
         </article>
       </section>
 
-      <section className="id-section">
-        <div className="id-section-heading">
-          <h2>Alerts feed</h2>
-          <p>Recent institution notices</p>
-        </div>
-
-        <div className="id-panel id-alerts">
-          {alerts.length === 0 ? (
-            <p className="id-alert-empty">No new alerts.</p>
-          ) : (
-            alerts.map((alert) => (
-              <article
-                className={`id-alert${alert.is_read ? ' id-alert--read' : ''}`}
-                key={alert.id}
-              >
-                <span
-                  className={`id-alert-dot id-alert-dot--${alert.severity.toLowerCase()}`}
-                  aria-label={`${alert.severity.toLowerCase()} severity`}
-                />
-                <span className="id-alert-copy">
-                  <strong>{alert.title}</strong>
-                  <small>{alert.message}</small>
-                </span>
-                {!alert.is_read && (
-                  <button
-                    type="button"
-                    className="id-alert-read"
-                    onClick={() => void markAlertRead(alert.id)}
-                  >
-                    Mark as read
-                  </button>
-                )}
-              </article>
-            ))
-          )}
-        </div>
-      </section>
-
-      <section className="id-panel id-activity">
-        <div className="id-activity-heading">
-          <div>
-            <h2>Session activity</h2>
-            <p>Last 7 days · minutes of VRI usage</p>
+      <div className="id-overview-split">
+        <section className="id-section id-overview-alerts">
+          <div className="id-section-heading">
+            <h2>Alerts feed</h2>
+            <p>Recent institution notices</p>
           </div>
-        </div>
 
-        <div
-          className="id-chart"
-          role="img"
-          aria-label="Session activity for the seven days of the week"
-        >
-          {data.weeklyActivity.map((value, index) => {
-            const height = maxUsage > 0 ? (value / maxUsage) * 100 : 0;
-
-            return (
-              <div className="id-chart-day" key={`${index}-${WEEKDAYS[index]}`}>
-                <div className="id-chart-bar-area">
-                  <div
-                    className="id-chart-bar"
-                    style={{ height: `${height}%` }}
-                    title={`${WEEKDAYS[index]}: ${value} minutes`}
+          <div className="id-panel id-alerts">
+            {alerts.length === 0 ? (
+              <p className="id-alert-empty">No new alerts.</p>
+            ) : (
+              alerts.map((alert) => (
+                <article
+                  className={`id-alert${alert.is_read ? ' id-alert--read' : ''}`}
+                  key={alert.id}
+                >
+                  <span
+                    className={`id-alert-dot id-alert-dot--${alert.severity.toLowerCase()}`}
+                    aria-label={`${alert.severity.toLowerCase()} severity`}
                   />
-                </div>
-                <span>{WEEKDAYS[index]}</span>
+                  <span className="id-alert-copy">
+                    <strong>{alert.title}</strong>
+                    <small>{alert.message}</small>
+                  </span>
+                  {!alert.is_read && (
+                    <button
+                      type="button"
+                      className="id-alert-read"
+                      onClick={() => void markAlertRead(alert.id)}
+                    >
+                      Mark as read
+                    </button>
+                  )}
+                </article>
+              ))
+            )}
+          </div>
+        </section>
+
+        <section className="id-panel id-activity id-overview-activity">
+          <div className="id-activity-heading">
+            <h2>Session activity</h2>
+            <span>Last 7 days</span>
+          </div>
+
+          <div
+            className="id-sa-chart"
+            role="img"
+            aria-label="Session activity for the seven days of the week"
+          >
+            <div className="id-sa-yaxis" aria-hidden="true">
+              {chartTicks.map((tick) => (
+                <span key={tick}>{tick}</span>
+              ))}
+            </div>
+
+            <div className="id-sa-plot">
+              <div className="id-sa-grid" aria-hidden="true">
+                {chartTicks.map((tick) => (
+                  <div
+                    key={tick}
+                    className={`id-sa-gridline${tick === 0 ? ' id-sa-gridline--base' : ''}`}
+                  />
+                ))}
               </div>
-            );
-          })}
-        </div>
-      </section>
+
+              <div className="id-sa-bars">
+                {data.weeklyActivity.map((value, index) => {
+                  const pct = chartCeiling > 0 ? Math.min(100, (value / chartCeiling) * 100) : 0;
+
+                  return (
+                    <div
+                      className="id-sa-day"
+                      key={`${index}-${WEEKDAYS[index]}`}
+                      title={`${WEEKDAYS[index]}: ${value} minutes`}
+                    >
+                      <div className="id-sa-bar-area">
+                        <div
+                          className="id-sa-bar"
+                          style={{ height: value === 0 ? '4px' : `max(10px, ${pct}%)` }}
+                        />
+                      </div>
+                      <span>{WEEKDAYS[index]}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
 
       <section className="id-section id-sessions-section">
         <div className="id-section-heading">
