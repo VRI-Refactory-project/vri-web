@@ -5,8 +5,8 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  /* Fills the dashboard's content area, so the right margin is the dashboard's own, like the left. */
   width: 100%;
-  max-width: 72rem;
   min-width: 0;
   box-sizing: border-box;
   padding: 0 0 40px;
