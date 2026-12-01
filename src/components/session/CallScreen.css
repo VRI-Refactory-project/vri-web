@@ -755,6 +755,21 @@
     height: 100%;
     min-height: 0;
   }
+
+  .ls--call .ls-side .vt__name {
+    right: 6px;
+    bottom: 6px;
+    left: 42px;
+    max-width: calc(100% - 48px);
+    padding: 4px 7px;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+
+  .ls--call .ls-side .vt__bars {
+    left: 6px;
+    bottom: 6px;
+  }
 }
 
 /* The call in the floating picture-in-picture window (PipView). */
