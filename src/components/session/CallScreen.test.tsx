@@ -95,7 +95,10 @@ describe('CallScreen', () => {
 
     const panel = within(screen.getByRole('complementary', { name: 'Chat' }));
     expect(panel.getByText('Can you hear me?')).toBeInTheDocument();
-    await userEvent.type(panel.getByRole('textbox', { name: 'Message' }), 'Yes, I can hear you.{enter}');
+    await userEvent.type(
+      panel.getByRole('textbox', { name: 'Message' }),
+      'Yes, I can hear you.{enter}',
+    );
     expect(sendChat).toHaveBeenCalledWith('Yes, I can hear you.');
   });
 
