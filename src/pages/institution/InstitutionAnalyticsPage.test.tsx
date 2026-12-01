@@ -136,7 +136,7 @@ describe('InstitutionAnalyticsPage', () => {
     );
   });
 
-  // Based on Catherine Nawagirwa's export test; the PDF now follows the filters on screen.
+  // Based on Catherine Nawagirwa's export test; the PDF follows the filters on screen.
   it('exports the PDF for the filters on screen', async () => {
     const user = userEvent.setup();
     const pdfBlob = new Blob(['PDF content'], { type: 'application/pdf' });
