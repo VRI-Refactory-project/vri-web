@@ -1,4 +1,11 @@
-import { Room, RoomEvent, Track, VideoQuality, type RemoteParticipant, type TranscriptionSegment } from 'livekit-client';
+import {
+  Room,
+  RoomEvent,
+  Track,
+  VideoQuality,
+  type RemoteParticipant,
+  type TranscriptionSegment,
+} from 'livekit-client';
 import { getCallToken, type CallToken } from '../../services/callToken';
 import type { ConnectionQuality } from './videoQuality';
 import { findReaction, type Reaction } from './reactions';
@@ -71,7 +78,9 @@ export interface CallEvents {
   onReaction?(reaction: Reaction): void;
   /** Speech-to-text segments published into the LiveKit room by the transcription service. */
   onTranscription?(
-    segments: Array<TranscriptionSegment & { participantIdentity?: string; participantName: string }>,
+    segments: Array<
+      TranscriptionSegment & { participantIdentity?: string; participantName: string }
+    >,
   ): void;
 }
 
@@ -286,11 +295,13 @@ export function liveKitConnectionWith(
         });
       })
       .on(RoomEvent.TranscriptionReceived, (segments, participant) => {
-        events.onTranscription?.(segments.map((segment) => ({
-          ...segment,
-          participantIdentity: participant?.identity,
-          participantName: participant?.name || 'Participant',
-        })));
+        events.onTranscription?.(
+          segments.map((segment) => ({
+            ...segment,
+            participantIdentity: participant?.identity,
+            participantName: participant?.name || 'Participant',
+          })),
+        );
       })
       .on(RoomEvent.Disconnected, () => {
         streams.clear();

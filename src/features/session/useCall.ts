@@ -76,15 +76,16 @@ export function useCall({ createConnection, mode = { video: true, audio: true } 
         setLost(true);
       },
       onChat: (message) => setMessages((all) => [...all, message]),
-      onTranscription: (segments) => setCaptions((current) => {
-        const byId = new Map(current.map((caption) => [caption.id, caption]));
-        for (const segment of segments) {
-          byId.set(segment.id, {
-            ...segment,
-          });
-        }
-        return [...byId.values()].slice(-8);
-      }),
+      onTranscription: (segments) =>
+        setCaptions((current) => {
+          const byId = new Map(current.map((caption) => [caption.id, caption]));
+          for (const segment of segments) {
+            byId.set(segment.id, {
+              ...segment,
+            });
+          }
+          return [...byId.values()].slice(-8);
+        }),
       onSharing: (on, screen) => {
         setSharing(on);
         setSelfScreen(on ? (screen ?? null) : null);

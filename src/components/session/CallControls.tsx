@@ -251,8 +251,16 @@ function MoreMenu({
           )}
           {actions.map((action) => (
             <li role="none" key={action.label}>
-              <button type="button" role="menuitem" onClick={() => { action.onSelect(); close(); }}>
-                {action.label}{action.selected ? ' (on toolbar)' : ''}
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  action.onSelect();
+                  close();
+                }}
+              >
+                {action.label}
+                {action.selected ? ' (on toolbar)' : ''}
               </button>
             </li>
           ))}
@@ -320,7 +328,9 @@ function CompactControls({
   onToggleCaptions,
   captionsOn,
 }: Props) {
-  const [toolbarItem, setToolbarItem] = useState<'chat' | 'share' | 'popout' | 'quality' | 'captions'>('chat');
+  const [toolbarItem, setToolbarItem] = useState<
+    'chat' | 'share' | 'popout' | 'quality' | 'captions'
+  >('chat');
   const [sheetOpen, setSheetOpen] = useState(false);
   const close = () => setSheetOpen(false);
   // Pick something in the sheet, and the sheet goes away.
@@ -371,8 +381,30 @@ function CompactControls({
           <button
             type="button"
             className="cc__round"
-            aria-label={toolbarItem === 'share' ? (sharing ? 'Stop sharing' : 'Share screen') : toolbarItem === 'popout' ? (poppedOut ? 'Pop in' : 'Pop out') : toolbarItem === 'quality' ? 'Quality' : captionsOn ? 'Turn captions off' : 'Live captions'}
-            aria-pressed={toolbarItem === 'share' ? Boolean(sharing) : toolbarItem === 'popout' ? Boolean(poppedOut) : toolbarItem === 'captions' ? Boolean(captionsOn) : undefined}
+            aria-label={
+              toolbarItem === 'share'
+                ? sharing
+                  ? 'Stop sharing'
+                  : 'Share screen'
+                : toolbarItem === 'popout'
+                  ? poppedOut
+                    ? 'Pop in'
+                    : 'Pop out'
+                  : toolbarItem === 'quality'
+                    ? 'Quality'
+                    : captionsOn
+                      ? 'Turn captions off'
+                      : 'Live captions'
+            }
+            aria-pressed={
+              toolbarItem === 'share'
+                ? Boolean(sharing)
+                : toolbarItem === 'popout'
+                  ? Boolean(poppedOut)
+                  : toolbarItem === 'captions'
+                    ? Boolean(captionsOn)
+                    : undefined
+            }
             onClick={() => {
               if (toolbarItem === 'share') onShareScreen?.();
               else if (toolbarItem === 'popout') onPopOut?.();
@@ -380,7 +412,15 @@ function CompactControls({
               else onToggleCaptions?.();
             }}
           >
-            {toolbarItem === 'share' ? <MonitorUp size={22} /> : toolbarItem === 'popout' ? <PictureInPicture2 size={22} /> : toolbarItem === 'quality' ? <Signal size={22} /> : <Captions size={22} />}
+            {toolbarItem === 'share' ? (
+              <MonitorUp size={22} />
+            ) : toolbarItem === 'popout' ? (
+              <PictureInPicture2 size={22} />
+            ) : toolbarItem === 'quality' ? (
+              <Signal size={22} />
+            ) : (
+              <Captions size={22} />
+            )}
           </button>
         )}
         {toolbarItem === 'chat' && onToggleChat && (
@@ -458,7 +498,14 @@ function CompactControls({
               </button>
             )}
             {onToggleChat && toolbarItem !== 'chat' && (
-              <button type="button" className="cc-sheet__item" onClick={run(() => { setToolbarItem('chat'); onToggleChat(); })}>
+              <button
+                type="button"
+                className="cc-sheet__item"
+                onClick={run(() => {
+                  setToolbarItem('chat');
+                  onToggleChat();
+                })}
+              >
                 <MessageSquare size={20} /> Chat
               </button>
             )}
@@ -467,7 +514,10 @@ function CompactControls({
                 type="button"
                 className="cc-sheet__item"
                 aria-pressed={Boolean(sharing)}
-                onClick={run(() => { setToolbarItem('share'); onShareScreen(); })}
+                onClick={run(() => {
+                  setToolbarItem('share');
+                  onShareScreen();
+                })}
               >
                 <MonitorUp size={20} /> {sharing ? 'Stop sharing' : 'Share screen'}
               </button>
@@ -477,12 +527,27 @@ function CompactControls({
                 type="button"
                 className="cc-sheet__item"
                 aria-pressed={Boolean(poppedOut)}
-                onClick={run(() => { setToolbarItem('popout'); onPopOut(); })}
+                onClick={run(() => {
+                  setToolbarItem('popout');
+                  onPopOut();
+                })}
               >
                 <PictureInPicture2 size={20} /> {poppedOut ? 'Pop in' : 'Pop out'}
               </button>
             )}
-            {onToggleCaptions && <button type="button" className="cc-sheet__item" aria-pressed={Boolean(captionsOn)} onClick={run(() => { setToolbarItem('captions'); onToggleCaptions(); })}><Captions size={20} /> {captionsOn ? 'Turn captions off' : 'Live captions'}</button>}
+            {onToggleCaptions && (
+              <button
+                type="button"
+                className="cc-sheet__item"
+                aria-pressed={Boolean(captionsOn)}
+                onClick={run(() => {
+                  setToolbarItem('captions');
+                  onToggleCaptions();
+                })}
+              >
+                <Captions size={20} /> {captionsOn ? 'Turn captions off' : 'Live captions'}
+              </button>
+            )}
 
             {onPickQuality && (
               <>
@@ -493,7 +558,10 @@ function CompactControls({
                     type="button"
                     className={`cc-sheet__item${choice === quality ? ' is-selected' : ''}`}
                     aria-pressed={choice === quality}
-                    onClick={run(() => { setToolbarItem('quality'); onPickQuality(choice); })}
+                    onClick={run(() => {
+                      setToolbarItem('quality');
+                      onPickQuality(choice);
+                    })}
                   >
                     <Signal size={20} />
                     <span>
@@ -654,10 +722,19 @@ function FullControls({
               {poppedOut ? 'Pop in' : 'Pop out'}
             </button>
           )}
-          {onPickQuality && toolbarItem === 'quality' && <QualityMenu quality={quality} onPick={onPickQuality} />}
+          {onPickQuality && toolbarItem === 'quality' && (
+            <QualityMenu quality={quality} onPick={onPickQuality} />
+          )}
           {onToggleCaptions && toolbarItem === 'captions' && (
-            <button type="button" className="cc__btn" onClick={onToggleCaptions} aria-pressed={Boolean(captionsOn)}>
-              <span className="cc__icon"><Captions size={18} /></span>
+            <button
+              type="button"
+              className="cc__btn"
+              onClick={onToggleCaptions}
+              aria-pressed={Boolean(captionsOn)}
+            >
+              <span className="cc__icon">
+                <Captions size={18} />
+              </span>
               {captionsOn ? 'Captions on' : 'Live Captions'}
             </button>
           )}
@@ -700,7 +777,14 @@ function FullControls({
               End Call
             </button>
           )}
-          {(onToggleHand || onReact || onToggleParticipants || onShareScreen || onPopOut || onPickQuality || onToggleCaptions || onToggleChat) && (
+          {(onToggleHand ||
+            onReact ||
+            onToggleParticipants ||
+            onShareScreen ||
+            onPopOut ||
+            onPickQuality ||
+            onToggleCaptions ||
+            onToggleChat) && (
             <MoreMenu
               onToggleHand={onToggleHand}
               handRaised={handRaised}
@@ -708,11 +792,62 @@ function FullControls({
               onToggleParticipants={onToggleParticipants}
               participantCount={participantCount}
               actions={[
-                ...(onToggleChat && toolbarItem !== 'chat' ? [{ label: 'Chat', onSelect: () => { setToolbarItem('chat'); onToggleChat(); } }] : []),
-                ...(onShareScreen ? [{ label: sharing ? 'Stop sharing' : 'Share screen', selected: toolbarItem === 'share', onSelect: () => { setToolbarItem('share'); onShareScreen(); } }] : []),
-                ...(onPopOut ? [{ label: poppedOut ? 'Pop in' : 'Pop out', selected: toolbarItem === 'popout', onSelect: () => { setToolbarItem('popout'); onPopOut(); } }] : []),
-                ...(onPickQuality ? [{ label: 'Quality', selected: toolbarItem === 'quality', onSelect: () => setToolbarItem('quality') }] : []),
-                ...(onToggleCaptions ? [{ label: captionsOn ? 'Turn captions off' : 'Live captions', selected: toolbarItem === 'captions', onSelect: () => { setToolbarItem('captions'); onToggleCaptions(); } }] : []),
+                ...(onToggleChat && toolbarItem !== 'chat'
+                  ? [
+                      {
+                        label: 'Chat',
+                        onSelect: () => {
+                          setToolbarItem('chat');
+                          onToggleChat();
+                        },
+                      },
+                    ]
+                  : []),
+                ...(onShareScreen
+                  ? [
+                      {
+                        label: sharing ? 'Stop sharing' : 'Share screen',
+                        selected: toolbarItem === 'share',
+                        onSelect: () => {
+                          setToolbarItem('share');
+                          onShareScreen();
+                        },
+                      },
+                    ]
+                  : []),
+                ...(onPopOut
+                  ? [
+                      {
+                        label: poppedOut ? 'Pop in' : 'Pop out',
+                        selected: toolbarItem === 'popout',
+                        onSelect: () => {
+                          setToolbarItem('popout');
+                          onPopOut();
+                        },
+                      },
+                    ]
+                  : []),
+                ...(onPickQuality
+                  ? [
+                      {
+                        label: 'Quality',
+                        selected: toolbarItem === 'quality',
+                        onSelect: () => setToolbarItem('quality'),
+                      },
+                    ]
+                  : []),
+                ...(onToggleCaptions
+                  ? [
+                      {
+                        label: captionsOn ? 'Turn captions off' : 'Live captions',
+                        selected: toolbarItem === 'captions',
+                        onSelect: () => {
+                          setToolbarItem('captions');
+                          onToggleCaptions();
+                        },
+                      },
+                    ]
+                  : []),
               ]}
             />
           )}
