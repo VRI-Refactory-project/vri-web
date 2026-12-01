@@ -1005,6 +1005,12 @@
   .ls--call .chat__form {
     flex: 0 0 auto;
   }
+
+  .ls--call .chat__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none !important;
+  }
 }
 
 @media (max-width: 420px) {
