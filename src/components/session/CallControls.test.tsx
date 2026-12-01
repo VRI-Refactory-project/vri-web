@@ -203,6 +203,20 @@ describe('CallControls on a phone', () => {
     expect(screen.queryByRole('button', { name: /live captions/i })).not.toBeInTheDocument();
   });
 
+  it('toggles the compact Chat button and exposes the open state', async () => {
+    everything.onToggleChat.mockClear();
+    const { rerender } = render(<CallControls {...everything} chatOpen={false} />);
+    const chat = screen.getByRole('button', { name: 'Chat' });
+
+    expect(chat).toHaveAttribute('aria-expanded', 'false');
+    expect(chat).toHaveAttribute('aria-controls', 'call-chat-panel');
+    await userEvent.click(chat);
+    expect(everything.onToggleChat).toHaveBeenCalled();
+
+    rerender(<CallControls {...everything} chatOpen />);
+    expect(screen.getByRole('button', { name: 'Chat' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
   it('replaces Chat with a selected More action and closes the sheet', async () => {
     const onShareScreen = vi.fn();
     render(<CallControls {...everything} onShareScreen={onShareScreen} />);
