@@ -886,14 +886,16 @@ a.ih-recent-details {
 
 .ih-booking-actions {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .ih-btn-small {
-  padding: 6px 12px;
-  font-size: 12px;
+  padding: 5px 8px;
+  font-size: 11px;
   box-shadow: none;
+  white-space: nowrap;
 }
 
 .ih-btn-small:disabled {
@@ -958,7 +960,7 @@ a.ih-recent-details {
 }
 
 .ih-booked-table th:nth-child(1) {
-  width: 23%;
+  width: 22%;
 }
 .ih-booked-table th:nth-child(2) {
   width: 8%;
@@ -967,16 +969,16 @@ a.ih-recent-details {
   width: 9%;
 }
 .ih-booked-table th:nth-child(4) {
-  width: 11%;
+  width: 10%;
 }
 .ih-booked-table th:nth-child(5) {
-  width: 20%;
+  width: 17%;
 }
 .ih-booked-table th:nth-child(6) {
-  width: 13%;
+  width: 12%;
 }
 .ih-booked-table th:nth-child(7) {
-  width: 16%;
+  width: 22%;
 }
 
 .ih-booked-table td:nth-child(2),
@@ -989,9 +991,9 @@ a.ih-recent-details {
 
 .ih-status {
   display: inline-flex;
-  padding: 6px 12px;
+  padding: 5px 9px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1020,10 +1022,12 @@ a.ih-recent-details {
   .ih-booked-table .ih-booking-actions {
     flex-direction: row;
     align-items: center;
-    gap: 6px;
+    flex-wrap: nowrap;
+    gap: 4px;
   }
 
   .ih-booked-table .ih-booking-actions button {
-    padding: 8px 14px;
+    padding: 5px 8px;
+    font-size: 11px;
   }
 }

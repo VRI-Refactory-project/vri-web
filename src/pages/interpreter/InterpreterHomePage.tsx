@@ -51,7 +51,7 @@ function greeting(date = new Date()) {
 
 /** What the "Status" column says about a booked session, and which colour it gets. */
 function bookingStatus(booking: { offered: boolean; confirmed: boolean }) {
-  if (booking.offered) return { label: 'Awaiting your answer', tone: 'offered' };
+  if (booking.offered) return { label: 'Pending', tone: 'offered' };
   if (booking.confirmed) return { label: 'Confirmed', tone: 'confirmed' };
   return { label: 'Pending', tone: 'offered' };
 }
