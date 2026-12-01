@@ -21,6 +21,7 @@ import {
 import { useInterpreterNotifications } from '../../features/interpreter/useInterpreterNotifications';
 import { NotificationDropdown } from '../../features/interpreter/NotificationDropdown';
 import './InterpreterHomePage.css';
+import './InterpreterCalendar.css';
 import bannerImage from '../../assets/suit.png';
 
 const calendarDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

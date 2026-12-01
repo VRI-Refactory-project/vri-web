@@ -251,21 +251,32 @@
 }
 
 .availability-copy-button {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 7px;
-  width: 100%;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
   margin: 10px 0 12px;
-  padding: 5px 0;
-  border: 0;
-  background: transparent;
+  padding: 8px 12px;
+  border: 1px solid #c9c1ed;
+  border-radius: 10px;
+  background: #f8f6ff;
   color: var(--av-purple);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.availability-copy-button:hover,
+.availability-copy-button:hover {
+  border-color: #a99be2;
+  background: #f0edff;
+  color: var(--av-purple-dark);
+}
+
+.availability-copy-button:active {
+  background: #efecff;
+}
+
 .availability-add-exception:hover {
   color: var(--av-purple-dark);
   text-decoration: underline;
@@ -376,120 +387,15 @@
   border: none;
 }
 
-.av-calendar-card {
-  background: #f4efff; /* Light purple background */
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: none;
-  border: 1px solid #e8e1f3;
-  width: 100%;
-  font-family: 'Manrope', system-ui, sans-serif;
-}
-
 .av-cal-header {
-  margin-bottom: 20px;
-}
-
-.av-cal-title {
-  font-size: 18px;
-  font-weight: 800;
-  color: #1a1a1a;
-  margin: 0 0 4px 0;
+  margin-bottom: 14px;
 }
 
 .av-cal-subtitle {
-  font-size: 13px;
+  font-size: 12px;
   color: #6b7280;
   margin: 0;
   line-height: 1.4;
-}
-
-.av-cal-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-
-.av-cal-month {
-  font-size: 15px;
-  font-weight: 700;
-  color: #1f2937;
-}
-
-.av-cal-nav-btn {
-  background: transparent;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: #4b5563;
-  transition: all 0.2s;
-}
-
-.av-cal-nav-btn:hover {
-  background: #f3f4f6;
-  color: #111827;
-}
-
-.av-cal-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-  margin-bottom: 24px;
-}
-
-.av-cal-day-header {
-  text-align: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: #7a44d7; /* Purple headers */
-  padding-bottom: 8px;
-  text-transform: uppercase;
-  font-family: 'Plus Jakarta Sans', 'Manrope', system-ui, sans-serif;
-}
-
-.av-cal-day {
-  position: relative;
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: transparent;
-  border-radius: 50%;
-
-  /* Updated Font Properties */
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  font-size: 10px;
-  font-weight: 300;
-  color: #1f2937;
-
-  cursor: pointer;
-  color: #374151;
-  transition: all 0.2s ease;
-}
-
-.av-cal-day:hover {
-  background: #e8e1f3;
-  color: #111827;
-  font-weight: 600;
-}
-
-.av-cal-day--selected {
-  background: #7a44d7;
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: none;
-  transform: scale(1.05);
-}
-
-.av-cal-day-dot {
-  display: none;
 }
 
 .av-cal-day--unavailable {
@@ -504,10 +410,11 @@
 
 .av-cal-legend {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
-  padding-bottom: 20px;
+  padding-bottom: 16px;
   border-bottom: 1px solid #f1edf9;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .av-cal-legend-item {

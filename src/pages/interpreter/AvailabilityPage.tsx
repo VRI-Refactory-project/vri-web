@@ -24,6 +24,7 @@ import {
   validateDateRange,
 } from '../../lib/dateRange';
 import './AvailabilityPage.css';
+import './InterpreterCalendar.css';
 // import './AvailabilityPage.css';
 
 type DayName = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
@@ -415,7 +416,7 @@ export function AvailabilityPage() {
   const selectedException = exceptions.find((item) => item.date === selectedDate);
 
   const calendarDays = useMemo(() => {
-    const firstWeekday = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
+    const firstWeekday = (new Date(month.getFullYear(), month.getMonth(), 1).getDay() + 6) % 7;
     const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
 
     return [
@@ -595,27 +596,23 @@ export function AvailabilityPage() {
 
         <aside className="availability-panel exceptions-panel">
           {/* PROFESSIONAL CALENDAR START */}
-          <div className="av-calendar-card">
+          <div className="av-calendar-card ih-calendar-card">
             <div className="av-cal-header">
-              <div>
-                <h3 className="av-cal-title">Exceptions</h3>
-                <p className="av-cal-subtitle">Dates when your normal schedule changes</p>
-              </div>
+              <h3><CalendarIcon size={16} className="ih-calendar-icon" />Exceptions</h3>
+              <p className="av-cal-subtitle">Dates when your normal schedule changes</p>
             </div>
 
-            <div className="av-cal-nav">
+            <div className="ih-cal-header">
               <button
                 type="button"
-                className="av-cal-nav-btn"
                 aria-label="Previous month"
                 onClick={() => changeMonth(-1)}
               >
                 <ChevronLeft size={18} />
               </button>
-              <span className="av-cal-month">{monthLabel}</span>
+              <span>{monthLabel}</span>
               <button
                 type="button"
-                className="av-cal-nav-btn"
                 aria-label="Next month"
                 onClick={() => changeMonth(1)}
               >
@@ -623,9 +620,9 @@ export function AvailabilityPage() {
               </button>
             </div>
 
-            <div className="av-cal-grid">
-              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => (
-                <div key={`header-${index}`} className="av-cal-day-header">
+            <div className="ih-cal-grid">
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
+                <div key={`header-${day}`} className="ih-cal-day-name">
                   {day}
                 </div>
               ))}
@@ -651,12 +648,11 @@ export function AvailabilityPage() {
                   <button
                     type="button"
                     key={dateKey}
-                    className={`av-cal-day ${isSelected ? 'av-cal-day--selected' : ''} ${isUnavailable ? 'av-cal-day--unavailable' : ''} ${isModified ? 'av-cal-day--modified' : ''} ${inRange ? 'av-cal-day--in-range' : ''} ${isRangeEdge ? 'av-cal-day--range-edge' : ''}`}
+                    className={`ih-cal-day ${isSelected ? 'ih-cal-day-active' : ''} ${isUnavailable ? 'av-cal-day--unavailable' : ''} ${isModified ? 'av-cal-day--modified' : ''} ${inRange ? 'av-cal-day--in-range' : ''} ${isRangeEdge ? 'av-cal-day--range-edge' : ''}`}
                     onClick={() => handleDayClick(dateKey)}
                     aria-label={`${formatDate(dateKey)}${exception ? ', has an exception' : ''}`}
                   >
                     {day}
-                    {isSelected && <span className="av-cal-day-dot"></span>}
                   </button>
                 );
               })}
