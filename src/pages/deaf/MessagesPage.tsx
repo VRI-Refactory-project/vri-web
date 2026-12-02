@@ -287,7 +287,7 @@ export function MessagesPage() {
   const inChat = active !== null;
 
   return (
-    <div className="dx-page">
+    <div className="dx-page dx-page--chat">
       {!inChat && (
         <header className="dx-header">
           <h1>Messages</h1>
