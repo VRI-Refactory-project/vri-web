@@ -49,6 +49,7 @@ import { CommunityPage } from '../pages/deaf/CommunityPage';
 import { SchedulePage } from '../pages/deaf/SchedulePage';
 import { SettingsPage as DeafSettingsPage } from '../pages/deaf/SettingsPage';
 import { LiveSessionPage } from '../pages/session/LiveSessionPage';
+import { InstitutionLiveSessionPage } from '../pages/session/InstitutionLiveSessionPage';
 import { ProfilePage as InterpreterProfilePage } from '../pages/interpreter/ProfilePage';
 import { InterpreterSessionsPage } from '../pages/interpreter/SessionsPage';
 import { SettingsPage } from '../pages/admin/SettingsPage';
@@ -63,6 +64,8 @@ import { UsersPage } from '../pages/admin/UsersPage';
 import { OfflineGate } from '../components/OfflineGate';
 import { InstitutionProfilePage } from '../pages/institution/InstitutionProfilePage';
 import { SessionsPage } from '../pages/admin/SessionsPage';
+import { AdminBillingPage } from '../pages/admin/AdminBillingPage';
+import { InstitutionBillingPage } from '../pages/institution/InstitutionBillingPage';
 import { ReportsPage } from '../pages/admin/ReportsPage';
 import { InstitutionSettingsPage } from '../pages/institution/InstitutionSettingsPage';
 import { InstitutionAnalyticsPage } from '../pages/institution/InstitutionAnalyticsPage';
@@ -71,6 +74,7 @@ import { InstitutionSessionDetailPage } from '../pages/institution/InstitutionSe
 import { AuditLogsPage } from '../pages/admin/AuditLogsPage';
 import { InterpreterSettingsPage } from '../pages/interpreter/SettingsPage';
 import { InterpreterWalletPage } from '../pages/interpreter/WalletPage';
+import { MyPaymentsPage } from '../pages/deaf/MyPaymentsPage';
 import { GuestVideoPage } from '../features/video/GuestVideoPage';
 import { GuestSessionPage } from '../features/guest/GuestSessionPage';
 import { HelpSupportPage } from '../features/support/HelpSupportPage';
@@ -134,7 +138,8 @@ const appRoutes: RouteObject[] = [
     children: [
       {
         path: '/live/institution/:id',
-        element: <LiveSessionPage viewerRole="deaf" home="/dashboard/staff" />,
+        // Staff and institution administrators both start sessions; each returns to their own dashboard.
+        element: <InstitutionLiveSessionPage />,
       },
     ],
   },
@@ -171,6 +176,7 @@ const appRoutes: RouteObject[] = [
           { path: 'accessibility', element: <AccessibilityPage /> },
           { path: 'messages', element: <MessagesPage /> },
           { path: 'messages/community', element: <CommunityPage /> },
+          { path: 'payments', element: <MyPaymentsPage /> },
           { path: 'profile', element: <DeafProfilePage /> },
           { path: 'settings', element: <DeafSettingsPage /> },
           { path: 'help', element: <HelpSupportPage audience="deaf" /> },
@@ -222,7 +228,11 @@ const appRoutes: RouteObject[] = [
               { path: 'staff/:id', element: <StaffProfilePage /> },
               { path: 'sessions', element: <InstitutionSessionsPage /> },
               { path: 'sessions/:id', element: <InstitutionSessionDetailPage /> },
+              // Administrators can ask for an interpreter too, like their staff (same screens).
+              { path: 'start-session', element: <StartSessionPage /> },
+              { path: 'schedule-session', element: <SchedulePage /> },
               { path: 'analytics', element: <InstitutionAnalyticsPage /> },
+              { path: 'billing', element: <InstitutionBillingPage /> },
               { path: 'settings', element: <InstitutionSettingsPage /> },
               { path: 'profile', element: <InstitutionProfilePage /> },
               { path: 'my-profile', element: <MyProfilePage isInstitutionAdmin /> },
@@ -280,6 +290,7 @@ const appRoutes: RouteObject[] = [
           { path: 'sessions', element: <SessionsPage /> },
           { path: 'interpreter-performance', element: <InterpreterPerformancePage /> },
           { path: 'reports', element: <ReportsPage /> },
+          { path: 'billing', element: <AdminBillingPage /> },
           { path: 'audit-logs', element: <AuditLogsPage /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'support-requests', element: <SupportInboxPage /> },

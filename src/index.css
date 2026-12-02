@@ -72,10 +72,9 @@ body {
     display: none !important;
   }
 
-  /* 6. Fix the 2-column rows in forms */
+  /* 6. Fix the 2-column rows in sign-up forms (only those: dashboards have their own rows) */
   .ca-row,
-  .inst-row,
-  [class*='-row'] {
+  .inst-row {
     display: flex !important;
     flex-direction: column !important;
     gap: 12px;
@@ -100,10 +99,9 @@ body {
     margin: 20px 0 !important;
   }
 
-  /* 8. Fix the Role Selection cards */
+  /* 8. Fix the Role Selection cards (named classes only, so no dashboard class is caught by accident) */
   .role-grid,
-  .roles-container,
-  [class*='role'] {
+  .roles-container {
     display: flex !important;
     flex-direction: column !important;
     gap: 16px !important;

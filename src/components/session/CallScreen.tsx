@@ -256,6 +256,19 @@ export function CallScreen({
             onClose={() => call.openChat(false)}
           />
         )}
+        {call.captionsOn && (
+          <section className="ls-captions" aria-label="Live captions" aria-live="polite">
+            {call.captions.length === 0 ? (
+              <p>Waiting for live captions…</p>
+            ) : (
+              call.captions.map((caption) => (
+                <p key={caption.id} className={caption.final ? 'is-final' : 'is-interim'}>
+                  <strong>{caption.participantName}:</strong> {caption.text}
+                </p>
+              ))
+            )}
+          </section>
+        )}
       </div>
 
       {pip.pipWindow && (
@@ -316,12 +329,34 @@ export function CallScreen({
         selectedMic={media.selectedMic}
         selectedCam={media.selectedCam}
         onPickDevice={(kind, id) => void call.pickDevice(kind, id)}
-        onShareScreen={mode.video ? call.toggleShare : undefined}
-        onPopOut={pip.kind ? () => (pip.pipWindow ? pip.close() : void pip.open()) : undefined}
+        onShareScreen={
+          mode.video
+            ? () => {
+                call.openChat(false);
+                call.toggleShare();
+              }
+            : undefined
+        }
+        onPopOut={
+          pip.kind
+            ? () => {
+                call.openChat(false);
+                return pip.pipWindow ? pip.close() : void pip.open();
+              }
+            : undefined
+        }
         poppedOut={Boolean(pip.pipWindow)}
         sharing={call.sharing}
         quality={call.quality}
-        onPickQuality={call.pickQuality}
+        onPickQuality={(choice) => {
+          call.openChat(false);
+          call.pickQuality(choice);
+        }}
+        onToggleCaptions={() => {
+          call.openChat(false);
+          call.toggleCaptions();
+        }}
+        captionsOn={call.captionsOn}
         onToggleChat={() => {
           setParticipantsOpen(false);
           call.openChat(!call.chatOpen);

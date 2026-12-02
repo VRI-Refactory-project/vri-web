@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LiveSessionsEvents } from '../../features/admin/liveSessionsSocket';
 import {
@@ -11,7 +12,18 @@ import {
   type LiveSession,
   type LiveStats,
 } from '../../services/adminSessions';
+import {
+  fetchPastSessions,
+  fetchUpcomingSessions,
+  type PastSession,
+  type UpcomingSession,
+} from '../../services/adminSessionLists';
 import { SessionsPage } from './SessionsPage';
+
+vi.mock('../../services/adminSessionLists', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../services/adminSessionLists')>();
+  return { ...actual, fetchUpcomingSessions: vi.fn(), fetchPastSessions: vi.fn() };
+});
 
 vi.mock('../../services/adminSessions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../services/adminSessions')>();
@@ -74,10 +86,14 @@ function fakeSocket() {
   return { socket, open };
 }
 
-async function show(sessions = [row(), waiting]) {
+async function show(sessions = [row(), waiting], path = '/dashboard/admin/sessions') {
   vi.mocked(fetchLiveSessions).mockResolvedValue(sessions);
   const { socket, open } = fakeSocket();
-  render(<SessionsPage openSocket={open} />);
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <SessionsPage openSocket={open} />
+    </MemoryRouter>,
+  );
   await screen.findAllByTestId('live-session');
   return socket;
 }
@@ -159,6 +175,14 @@ describe('SessionsPage (V2-047 live monitor)', () => {
     await user.clear(search);
     await user.type(search, 'nobody');
     expect(screen.getByText('No live sessions match your search.')).toBeInTheDocument();
+  });
+
+  it('initializes the live search from the URL', async () => {
+    await show([row(), waiting], '/dashboard/admin/sessions?search=peter');
+
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toHaveTextContent('#13');
+    expect(screen.getByRole('searchbox', { name: 'Search live sessions' })).toHaveValue('peter');
   });
 
   it('marks a call for follow-up with a note', async () => {
@@ -260,5 +284,163 @@ describe('SessionsPage (V2-047 live monitor)', () => {
     await show([row()]);
 
     expect(screen.queryByRole('button', { name: 'Mark seen' })).not.toBeInTheDocument();
+  });
+});
+
+const page = <T,>(results: T[], count = results.length) => ({
+  count,
+  page: 1,
+  page_size: 25,
+  results,
+});
+
+const upcoming = (over: Partial<UpcomingSession> = {}): UpcomingSession => ({
+  id: 31,
+  starts_at: '2026-12-04T10:00:00+03:00',
+  duration_minutes: 45,
+  session_type: 'medical',
+  session_type_label: 'Medical / Healthcare',
+  status: 'PENDING',
+  booked_by: { name: 'Peter Okot', role_label: 'Deaf user' },
+  institution: null,
+  interpreter: null,
+  ...over,
+});
+
+const past = (over: Partial<PastSession> = {}): PastSession => ({
+  kind: 'request',
+  id: 50,
+  when: '2026-11-25T09:00:00+03:00',
+  channel: 'on_demand',
+  session_type: 'MEDICAL',
+  session_type_label: 'Medical',
+  priority: 'NORMAL',
+  requested_by: { name: 'Grace Achieng', role_label: 'Institution staff' },
+  institution: 'Demo Hospital',
+  interpreter: 'Moses Okello',
+  duration_minutes: 30,
+  outcome: 'completed',
+  outcome_label: 'Completed',
+  ...over,
+});
+
+function showAt(path: string) {
+  vi.mocked(fetchLiveSessions).mockResolvedValue([]);
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <SessionsPage openSocket={fakeSocket().open} />
+    </MemoryRouter>,
+  );
+}
+
+describe('SessionsPage tabs (Live now / Upcoming / Past)', () => {
+  beforeEach(() => {
+    vi.mocked(fetchUpcomingSessions).mockReset();
+    vi.mocked(fetchPastSessions).mockReset();
+  });
+
+  it('opens on the live monitor', async () => {
+    showAt('/dashboard/admin/sessions');
+
+    expect(screen.getByRole('tab', { name: 'Live now' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByText('Session monitoring')).toBeInTheDocument();
+    expect(fetchUpcomingSessions).not.toHaveBeenCalled();
+  });
+
+  it('opens straight on Upcoming from the dashboard link', async () => {
+    vi.mocked(fetchUpcomingSessions).mockResolvedValue(
+      page([
+        upcoming(),
+        upcoming({
+          id: 32,
+          status: 'CONFIRMED',
+          interpreter: 'Moses Okello',
+          institution: 'Demo Hospital',
+          booked_by: { name: 'Grace Achieng', role_label: 'Institution staff' },
+        }),
+      ]),
+    );
+    showAt('/dashboard/admin/sessions?tab=upcoming');
+
+    const rows = await screen.findAllByTestId('upcoming-session');
+    expect(screen.getByRole('tab', { name: 'Upcoming' })).toHaveAttribute('aria-selected', 'true');
+    expect(rows[0]).toHaveTextContent('Booking #31 · Peter Okot (Deaf user)');
+    expect(rows[0]).toHaveTextContent('Interpreter: Not assigned yet');
+    expect(rows[0]).toHaveTextContent('Waiting for an interpreter');
+    expect(rows[1]).toHaveTextContent('Demo Hospital');
+    expect(rows[1]).toHaveTextContent('Confirmed');
+  });
+
+  it('filters upcoming sessions by status', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchUpcomingSessions).mockResolvedValue(page([upcoming()]));
+    showAt('/dashboard/admin/sessions?tab=upcoming');
+    await screen.findAllByTestId('upcoming-session');
+
+    await user.click(screen.getByRole('button', { name: 'Confirmed' }));
+
+    await waitFor(() =>
+      expect(fetchUpcomingSessions).toHaveBeenLastCalledWith({
+        status: 'CONFIRMED',
+        search: '',
+        page: 1,
+      }),
+    );
+  });
+
+  it('shows past sessions with how they ended', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchPastSessions).mockResolvedValue(
+      page([
+        past(),
+        past({
+          kind: 'booking',
+          id: 7,
+          channel: 'booked',
+          interpreter: null,
+          duration_minutes: null,
+          outcome: 'cancelled',
+          outcome_label: 'Cancelled booking',
+        }),
+      ]),
+    );
+    showAt('/dashboard/admin/sessions');
+
+    await user.click(screen.getByRole('tab', { name: 'Past' }));
+
+    const rows = await screen.findAllByTestId('past-session');
+    expect(rows[0]).toHaveTextContent('Session #50');
+    expect(rows[0]).toHaveTextContent('Duration: 30 min');
+    expect(rows[0]).toHaveTextContent('Completed');
+    expect(rows[1]).toHaveTextContent('Booking #7');
+    expect(rows[1]).toHaveTextContent('Cancelled booking');
+    expect(rows[1]).toHaveTextContent('Interpreter: None');
+  });
+
+  it('filters past sessions by outcome and pages through them', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchPastSessions).mockResolvedValue(page([past()], 30));
+    showAt('/dashboard/admin/sessions?tab=past');
+    await screen.findAllByTestId('past-session');
+
+    expect(screen.getByText('1–25 of 30')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() =>
+      expect(fetchPastSessions).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 })),
+    );
+
+    await user.selectOptions(screen.getByLabelText('Outcome'), 'missed');
+    await waitFor(() =>
+      expect(fetchPastSessions).toHaveBeenLastCalledWith(
+        expect.objectContaining({ outcome: 'missed', page: 1 }),
+      ),
+    );
+  });
+
+  it('says so when there are no past sessions', async () => {
+    vi.mocked(fetchPastSessions).mockResolvedValue(page([]));
+    showAt('/dashboard/admin/sessions?tab=past');
+
+    expect(await screen.findByText('No past sessions yet.')).toBeInTheDocument();
   });
 });

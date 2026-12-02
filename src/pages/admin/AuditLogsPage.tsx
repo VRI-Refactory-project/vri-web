@@ -287,6 +287,7 @@ import {
 } from 'lucide-react';
 import { fetchAdminAuditLogs, type AdminAuditLog } from '../../services/adminAuditLogs';
 import { describeError } from '../../services/api';
+import { formatAdminDateTime } from '../../lib/adminFormatting';
 import './AdminDashboardPage.css';
 import './AuditLogsPage.css';
 
@@ -499,6 +500,9 @@ export function AuditLogsPage() {
                   <div className="audit-row__text">
                     <strong>{row.action}</strong>
                     <small>{row.meta}</small>
+                    {row.createdAt && (
+                      <time dateTime={row.createdAt}>{formatAdminDateTime(row.createdAt)}</time>
+                    )}
                   </div>
                 </div>
 
@@ -595,6 +599,11 @@ export function AuditLogsPage() {
                     {selectedLog.action}
                   </h3>
                   <span style={{ fontSize: '12px', color: '#6f7696' }}>ID: {selectedLog.id}</span>
+                  {selectedLog.createdAt && (
+                    <time dateTime={selectedLog.createdAt}>
+                      {formatAdminDateTime(selectedLog.createdAt)}
+                    </time>
+                  )}
                 </div>
               </div>
               <button

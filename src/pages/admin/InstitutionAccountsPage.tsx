@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Building2,
   Check,
@@ -37,6 +37,7 @@ import {
   type InstitutionSector,
 } from '../../services/institutions';
 import { describeError } from '../../services/api';
+import { formatAdminDate } from '../../lib/adminFormatting';
 import './AdminDashboardPage.css';
 import './InstitutionAccountsPage.css';
 
@@ -61,17 +62,6 @@ const EMPTY_FORM: InstitutionForm = {
   phone: '',
   sectorOther: '',
 };
-
-function formatDate(value?: string | null) {
-  if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
-}
 
 function SectorIcon({ sector }: { sector: InstitutionSector }) {
   const common = { size: 19, strokeWidth: 2 };
@@ -551,10 +541,11 @@ function ConfirmDialog({
 
 export function InstitutionAccountsPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [statusFilter, setStatusFilter] = useState<'all' | InstitutionStatus>('all');
   const [sectorFilter, setSectorFilter] = useState<'all' | InstitutionSector>('all');
   const [page, setPage] = useState(1);
@@ -1043,7 +1034,7 @@ export function InstitutionAccountsPage() {
 
                     <td data-label="Created">
                       <div className="ia-created-cell">
-                        <span>{formatDate(institution.createdAt)}</span>
+                        <span>{formatAdminDate(institution.createdAt)}</span>
                         <small>{institution.createdBy || 'System'}</small>
                       </div>
                     </td>

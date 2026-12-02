@@ -1,0 +1,98 @@
+.ih-calendar-card {
+  padding: 16px 16px 14px;
+  background: #f4efff;
+  border: 1px solid #e8e1f3;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+.ih-calendar-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: #1f2433;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ih-calendar-icon {
+  color: #6e4ad8;
+}
+
+.ih-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #354152;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ih-cal-header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #4b5563;
+  cursor: pointer;
+}
+
+.ih-cal-header button:hover {
+  color: #382c77;
+}
+
+.ih-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px 2px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.ih-cal-day-name {
+  color: #6d28d9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ih-cal-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #404d67;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+button.ih-cal-day {
+  cursor: pointer;
+}
+
+/* AvailabilityPage applies `font: inherit` to every button; keep calendar
+   buttons on the same 11px sizing as the homepage's span based day cells. */
+.availability-page button.ih-cal-day {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ih-cal-day-active {
+  background: #6d4ad8;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(109, 40, 217, 0.4);
+}

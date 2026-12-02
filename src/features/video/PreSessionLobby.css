@@ -275,3 +275,120 @@
   background: #f3f0ff;
   color: #382c77;
 }
+
+/* =========================================================
+   MOBILE-ONLY OVERRIDES (Desktop > 768px remains unchanged)
+   ========================================================= */
+@media (max-width: 768px) {
+  .lobby-container {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .lobby-header {
+    padding: 12px 16px;
+  }
+
+  .lobby-header h1 {
+    font-size: 1.25rem !important;
+  }
+
+  .lobby-main {
+    flex-direction: column;
+    padding: 0 16px 20px;
+    gap: 14px;
+    overflow: visible;
+  }
+
+  .lobby-video-section {
+    flex: none;
+    width: 100%;
+  }
+
+  .lobby-video-wrapper {
+    height: 36vh;
+    min-height: 220px;
+    max-height: 300px;
+    border-radius: 18px;
+    border-width: 2px;
+  }
+
+  .lobby-controls {
+    bottom: 12px;
+    padding: 8px 16px;
+    gap: 12px;
+    background: rgba(56, 44, 119, 0.9);
+    backdrop-filter: blur(6px);
+  }
+
+  .control-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .lobby-sidebar {
+    flex: none;
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+
+  .lobby-sidebar h1 {
+    font-size: 1.35rem;
+    margin-bottom: 4px;
+  }
+
+  .lobby-subtitle {
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+  }
+
+  .lobby-profile {
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 10px 12px;
+    background: #f8f7fc;
+    border-radius: 12px;
+  }
+
+  .lobby-profile > div:first-child {
+    width: 46px !important;
+    height: 46px !important;
+    flex-shrink: 0;
+  }
+
+  .lobby-profile h3 {
+    font-size: 1rem;
+  }
+
+  .lobby-profile p {
+    font-size: 0.8rem;
+  }
+
+  .badge-verified {
+    margin-top: 4px;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+  }
+
+  .btn-join {
+    padding: 13px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+  }
+
+  .btn-cancel {
+    padding: 11px;
+    font-size: 0.9rem;
+  }
+
+  .modal-backdrop {
+    padding: 16px;
+    align-items: flex-end;
+  }
+
+  .modal-content {
+    max-width: 100%;
+    border-radius: 20px 20px 16px 16px;
+  }
+}

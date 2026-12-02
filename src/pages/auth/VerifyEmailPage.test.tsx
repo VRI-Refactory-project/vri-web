@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../../features/auth/AuthProvider';
 import type { AuthSession } from '../../types';
 import { VerifyEmailPage } from './VerifyEmailPage';
@@ -45,6 +46,19 @@ describe('VerifyEmailPage', () => {
     expect(screen.queryByRole('button', { name: 'Not now' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Use a different account' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Resend code' })).toBeEnabled();
+  });
+
+  it('has a way back: it signs out and goes to the sign-in page', async () => {
+    // Signing out also cancels the refresh token on the server.
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 205, json: async () => ({}) });
+    vi.stubGlobal('fetch', fetchMock);
+    renderPage(session({ email: 'a@b.com', emailVerified: false }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back to sign in' }));
+
+    expect(screen.getByText('sign in page')).toBeInTheDocument();
+    expect(localStorage.getItem('vri.session')).toBeNull();
+    vi.unstubAllGlobals();
   });
 
   it('goes straight on when the email is already verified', () => {

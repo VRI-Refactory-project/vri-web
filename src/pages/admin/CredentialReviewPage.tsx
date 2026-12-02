@@ -5,6 +5,7 @@ import './CredentialReviewPage.css';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useAuth } from '../../hooks/useAuth';
 import { describeError } from '../../services/api';
+import { formatAdminDate, formatAdminSpecialisations } from '../../lib/adminFormatting';
 import {
   certificateBlobUrl,
   decideInterpreter,
@@ -21,9 +22,6 @@ const STATUS_LABEL: Record<VerificationStatus, string> = {
   REJECTED: 'Rejected',
   DEACTIVATED: 'Deactivated',
 };
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** What each decision asks the admin, and whether it needs a written reason. */
 const DIALOGS: Record<
@@ -201,7 +199,7 @@ export function CredentialReviewPage() {
                       </small>
                     </div>
                   </div>
-                  <p className="crp-file-meta">Uploaded {formatDate(c.uploadedAt)}</p>
+                  <p className="crp-file-meta">Uploaded {formatAdminDate(c.uploadedAt)}</p>
                   {c.rejectionReason && (
                     <p className="crp-file-meta">Rejected: {c.rejectionReason}</p>
                   )}
@@ -237,7 +235,7 @@ export function CredentialReviewPage() {
                       {d.reason ? `: ${d.reason}` : ''}
                     </span>
                     <time className="crp-progress-status" dateTime={d.createdAt}>
-                      on {formatDate(d.createdAt)}
+                      on {formatAdminDate(d.createdAt)}
                     </time>
                   </li>
                 ))}
@@ -265,8 +263,14 @@ export function CredentialReviewPage() {
             <div className="crp-applicant-details">
               <DetailRow label="Email" value={detail.email || 'Not given'} />
               <DetailRow label="Phone" value={detail.phoneNumber} />
-              <DetailRow label="Specialisation" value={detail.specialisation || 'Not given'} />
-              <DetailRow label="Registered" value={formatDate(detail.createdAt)} />
+              <DetailRow
+                label="Specialisation"
+                value={
+                  formatAdminSpecialisations(detail.specialisations, detail.specialisationOther) ||
+                  'Not given'
+                }
+              />
+              <DetailRow label="Registered" value={formatAdminDate(detail.createdAt)} />
             </div>
           </section>
 

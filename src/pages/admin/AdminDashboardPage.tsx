@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   Search,
+  X,
   Calendar,
   Bell,
   ChevronDown,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { TablePagination } from '../../components/TablePagination';
+import { formatAdminDateTime, formatAdminRole } from '../../lib/adminFormatting';
 import {
   fetchAdminSummary,
   fetchSessionActivity,
@@ -41,11 +43,21 @@ import {
   markNotificationRead,
   type AppNotification,
 } from '../../services/notifications';
+import { fetchAllAdminUsers, type AdminUser } from '../../services/adminUsers';
+import { fetchInstitutions, type Institution } from '../../services/institutions';
+import { fetchLiveSessions, matchesSearch, type LiveSession } from '../../services/adminSessions';
 import { useNavigate } from 'react-router-dom';
 import { useInterval } from '../../features/community/useInterval';
 import './AdminDashboardPage.css';
 
 const UPCOMING_PAGE_SIZE = 5;
+
+interface DashboardSearchResults {
+  users: AdminUser[];
+  institutions: Institution[];
+  sessions: LiveSession[];
+  failedGroups: number;
+}
 
 const KPI_META = [
   {
@@ -137,6 +149,32 @@ const REASON_LABEL = {
   outside_hours: 'Outside working hours',
 } as const;
 
+function SearchResultGroup({
+  title,
+  count,
+  onMore,
+  children,
+}: {
+  title: string;
+  count: number;
+  onMore: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <section className="ad-search-results__group">
+      <div className="ad-search-results__group-head">
+        <strong>
+          {title} ({count})
+        </strong>
+        <button type="button" onClick={onMore}>
+          View all
+        </button>
+      </div>
+      <div className="ad-search-results__items">{children}</div>
+    </section>
+  );
+}
+
 export function AdminDashboardPage() {
   const { session } = useAuth();
   const navigate = useNavigate();
@@ -160,9 +198,11 @@ export function AdminDashboardPage() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [bellOpen, setBellOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement | null>(null);
-
-  // Search
   const [query, setQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<DashboardSearchResults | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const searchRef = useRef<HTMLDivElement | null>(null);
+
   const [upcomingPage, setUpcomingPage] = useState(1);
 
   // Fetch dashboard data
@@ -215,6 +255,72 @@ export function AdminDashboardPage() {
   }, [loadAvailability]);
 
   useInterval(loadAvailability, 20000);
+
+  const submitSearch = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const term = query.trim();
+    if (!term) return;
+
+    setSearchLoading(true);
+    setSearchResults(null);
+    const needle = term.toLowerCase();
+    const [usersResult, institutionsResult, sessionsResult] = await Promise.allSettled([
+      fetchAllAdminUsers({ search: term }),
+      fetchInstitutions(),
+      fetchLiveSessions(),
+    ]);
+
+    const users = usersResult.status === 'fulfilled' ? usersResult.value : [];
+    const institutions =
+      institutionsResult.status === 'fulfilled'
+        ? institutionsResult.value.filter((institution) =>
+            [
+              institution.name,
+              institution.registrationNumber,
+              institution.email,
+              institution.phone,
+              institution.address,
+              institution.sector,
+            ].some((value) => value.toLowerCase().includes(needle)),
+          )
+        : [];
+    const sessions =
+      sessionsResult.status === 'fulfilled'
+        ? sessionsResult.value.filter(
+            (session) =>
+              matchesSearch(session, term) ||
+              session.session_type.toLowerCase().includes(needle) ||
+              session.status_label.toLowerCase().includes(needle),
+          )
+        : [];
+
+    setSearchResults({
+      users,
+      institutions,
+      sessions,
+      failedGroups: [usersResult, institutionsResult, sessionsResult].filter(
+        (result) => result.status === 'rejected',
+      ).length,
+    });
+    setSearchLoading(false);
+  };
+
+  const openSearchCategory = (category: 'users' | 'institutions' | 'sessions') => {
+    const term = query.trim();
+    navigate(`/dashboard/admin/${category}?search=${encodeURIComponent(term)}`);
+    setSearchResults(null);
+  };
+
+  useEffect(() => {
+    if (!searchResults) return;
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setSearchResults(null);
+      }
+    };
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    return () => document.removeEventListener('mousedown', closeOnOutsideClick);
+  }, [searchResults]);
 
   // Close notification panel when clicking outside it
   useEffect(() => {
@@ -272,28 +378,10 @@ export function AdminDashboardPage() {
   const getVerificationPercentage = (value: number) =>
     verificationTotal ? `${Math.round((value / verificationTotal) * 100)}%` : '0%';
 
-  // Search filtering
-  const searchTerm = query.trim().toLowerCase();
-
-  const filteredFeed = useMemo(() => {
-    if (!feed || !searchTerm) return feed;
-
-    return feed.filter((item) => item.text.toLowerCase().includes(searchTerm));
-  }, [feed, searchTerm]);
-
-  const filteredSessions = useMemo(() => {
-    if (!sessions || !searchTerm) return sessions;
-
-    return sessions.filter((item) =>
-      [item.id, item.client, item.interpreter, item.type, item.status].some((value) =>
-        value.toLowerCase().includes(searchTerm),
-      ),
-    );
-  }, [sessions, searchTerm]);
-  const upcomingCount = filteredSessions?.length ?? 0;
+  const upcomingCount = sessions?.length ?? 0;
   const upcomingPageCount = Math.max(1, Math.ceil(upcomingCount / UPCOMING_PAGE_SIZE));
   const currentUpcomingPage = Math.min(upcomingPage, upcomingPageCount);
-  const visibleUpcomingSessions = (filteredSessions ?? []).slice(
+  const visibleUpcomingSessions = (sessions ?? []).slice(
     (currentUpcomingPage - 1) * UPCOMING_PAGE_SIZE,
     currentUpcomingPage * UPCOMING_PAGE_SIZE,
   );
@@ -325,26 +413,127 @@ export function AdminDashboardPage() {
     <div className="ad-page">
       {/* Top bar */}
       <div className="ad-topbar">
-        <div className="ad-search">
-          <Search size={16} aria-hidden="true" />
+        <div className="ad-search-wrap" ref={searchRef}>
+          <form className="ad-search" onSubmit={(event) => void submitSearch(event)}>
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search users, institutions or live sessions"
+              aria-label="Search users, institutions or live sessions"
+              aria-expanded={searchLoading || searchResults !== null}
+              aria-controls="admin-dashboard-search-results"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setSearchResults(null);
+              }}
+            />
+            <button type="submit" aria-label="Search" disabled={!query.trim() || searchLoading}>
+              <Search size={16} />
+            </button>
+          </form>
 
-          <input
-            placeholder="Search name, organization, country..."
-            aria-label="Search dashboard"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setUpcomingPage(1);
-            }}
-          />
+          {(searchLoading || searchResults) && (
+            <div
+              className="ad-search-results"
+              id="admin-dashboard-search-results"
+              role="region"
+              aria-label="Dashboard search results"
+              aria-live="polite"
+            >
+              <div className="ad-search-results__head">
+                <strong>{searchLoading ? 'Searching…' : `Results for “${query.trim()}”`}</strong>
+                <button
+                  type="button"
+                  aria-label="Close search results"
+                  onClick={() => setSearchResults(null)}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              {searchResults && (
+                <>
+                  {searchResults.failedGroups > 0 && (
+                    <p className="ad-search-results__notice">
+                      Some result groups could not be loaded.
+                    </p>
+                  )}
+                  {searchResults.users.length > 0 && (
+                    <SearchResultGroup
+                      title="Users"
+                      count={searchResults.users.length}
+                      onMore={() => openSearchCategory('users')}
+                    >
+                      {searchResults.users.slice(0, 4).map((user) => (
+                        <button
+                          key={user.id}
+                          type="button"
+                          onClick={() => openSearchCategory('users')}
+                        >
+                          <strong>{user.name}</strong>
+                          <small>
+                            {formatAdminRole(user.role)} · {user.email}
+                          </small>
+                        </button>
+                      ))}
+                    </SearchResultGroup>
+                  )}
+                  {searchResults.institutions.length > 0 && (
+                    <SearchResultGroup
+                      title="Institutions"
+                      count={searchResults.institutions.length}
+                      onMore={() => openSearchCategory('institutions')}
+                    >
+                      {searchResults.institutions.slice(0, 4).map((institution) => (
+                        <button
+                          key={institution.id}
+                          type="button"
+                          onClick={() => openSearchCategory('institutions')}
+                        >
+                          <strong>{institution.name}</strong>
+                          <small>{institution.registrationNumber || institution.email}</small>
+                        </button>
+                      ))}
+                    </SearchResultGroup>
+                  )}
+                  {searchResults.sessions.length > 0 && (
+                    <SearchResultGroup
+                      title="Live sessions"
+                      count={searchResults.sessions.length}
+                      onMore={() => openSearchCategory('sessions')}
+                    >
+                      {searchResults.sessions.slice(0, 4).map((liveSession) => (
+                        <button
+                          key={liveSession.id}
+                          type="button"
+                          onClick={() => openSearchCategory('sessions')}
+                        >
+                          <strong>
+                            #{liveSession.id} · {liveSession.requester.name}
+                          </strong>
+                          <small>
+                            {liveSession.interpreter?.name ?? 'Unassigned'} · {liveSession.sector}
+                          </small>
+                        </button>
+                      ))}
+                    </SearchResultGroup>
+                  )}
+                  {searchResults.users.length +
+                    searchResults.institutions.length +
+                    searchResults.sessions.length ===
+                    0 &&
+                    searchResults.failedGroups === 0 && (
+                      <p className="ad-search-results__empty">
+                        No users, institutions, or live sessions match your search.
+                      </p>
+                    )}
+                </>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="ad-actions">
-          <button type="button" className="ad-date">
-            <Calendar size={15} />
-            <span>Sep 29/2025 - Oct 5, 2025</span>
-          </button>
-
           {/* Notifications */}
           <div className="ad-bell-wrap" ref={bellRef}>
             <button
@@ -810,9 +999,9 @@ export function AdminDashboardPage() {
             </button>
           </div>
 
-          {filteredFeed && filteredFeed.length > 0 ? (
+          {feed && feed.length > 0 ? (
             <div className="ad-feed">
-              {filteredFeed.slice(0, 5).map((item, index) => {
+              {feed.slice(0, 5).map((item, index) => {
                 const { Icon, bg, color } = getActivityIcon(item.text);
 
                 return (
@@ -871,16 +1060,12 @@ export function AdminDashboardPage() {
               })}
             </div>
           ) : (
-            <p className="ad-empty">
-              {feed && feed.length > 0 && searchTerm
-                ? 'No activity matches your search.'
-                : 'No data yet.'}
-            </p>
+            <p className="ad-empty">No data yet.</p>
           )}
         </div>
       </div>
 
-      {/* Row 2: Top session types, user growth and quick insights */}
+      {/* Row 2: Top session types and user growth */}
       <div className="ad-row ad-row--mid" style={{ alignItems: 'stretch' }}>
         {/* Top session types */}
         <div className="ad-panel">
@@ -1135,30 +1320,6 @@ export function AdminDashboardPage() {
           ) : (
             <p className="ad-empty">No data yet.</p>
           )}
-        </div>
-
-        {/* Quick insights */}
-        <div className="ad-panel">
-          <div className="ad-panel-head">
-            <h3>Quick insights</h3>
-          </div>
-
-          <div className="ad-insights">
-            <div className="ad-insight">
-              <Lightbulb size={14} />
-              <span>VRI sessions completed up 22% this week.</span>
-            </div>
-
-            <div className="ad-insight">
-              <Lightbulb size={14} />
-              <span>Kampala accounts for 62% of active users.</span>
-            </div>
-
-            <div className="ad-insight">
-              <Lightbulb size={14} />
-              <span>Interpreter sign-ups increased by 13%.</span>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1445,7 +1606,7 @@ export function AdminDashboardPage() {
           </div>
 
           <a
-            href="/dashboard/admin/sessions"
+            href="/dashboard/admin/sessions?tab=upcoming"
             style={{
               color: '#4b34a0',
               fontWeight: 600,
@@ -1457,7 +1618,7 @@ export function AdminDashboardPage() {
           </a>
         </div>
 
-        {filteredSessions && filteredSessions.length > 0 ? (
+        {sessions && sessions.length > 0 ? (
           <div className="mobile-data-cards ad-upcoming-mobile-cards">
             <table className="ad-table">
               <thead>
@@ -1495,7 +1656,7 @@ export function AdminDashboardPage() {
                           fontSize: '13px',
                         }}
                       >
-                        {item.date}
+                        {formatAdminDateTime(item.date)}
                       </td>
 
                       <td
@@ -1566,11 +1727,7 @@ export function AdminDashboardPage() {
             />
           </div>
         ) : (
-          <p className="ad-empty">
-            {sessions && sessions.length > 0 && searchTerm
-              ? 'No sessions match your search.'
-              : 'No upcoming sessions yet.'}
-          </p>
+          <p className="ad-empty">No upcoming sessions yet.</p>
         )}
       </div>
     </div>

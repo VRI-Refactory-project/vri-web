@@ -1,9 +1,18 @@
+/* Text size. The app is sized in px, so changing the root font size alone does nothing to most of it.
+   Zooming the dashboard's content area scales text, buttons and spacing together; the side menu stays put. */
 html[data-text-size='small'] {
   font-size: 14px;
 }
 html[data-text-size='large'] {
   font-size: 18px;
 }
+html[data-text-size='small'] .dl-main {
+  zoom: 0.9;
+}
+html[data-text-size='large'] .dl-main {
+  zoom: 1.15;
+}
+
 html[data-contrast='high'] {
   filter: contrast(1.25);
 }

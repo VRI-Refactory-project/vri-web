@@ -1,4 +1,4 @@
-import { ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, Search, Video } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TablePagination } from '../../components/TablePagination';
@@ -90,47 +90,21 @@ export function InstitutionSessionsPage({
   return (
     <div className="isp">
       <header className="isp-header">
-        <h1>Sessions</h1>
-        <p>
-          {mine
-            ? 'Look back at your interpreting sessions, or see the one happening now.'
-            : 'Look back at your staff’s interpreting sessions, or see the ones happening now.'}
-        </p>
+        <div>
+          <h1>Sessions</h1>
+          <p>
+            {mine
+              ? 'Look back at your interpreting sessions, or see the one happening now.'
+              : 'Look back at your staff’s interpreting sessions, or see the ones happening now.'}
+          </p>
+        </div>
+        {/* Staff start sessions from their dashboard; the administrator can start one here too. */}
+        {!mine && (
+          <Link to="/dashboard/institution/start-session" className="isp-start">
+            <Video size={17} aria-hidden="true" /> Start a session
+          </Link>
+        )}
       </header>
-
-      <div className="isp-tabs" role="tablist" aria-label="Which sessions">
-        {TABS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            role="tab"
-            aria-selected={tab === option.value}
-            className="isp-tab"
-            onClick={() => {
-              setTab(option.value);
-              setPage(1);
-            }}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-
-      <label className="isp-search">
-        <Search size={18} aria-hidden="true" />
-        <input
-          type="search"
-          placeholder={
-            mine ? 'Search by interpreter' : 'Search by staff member, department or interpreter'
-          }
-          aria-label="Search sessions"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-        />
-      </label>
 
       <p className="isp-note">
         Only the details of each session are kept. What was said is never stored or shown.

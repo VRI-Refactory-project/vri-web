@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { describeError } from '../../services/api';
+import { formatAdminDate, formatAdminDateTime, formatAdminRole } from '../../lib/adminFormatting';
 import {
   getAdminSupportRequests,
   updateAdminSupportRequest,
@@ -19,16 +20,6 @@ function StatusBadge({ status }: { status: SupportStatus }) {
       {status.replace('_', ' ').toLowerCase()}
     </span>
   );
-}
-
-function roleLabel(role: string) {
-  const names: Record<string, string> = {
-    deaf_hoh: 'Deaf or hard of hearing user',
-    deaf: 'Deaf or hard of hearing user',
-    interpreter: 'Interpreter',
-    institution: 'Institution user',
-  };
-  return names[role] ?? role;
 }
 
 function RequestEditor({
@@ -73,14 +64,14 @@ function RequestEditor({
     <article className="si-detail">
       <header>
         <StatusBadge status={status} />
-        <time dateTime={request.created_at}>{new Date(request.created_at).toLocaleString()}</time>
+        <time dateTime={request.created_at}>{formatAdminDateTime(request.created_at)}</time>
       </header>
       <h2>{request.subject}</h2>
       <p className="si-category">{request.category.replaceAll('_', ' ')}</p>
       <div className="si-requester">
         <strong>{request.requester.name}</strong>
         <span>
-          {roleLabel(request.requester.role)}
+          {formatAdminRole(request.requester.role)}
           {request.requester.institution_role
             ? ` (${request.requester.institution_role.toLowerCase()})`
             : ''}
@@ -271,14 +262,12 @@ export function SupportInboxPage() {
                       <td>
                         <span className="si-row-primary si-request-subject">{item.subject}</span>
                       </td>
-                      <td>{roleLabel(item.requester.role)}</td>
+                      <td>{formatAdminRole(item.requester.role)}</td>
                       <td>
                         <StatusBadge status={item.status} />
                       </td>
                       <td>
-                        <time dateTime={item.created_at}>
-                          {new Date(item.created_at).toLocaleDateString()}
-                        </time>
+                        <time dateTime={item.created_at}>{formatAdminDate(item.created_at)}</time>
                       </td>
                     </tr>
                   ))}

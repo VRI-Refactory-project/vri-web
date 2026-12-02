@@ -149,7 +149,7 @@ export function StartSessionPage({ pollMs }: Props) {
   const paths = useRequesterPaths();
   const copy = paths.staff ? COPY.staff : COPY.deaf;
   // Staff may leave this screen while their client waits, so they come back to the open request.
-  const { request, error, busy, start, cancel } = useSessionRequest(pollMs, {
+  const { request, error, billingBlock, busy, start, cancel } = useSessionRequest(pollMs, {
     resumeOpen: paths.staff,
   });
   // Staff say what the session is about (a doctor: Medical; a police officer: Legal).
@@ -305,6 +305,20 @@ export function StartSessionPage({ pollMs }: Props) {
         <p className="ss-alert" role="alert">
           {error}
         </p>
+      )}
+      {/* Institution billing refused a normal request (batch 3): emergencies always work. */}
+      {billingBlock && !emergency && (
+        <div className="ss-billing">
+          <button
+            type="button"
+            className="ss-billing__emergency"
+            disabled={busy}
+            onClick={() => void start('EMERGENCY', context)}
+          >
+            Make an emergency request instead
+          </button>
+          <span>Only for a real emergency. It goes to the front of the queue.</span>
+        </div>
       )}
       {state === 'FAILED' && (
         <p className="ss-alert" role="alert">
