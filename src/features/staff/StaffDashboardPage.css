@@ -1,403 +1,558 @@
+/* Staff dashboard: light surfaces with thin borders, purple for the main action and accents.
+   No side padding or width cap of its own: the dashboard layout gives every page the same edges. */
 .sd-page {
-  padding: 24px 32px 48px;
+  --sd-ink: #1b1834;
+  --sd-muted: #64618a;
+  --sd-line: #e7e4f3;
+  --sd-brand: #382c77;
+  --sd-brand-soft: #f1eefb;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 40px;
   box-sizing: border-box;
-  color: #1d1a30;
+  color: var(--sd-ink);
   font-family: 'Manrope', system-ui, sans-serif;
 }
-/* The content uses the width of most screens, up to 1240px so it does not over-stretch on very wide
-   ones; the account details sit in the page's top-right corner. */
-.sd-page > :not(.sd-account) {
-  max-width: 1240px;
-}
-/* The calendar with the active session and booked sessions beside it. */
-.sd-overview {
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 24px;
-  /* Both columns end on the same line: the active session card takes up any spare height. */
-  align-items: stretch;
-  margin-bottom: 28px;
-}
-.sd-overview .sd-calendar,
-.sd-overview .sd-help {
-  margin-bottom: 0;
-}
-.sd-overview .sd-calendar {
-  max-width: none;
-}
-/* "View all sessions", under the calendar's list of the chosen day's sessions. */
-.sd-calendar-all {
-  margin-top: 12px;
-}
-.sd-side {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.sd-side > section:first-child {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-.sd-side > section:first-child > .sd-card {
-  display: flex;
-  min-height: 150px;
-  align-items: center;
-  justify-content: center;
-}
-@media (max-width: 860px) {
-  .sd-overview {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
-  .sd-overview .sd-calendar {
-    max-width: 340px;
-  }
-}
-.sd-account {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-bottom: 16px;
-  font-size: 14px;
-}
-.sd-account-text {
-  display: grid;
-  text-align: right;
-}
-.sd-account-text span {
-  color: #5a5775;
-  font-size: 12px;
-}
-.sd-avatar {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #e9e5f8;
-  color: #4b3a9e;
-  font-size: 12px;
-  font-weight: 700;
-}
-/* Hero: the interpreter dashboard's banner layout (InterpreterHomePage .ih-banner). */
+
+/* --- Hero: greeting and the three ways to ask for an interpreter, the staff photo beside them --- */
 .sd-hero {
-  display: flex;
-  align-items: stretch;
-  /* A set height (like the interpreter banner's 220px), so the photo is cropped to fit the card
-     instead of stretching it to the photo's own proportions. */
-  height: 240px;
-  margin-bottom: 28px;
-  border-radius: 16px;
-  background: #382c77;
-  color: #fff;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr);
+  gap: 24px;
+  padding: 24px;
+  border: 1px solid var(--sd-line);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ffffff 0%, #faf8ff 60%, #f3efff 100%);
+  box-shadow: 0 1px 2px rgba(27, 24, 52, 0.04);
 }
+
 .sd-hero-text {
-  flex: 1 1 55%;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  padding: 32px 40px;
+  min-width: 0;
+  padding: 8px 4px;
 }
+
+.sd-eyebrow {
+  margin: 0 0 6px;
+  color: #7c6cf0;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .sd-hero h1 {
   margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  color: var(--sd-ink);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
-.sd-hero-sub {
-  margin: 8px 0 8px;
-  color: #d8b4fe;
-  font-size: 15px;
-  font-weight: 600;
-}
-.sd-hero-desc {
-  max-width: 420px;
-  margin: 0 0 20px;
-  color: #e2e8f0;
+
+.sd-hero-org {
+  margin: 6px 0 0;
+  color: var(--sd-brand);
   font-size: 14px;
-  line-height: 1.5;
+  font-weight: 700;
 }
-.sd-hero-image {
-  flex: 1 1 45%;
-  min-width: 0;
+
+.sd-hero-desc {
+  max-width: 460px;
+  margin: 10px 0 20px;
+  color: var(--sd-muted);
+  font-size: 14.5px;
+  line-height: 1.55;
 }
-.sd-hero-image img {
-  display: block;
+
+.sd-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sd-hero-media {
+  position: relative;
+  min-height: 220px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.sd-hero-media img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
-  /* The photo fades into the purple, as on the interpreter dashboard. */
-  mask-image: linear-gradient(to right, transparent, black 30%);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 30%);
+  object-position: center 22%;
 }
-.sd-hero-btn {
-  display: inline-block;
-  padding: 10px 32px;
+
+/* A soft brand tint at the bottom, so the badge reads on any photo. */
+.sd-hero-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(56, 44, 119, 0.55), transparent 55%);
+}
+
+.sd-hero-badge {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--sd-brand);
+  font-size: 12.5px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+
+/* --- Buttons --- */
+.sd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid transparent;
   border-radius: 10px;
-  background: #f4f2fb;
-  color: #4b3a9e;
-  font-size: 15px;
+  font: inherit;
+  font-size: 13.5px;
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
-.sd-heading {
-  margin: 0 0 12px;
-  font-size: 18px;
-  font-weight: 700;
+
+.sd-btn--lg {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 14.5px;
 }
-.sd-heading-row {
+
+.sd-btn--primary {
+  background: var(--sd-brand);
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(56, 44, 119, 0.7);
+}
+
+.sd-btn--primary:hover {
+  background: #2c2260;
+}
+
+.sd-btn--emergency {
+  background: #dc2626;
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(220, 38, 38, 0.7);
+}
+
+.sd-btn--emergency:hover {
+  background: #b91c1c;
+}
+
+.sd-btn--secondary {
+  border-color: #d8d2f0;
+  background: #fff;
+  color: var(--sd-brand);
+}
+
+.sd-btn--secondary:hover {
+  border-color: var(--sd-brand);
+  background: var(--sd-brand-soft);
+}
+
+.sd-btn:focus-visible,
+.sd-link:focus-visible,
+.sd-row--link:focus-visible,
+.sd-outline-btn:focus-visible {
+  outline: 3px solid #7c6cf0;
+  outline-offset: 2px;
+}
+
+/* --- A session in progress: a strip, only while there is one --- */
+.sd-live {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 14px 18px;
+  border: 1px solid #fcd34d;
+  border-radius: 14px;
+  background: #fffbeb;
 }
+
+.sd-live-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+  animation: sd-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes sd-pulse {
+  50% {
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.08);
+  }
+}
+
+.sd-live-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 180px;
+}
+
+.sd-live-text strong {
+  font-size: 15px;
+}
+
+.sd-live-text span {
+  color: var(--sd-muted);
+  font-size: 13px;
+}
+
+/* --- This month at a glance --- */
+.sd-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sd-stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--sd-line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.sd-stat-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--sd-brand-soft);
+  color: var(--sd-brand);
+}
+
+.sd-stat--green .sd-stat-icon {
+  background: #e7f7ee;
+  color: #15803d;
+}
+
+.sd-stat--red .sd-stat-icon {
+  background: #fdecec;
+  color: #dc2626;
+}
+
+.sd-stat-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sd-stat-label {
+  color: var(--sd-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.sd-stat-value {
+  overflow: hidden;
+  color: var(--sd-ink);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Booked and recent sessions, with the calendar beside them --- */
+.sd-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.sd-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.sd-calendar {
+  min-width: 0;
+}
+
+.sd-card {
+  padding: 18px 18px 8px;
+  border: 1px solid var(--sd-line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.sd-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 6px;
+}
+
+.sd-heading {
+  margin: 0;
+  color: var(--sd-ink);
+  font-size: 16px;
+  font-weight: 750;
+}
+
 .sd-link {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  color: #4b3a9e;
-  font-size: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sd-brand);
+  font: inherit;
+  font-size: 13.5px;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
 }
-.sd-card {
-  margin-bottom: 28px;
-  padding: 8px 12px;
-  border: 1px solid #e7e4f3;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(29, 26, 48, 0.06);
+
+.sd-link:hover {
+  text-decoration: underline;
 }
-.sd-card--accent {
-  border-left: 6px solid #4b3a9e;
+
+.sd-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.sd-empty {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 20px 0;
-  text-align: center;
+
+.sd-list > li + li {
+  border-top: 1px solid #f1eff8;
 }
-.sd-empty strong {
-  font-size: 15px;
-}
-.sd-empty span:last-child,
-.sd-row-text span {
-  color: #5a5775;
-  font-size: 13px;
-}
-.sd-tile {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: #f1eefb;
-  color: #4b3a9e;
-}
+
 .sd-row {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 12px 4px;
 }
+
+.sd-row--link {
+  margin: 0 -8px;
+  padding: 12px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sd-row--link:hover {
+  background: #faf8ff;
+}
+
 .sd-row-text {
   display: grid;
   flex: 1;
-  gap: 2px;
+  gap: 3px;
+  min-width: 0;
 }
+
 .sd-row-text strong {
+  overflow: hidden;
   font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.sd-note {
-  margin: 0;
-  padding: 16px 4px;
-  color: #5a5775;
-  font-size: 14px;
+
+.sd-row-text span {
+  color: var(--sd-muted);
+  font-size: 13px;
 }
+
+.sd-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--sd-brand-soft);
+  color: var(--sd-brand);
+}
+
+.sd-empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 4px 16px;
+}
+
+.sd-error {
+  margin: 6px 0;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
 .sd-pill {
-  padding: 4px 14px;
+  flex: none;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: #eceff3;
+  background: #eef0f4;
   color: #475569;
   font-size: 12px;
   font-weight: 700;
 }
+
 .sd-pill--completed,
 .sd-pill--matched {
-  background: #e1f5ea;
-  color: #1f7a5a;
+  background: #e7f7ee;
+  color: #15803d;
 }
+
 .sd-pill--waiting {
   background: #fdf3d8;
   color: #a16207;
 }
+
 .sd-pill--missed {
-  background: #fde6ea;
-  color: #a8324a;
+  background: #fdecec;
+  color: #b91c1c;
 }
-.sd-help {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 0;
-  padding: 14px 16px;
-}
+
+/* Change booking, on a booked session's row. */
 .sd-outline-btn {
-  padding: 8px 22px;
-  border: 1.5px solid #4b3a9e;
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #d8d2f0;
   border-radius: 10px;
-  color: #4b3a9e;
-  font-size: 14px;
+  background: #fff;
+  color: var(--sd-brand);
+  font: inherit;
+  font-size: 13.5px;
   font-weight: 700;
-  text-decoration: none;
-}
-.sd-hero-btn:focus-visible,
-.sd-outline-btn:focus-visible,
-.sd-link:focus-visible {
-  outline: 3px solid #4b3a9e;
-  outline-offset: 2px;
-}
-@media (max-width: 720px) {
-  .sd-page {
-    padding: 16px;
-  }
-  /* Phones: words first, then the photo underneath. */
-  .sd-hero {
-    flex-direction: column;
-    height: auto;
-  }
-  .sd-hero-text {
-    padding: 24px;
-  }
-  .sd-hero-image {
-    height: 200px;
-  }
-  .sd-hero-image img {
-    mask-image: linear-gradient(to bottom, transparent, black 30%);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, black 30%);
-  }
-}
-.sd-empty--link {
-  color: inherit;
-  text-decoration: none;
-}
-.sd-calendar {
-  margin-bottom: 28px;
-  max-width: 340px;
-}
-
-/* --- Emergency Button --- */
-.sd-hero-btn-emergency {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: #ef4444;
-  color: #ffffff !important;
-  border: 1px solid #ef4444;
-  border-radius: 10px;
-  padding: 10px 32px;
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none !important;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
-.sd-hero-btn-emergency:hover {
-  background: #dc2626;
-  border-color: #dc2626;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+.sd-outline-btn:hover {
+  border-color: var(--sd-brand);
+  background: var(--sd-brand-soft);
 }
 
-.sd-hero-btn-emergency:active {
-  transform: translateY(0);
-  box-shadow: none;
+/* Placeholders while the sessions load. */
+.sd-skeleton {
+  display: inline-block;
+  width: 64px;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eeecf6 25%, #f7f6fb 50%, #eeecf6 75%);
+  background-size: 200% 100%;
+  animation: sd-shimmer 1.2s linear infinite;
 }
 
-.sd-hero-btn-emergency:focus-visible {
-  outline: 3px solid #ef4444;
-  outline-offset: 2px;
+.sd-stat-value .sd-skeleton {
+  width: 40px;
+  height: 18px;
 }
 
-/* --- Schedule a Session Card --- */
-/* Target the link inside the "Book a session" card specifically */
-.sd-card a {
-  color: #1d1a30 !important;
-  text-decoration: none !important;
+.sd-skeleton--wide {
+  width: 55%;
 }
 
-.sd-card a:hover {
-  color: #4b3a9e !important;
-  text-decoration: none !important;
+.sd-skeleton-tile {
+  background: #eeecf6;
 }
 
-/* Make the whole schedule card clickable and hover-able */
-a.sd-card.sd-empty--link {
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-  text-decoration: none;
-  color: inherit;
+@keyframes sd-shimmer {
+  to {
+    background-position: -200% 0;
+  }
 }
 
-a.sd-card.sd-empty--link:hover {
-  background-color: #faf9fc;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(29, 26, 48, 0.08);
+@media (prefers-reduced-motion: reduce) {
+  .sd-live-dot,
+  .sd-skeleton {
+    animation: none;
+  }
 }
 
-/* Keep the calendar beside the three session cards, with help across the bottom. */
-.sd-overview {
-  grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.8fr);
-  align-items: stretch;
-  gap: 12px;
-  margin-bottom: 12px;
+@media (max-width: 1100px) {
+  .sd-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.sd-overview .sd-calendar {
-  display: flex;
-  flex-direction: column;
-}
-
-.sd-overview .sd-calendar .mc {
-  flex: 1;
-}
-
-.sd-side {
-  gap: 12px;
-}
-
-.sd-side > section,
-.sd-side > section:first-child {
-  margin: 0;
-}
-
-.sd-side .sd-card {
-  margin-bottom: 0;
-}
-
-.sd-help {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .sd-overview {
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+  }
+}
+
+/* Phones: the photo goes under the buttons, so Emergency is on screen straight away. */
+@media (max-width: 720px) {
+  .sd-page {
+    gap: 16px;
   }
 
-  .sd-overview .sd-calendar {
-    max-width: none;
+  .sd-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .sd-hero h1 {
+    font-size: 24px;
+  }
+
+  .sd-hero-actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .sd-hero-actions .sd-btn {
+    width: 100%;
+  }
+
+  .sd-hero-media {
+    min-height: 160px;
+  }
+
+  .sd-live .sd-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .sd-stats {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

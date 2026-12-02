@@ -1,60 +1,34 @@
 import { CalendarClock, ChevronRight, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  bookingLabel,
-  hasEnded,
-  hasStarted,
-  useMyBookings,
-  type MyBooking,
-} from '../sessions/myBookings';
+import { bookingLabel, hasStarted } from '../sessions/myBookings';
 import { BookingChanges } from '../sessions/BookingChanges';
+import {
+  upcomingBookings,
+  useStaffBookings,
+  whenOf,
+  type StaffBookingsState,
+} from './staffBookings';
 
-const LIVE_PATH = '/live/institution';
-
-const whenOf = (b: MyBooking) =>
-  new Date(`${b.date}T${b.time}`).toLocaleString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
+/** The booked sessions card on its own: it loads the bookings itself. */
 export function StaffBookedSessions() {
-  const navigate = useNavigate();
-  const { bookings, error, join, replace } = useMyBookings((id) => navigate(`${LIVE_PATH}/${id}`));
+  return <StaffBookedSessionsCard {...useStaffBookings()} />;
+}
+
+/** The booked sessions card, given the bookings (the dashboard shares them with its "Next booking"). */
+export function StaffBookedSessionsCard({ bookings, error, join, replace }: StaffBookingsState) {
   const [showAll, setShowAll] = useState(false);
-
-  // Only what is still to come or can still be joined: not cancelled, missed or finished ones.
-  const activeBookings = bookings.filter((b) => b.status !== 'CANCELLED' && !hasEnded(b));
-
-  // Show 3 by default, or all if showAll is true.
+  const activeBookings = upcomingBookings(bookings);
+  // Three at first; "View all" shows the rest.
   const shown = showAll ? activeBookings : activeBookings.slice(0, 3);
 
   return (
-    <section aria-labelledby="sd-booked">
-      <div className="sd-heading-row">
+    <section className="sd-card" aria-labelledby="sd-booked">
+      <div className="sd-card-head">
         <h2 id="sd-booked" className="sd-heading">
           Booked sessions
         </h2>
-
-        {/* Only show the toggle button if there are more than 3 active bookings */}
         {activeBookings.length > 3 && (
-          <button
-            type="button"
-            className="sd-link"
-            onClick={() => setShowAll(!showAll)}
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: 0,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '2px',
-            }}
-          >
+          <button type="button" className="sd-link" onClick={() => setShowAll(!showAll)}>
             {showAll ? (
               <>
                 View less <ChevronUp size={16} aria-hidden="true" />
@@ -68,21 +42,25 @@ export function StaffBookedSessions() {
         )}
       </div>
 
-      <div className="sd-card">
-        {error && <p role="alert">{error}</p>}
-        {shown.length === 0 ? (
-          <div className="sd-row">
-            <span className="sd-tile">
-              <CalendarClock size={18} aria-hidden="true" />
-            </span>
-            <span className="sd-row-text">
-              <strong>No booked sessions</strong>
-              <span>Sessions you schedule ahead will show here.</span>
-            </span>
-          </div>
-        ) : (
-          shown.map((b) => (
-            <div className="sd-row" key={b.id}>
+      {error && (
+        <p className="sd-error" role="alert">
+          {error}
+        </p>
+      )}
+      {shown.length === 0 ? (
+        <div className="sd-empty">
+          <span className="sd-tile">
+            <CalendarClock size={18} aria-hidden="true" />
+          </span>
+          <span className="sd-row-text">
+            <strong>No booked sessions</strong>
+            <span>Sessions you schedule ahead will show here.</span>
+          </span>
+        </div>
+      ) : (
+        <ul className="sd-list">
+          {shown.map((b) => (
+            <li className="sd-row" key={b.id}>
               <span className="sd-tile">
                 <CalendarClock size={18} aria-hidden="true" />
               </span>
@@ -91,16 +69,16 @@ export function StaffBookedSessions() {
                 <span>{bookingLabel(b)}</span>
               </span>
               {b.no_show ? null : b.can_join ? (
-                <button type="button" className="sd-outline-btn" onClick={() => join(b.id)}>
+                <button type="button" className="sd-btn sd-btn--primary" onClick={() => join(b.id)}>
                   Join call
                 </button>
               ) : hasStarted(b) ? null : (
                 <BookingChanges booking={b} onChanged={replace} buttonClassName="sd-outline-btn" />
               )}
-            </div>
-          ))
-        )}
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

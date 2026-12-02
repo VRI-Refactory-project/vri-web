@@ -67,6 +67,47 @@
   font-size: 12px;
 }
 
+.id-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.id-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid #d8d2f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #382c77;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.id-action:hover {
+  background: #f5f3ff;
+}
+
+.id-action--primary {
+  border-color: #382c77;
+  background: #382c77;
+  color: #fff;
+}
+
+.id-action--primary:hover {
+  background: #2c2260;
+}
+
+.id-action:focus-visible {
+  outline: 3px solid #7c6cf0;
+  outline-offset: 2px;
+}
+
 /* -------------------- Overview cards -------------------- */
 
 .id-kpis {
@@ -812,6 +853,17 @@
 @media (max-width: 520px) {
   .id-page {
     gap: 16px;
+  }
+
+  /* The buttons go under the title, side by side across the width. */
+  .id-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .id-action {
+    flex: 1;
+    justify-content: center;
   }
 
   .id-heading h1 {
