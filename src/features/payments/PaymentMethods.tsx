@@ -15,8 +15,8 @@ import { NETWORKS, type Network } from '../../services/wallet';
 /** A plain coloured tile with the network's name, so the list is easy to tell apart at a glance. */
 /** The network's logo. If the picture is missing the tile falls back to the network's name. */
 const LOGO: Record<Network, string> = {
-  MTN: '/payments/mtn-momo.png',
-  AIRTEL: '/payments/airtel-money.png',
+  MTN: '/payments/mtn-money.webp',
+  AIRTEL: '/payments/airtel-money.jpg',
 };
 
 function Tile({ network }: { network: Network }) {
