@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -8,7 +8,9 @@ import {
   getBillingDetails,
   getInvoices,
   getPlans,
+  buyTopUp,
   getSubscription,
+  getTopUps,
   getUsage,
   resumeSubscription,
   saveBillingDetails,
@@ -27,6 +29,8 @@ vi.mock('../../services/billing', async (importOriginal) => {
     getPlans: vi.fn(),
     getSubscription: vi.fn(),
     getUsage: vi.fn(),
+    getTopUps: vi.fn(),
+    buyTopUp: vi.fn(),
     resumeSubscription: vi.fn(),
     subscribe: vi.fn(),
     changePlan: vi.fn(),
@@ -99,6 +103,8 @@ beforeEach(() => {
   vi.mocked(getPlans).mockReset().mockResolvedValue(PLANS);
   vi.mocked(getSubscription).mockReset();
   vi.mocked(getUsage).mockReset().mockResolvedValue({ usage: null });
+  vi.mocked(getTopUps).mockReset();
+  vi.mocked(buyTopUp).mockReset();
   vi.mocked(subscribe).mockReset();
   vi.mocked(changePlan).mockReset();
   vi.mocked(cancelSubscription).mockReset();
@@ -115,6 +121,8 @@ const usage = (over: Partial<Usage> = {}): Usage => ({
   window_end: '2027-01-01T09:00:00+03:00',
   days_left: 12,
   allowance: 1000,
+  plan_minutes: 1000,
+  topup_minutes: 0,
   used: 320,
   remaining: 680,
   percent: 32,
@@ -132,6 +140,7 @@ const usage = (over: Partial<Usage> = {}): Usage => ({
       emergency: true,
     },
   ],
+  limited: null,
   ...over,
 });
 
@@ -365,7 +374,7 @@ describe('InstitutionBillingPage', () => {
     const meter = await screen.findByTestId('usage-meter');
     expect(meter).toHaveTextContent('70 of 60 minutes used');
     expect(meter).toHaveTextContent('In the free trial');
-    expect(meter).toHaveTextContent('10 minutes over the plan');
+    expect(meter).toHaveTextContent('10 minutes over the trial minutes (not charged)');
   });
 
   it('lists the minutes by staff member and the sessions on the Usage tab', async () => {
@@ -391,5 +400,80 @@ describe('InstitutionBillingPage', () => {
     await user.click(screen.getByRole('tab', { name: 'Usage' }));
 
     expect(await screen.findByText(/Choose a plan to see/)).toBeInTheDocument();
+  });
+
+  it('buys extra minutes after the trial and refreshes the usage', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getSubscription).mockResolvedValue({
+      subscription: sub({ status: 'active', status_label: 'Active', trial_ends_at: null }),
+      trial_available: false,
+    });
+    vi.mocked(getUsage).mockResolvedValue({ usage: usage() });
+    vi.mocked(getTopUps).mockResolvedValue({
+      packs: [
+        { minutes: 100, price: 55000 },
+        { minutes: 500, price: 250000 },
+      ],
+      available: true,
+      reason: '',
+      vat_percent: 18,
+      bought: [],
+    });
+    vi.mocked(buyTopUp).mockResolvedValue({} as never);
+    render(<InstitutionBillingPage />);
+
+    await user.click(await screen.findByRole('button', { name: /Buy more minutes/ }));
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText(/UGX 55,000 \+ VAT \(18%\)/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('radio', { name: /\+500 minutes/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Buy and get the invoice' }));
+
+    expect(buyTopUp).toHaveBeenCalledWith(500);
+    await waitFor(() => expect(getUsage).toHaveBeenCalledTimes(2));
+  });
+
+  it('offers no extra minutes during the trial', async () => {
+    vi.mocked(getSubscription).mockResolvedValue({ subscription: sub(), trial_available: false });
+    render(<InstitutionBillingPage />);
+    await screen.findByText('Standard plan');
+    expect(screen.queryByRole('button', { name: /Buy more minutes/ })).not.toBeInTheDocument();
+  });
+
+  it('says when only emergencies can be started, and shows extra minutes', async () => {
+    vi.mocked(getSubscription).mockResolvedValue({
+      subscription: sub({ status: 'active', status_label: 'Active', trial_ends_at: null }),
+      trial_available: false,
+    });
+    vi.mocked(getUsage).mockResolvedValue({
+      usage: usage({
+        allowance: 1100,
+        topup_minutes: 100,
+        used: 1100,
+        percent: 100,
+        remaining: 0,
+        limited: { code: 'minutes_used_up', message: '...' },
+      }),
+    });
+    render(<InstitutionBillingPage />);
+
+    expect(await screen.findByTestId('usage-limited')).toHaveTextContent(
+      'Only emergency sessions can be started',
+    );
+    expect(screen.getByTestId('usage-meter')).toHaveTextContent(
+      '1,000 plan minutes + 100 extra minutes you bought',
+    );
+  });
+
+  it('labels invoices for extra minutes', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getSubscription).mockResolvedValue({ subscription: sub(), trial_available: false });
+    vi.mocked(getInvoices).mockResolvedValue([
+      invoice({ kind: 'topup', kind_label: 'Extra minutes' }),
+    ]);
+    render(<InstitutionBillingPage />);
+
+    await user.click(screen.getByRole('tab', { name: 'Invoices' }));
+
+    expect(await screen.findByTestId('invoice')).toHaveTextContent('Extra minutes');
   });
 });

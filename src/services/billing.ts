@@ -42,9 +42,14 @@ export interface SubscriptionState {
 
 export type InvoiceStatus = 'issued' | 'paid' | 'overdue' | 'cancelled';
 
+export type InvoiceKind = 'plan' | 'topup' | 'overage';
+
 export interface Invoice {
   id: number;
   number: string;
+  /** What it is for: the plan, extra minutes bought, or minutes over the plan (batch 3). */
+  kind?: InvoiceKind;
+  kind_label?: string;
   institution: string;
   status: InvoiceStatus;
   status_label: string;
@@ -106,7 +111,10 @@ export interface Usage {
   window_start: string;
   window_end: string;
   days_left: number;
+  /** The plan's (or trial's) minutes plus top-up minutes left. */
   allowance: number;
+  plan_minutes: number;
+  topup_minutes: number;
   used: number;
   remaining: number;
   percent: number;
@@ -119,7 +127,28 @@ export interface Usage {
     sessions: number;
   }[];
   sessions: { id: number; ended_at: string; staff: string; minutes: number; emergency: boolean }[];
+  /** Why non-emergency sessions are limited now, or null. Emergencies are never limited. */
+  limited: { code: 'minutes_used_up' | 'invoice_overdue' | 'no_plan'; message: string } | null;
 }
+
+/** Extra minutes (batch 3): the packs on offer and this period's purchases. */
+export interface TopUps {
+  packs: { minutes: number; price: number }[];
+  available: boolean;
+  reason: string;
+  vat_percent: number;
+  bought: {
+    id: number;
+    minutes: number;
+    price: number;
+    valid_until: string;
+    created_at: string;
+    invoice: string;
+  }[];
+}
+export const getTopUps = () => api<TopUps>('/api/v1/billing/topups/');
+export const buyTopUp = (minutes: number) =>
+  post<TopUps['bought'][number]>('/api/v1/billing/topups/', { minutes });
 export const getUsage = () => api<{ usage: Usage | null }>('/api/v1/billing/usage/');
 export const getBillingDetails = () => api<BillingDetails>('/api/v1/billing/details/');
 export const saveBillingDetails = (details: Partial<BillingDetails>) =>

@@ -94,4 +94,35 @@ describe('StartSessionPage for institution staff', () => {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     expect(getOpenSessionRequest).not.toHaveBeenCalled();
   });
+
+  it('when billing refuses a normal request, offers an emergency request instead', async () => {
+    const user = userEvent.setup();
+    const message =
+      'Your institution has used all its minutes for this month. Emergency requests still work. Ask your administrator to add more minutes on the Billing page.';
+    vi.mocked(createSessionRequest)
+      .mockRejectedValueOnce(
+        new ApiError(403, message, { detail: message, code: 'minutes_used_up' }),
+      )
+      .mockResolvedValueOnce(request('QUEUED'));
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: /connect now/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('used all its minutes');
+    await user.click(screen.getByRole('button', { name: 'Make an emergency request instead' }));
+    expect(createSessionRequest).toHaveBeenLastCalledWith('EMERGENCY', 'GENERAL');
+  });
+
+  it('shows no emergency offer for other errors', async () => {
+    const user = userEvent.setup();
+    vi.mocked(createSessionRequest).mockRejectedValue(new ApiError(500, 'Server error'));
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: /connect now/i }));
+
+    await screen.findByRole('alert');
+    expect(
+      screen.queryByRole('button', { name: 'Make an emergency request instead' }),
+    ).not.toBeInTheDocument();
+  });
 });
