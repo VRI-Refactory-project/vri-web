@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StaffSettingsPage } from './StaffSettingsPage';
@@ -56,9 +56,37 @@ describe('StaffSettingsPage', () => {
     expect(mocks.login).not.toHaveBeenCalled();
   });
 
-  it('signs out', async () => {
+  it('shows a confirmation dialog without signing out immediately', async () => {
     render(<StaffSettingsPage />);
+
     await userEvent.setup().click(screen.getByRole('button', { name: 'Sign out' }));
-    expect(mocks.logout).toHaveBeenCalled();
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(
+      screen.getByText('Are you sure you want to sign out of SignConnect on this device?'),
+    ).toBeInTheDocument();
+    expect(mocks.logout).not.toHaveBeenCalled();
+  });
+
+  it('closes the confirmation dialog when Cancel is clicked', async () => {
+    render(<StaffSettingsPage />);
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Sign out' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mocks.logout).not.toHaveBeenCalled();
+  });
+
+  it('signs out after confirmation', async () => {
+    render(<StaffSettingsPage />);
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Sign out' }));
+
+    const dialog = screen.getByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Sign out' }));
+
+    expect(mocks.logout).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

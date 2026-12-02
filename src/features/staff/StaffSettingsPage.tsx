@@ -9,6 +9,7 @@ import { collectErrors, validatePassword, validatePasswordPresent } from '../../
 import { describeError } from '../../services/api';
 import { changePassword } from '../../services/auth';
 import '../../pages/deaf/SessionsPages.css';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import './StaffPages.css';
 
 type Field = 'current' | 'next' | 'confirm';
@@ -23,6 +24,7 @@ export function StaffSettingsPage() {
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showSignOutDialog, setShowSignOutDialog] = useState(false);
 
   const errors = collectErrors<Field>({
     current: validatePasswordPresent(current),
@@ -154,10 +156,24 @@ export function StaffSettingsPage() {
           <button
             type="button"
             className="staff-settings__button staff-settings__button--danger"
-            onClick={logout}
+            onClick={() => setShowSignOutDialog(true)}
           >
             Sign out
           </button>
+
+          <ConfirmDialog
+            open={showSignOutDialog}
+            variant="danger"
+            title="Sign out?"
+            message="Are you sure you want to sign out of SignConnect on this device?"
+            confirmLabel="Sign out"
+            cancelLabel="Cancel"
+            onConfirm={() => {
+              setShowSignOutDialog(false);
+              logout();
+            }}
+            onClose={() => setShowSignOutDialog(false)}
+          />
         </section>
       </div>
     </div>

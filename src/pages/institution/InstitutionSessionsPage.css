@@ -2,9 +2,9 @@
 /* No side padding or width cap of its own: the dashboard layout gives every page the same edges. */
 .isp {
   width: 100%;
-  padding-bottom: 40px;
   box-sizing: border-box;
   color: #1d1a30;
+  min-width: 0;
 }
 
 .isp-header {
@@ -257,14 +257,7 @@ a.isp-row:focus-visible {
 }
 
 @media (max-width: 860px) {
-  .isp {
-    padding-bottom: 32px;
-  }
-
-  .isp-search {
-    flex-basis: 100%;
-  }
-
+  
   .isp-row--head {
     display: none;
   }

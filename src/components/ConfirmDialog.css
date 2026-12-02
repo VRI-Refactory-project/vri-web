@@ -199,3 +199,35 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Confirmation dialog actions */
+.cd-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.cd-actions .cd-btn {
+  flex: 1;
+  width: auto;
+}
+
+.cd-btn--cancel {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.cd-btn--cancel:hover {
+  background: #e5e7eb;
+}
+
+.cd-btn:focus-visible {
+  outline: 2px solid #3b2579;
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .cd-actions {
+    flex-direction: column-reverse;
+  }
+}

@@ -8,6 +8,7 @@ interface Props {
   title: string;
   message: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   withReason?: boolean;
   reasonPlaceholder?: string;
   /** Shown under the reason box, for example when the server refused the action. */
@@ -24,6 +25,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel = 'Done',
+  cancelLabel,
   withReason = false,
   reasonPlaceholder = 'Reason for rejection',
   error = '',
@@ -33,18 +35,16 @@ export function ConfirmDialog({
 }: Props) {
   const [reason, setReason] = useState('');
 
-  //   useEffect(() => {
-  //     if (open) setReason('');
-  //   }, [open]);
-
   useEffect(() => {
     if (!open) return;
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !busy) onClose();
     };
+
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open, onClose, busy]);
 
   if (!open) return null;
 
@@ -56,7 +56,10 @@ export function ConfirmDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="cd-title"
-      onClick={onClose}
+      aria-describedby="cd-message"
+      onClick={() => {
+        if (!busy) onClose();
+      }}
     >
       <div className="cd-card" onClick={(e) => e.stopPropagation()}>
         <div className={`cd-icon cd-icon--${variant}`} aria-hidden="true">
@@ -66,7 +69,10 @@ export function ConfirmDialog({
         <h2 id="cd-title" className="cd-title">
           {title}
         </h2>
-        <p className="cd-message">{message}</p>
+
+        <p id="cd-message" className="cd-message">
+          {message}
+        </p>
 
         {withReason && (
           <input
@@ -85,14 +91,27 @@ export function ConfirmDialog({
           </p>
         )}
 
-        <button
-          type="button"
-          className={`cd-btn cd-btn--${variant}`}
-          disabled={busy}
-          onClick={() => onConfirm(withReason ? reason : undefined)}
-        >
-          {confirmLabel}
-        </button>
+        <div className={cancelLabel ? 'cd-actions' : undefined}>
+          {cancelLabel && (
+            <button
+              type="button"
+              className="cd-btn cd-btn--cancel"
+              disabled={busy}
+              onClick={onClose}
+            >
+              {cancelLabel}
+            </button>
+          )}
+
+          <button
+            type="button"
+            className={`cd-btn cd-btn--${variant}`}
+            disabled={busy}
+            onClick={() => onConfirm(withReason ? reason : undefined)}
+          >
+            {busy ? 'Please wait…' : confirmLabel}
+          </button>
+        </div>
       </div>
     </div>
   );

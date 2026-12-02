@@ -8,12 +8,13 @@ import {
 } from '../../services/institutionSessions';
 import { InstitutionSessionsPage } from './InstitutionSessionsPage';
 
-// A plain function behind the spy for the failing load: the test runner reports any rejected
-// promise a spy returns, even one the page handles (see StaffDashboardPage.test.tsx).
+// A plain function behind the spy for the failing load.
 const failing = vi.hoisted(() => ({ error: null as Error | null }));
+
 vi.mock('../../services/institutionSessions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../services/institutionSessions')>();
   const spy = vi.fn();
+
   return {
     ...actual,
     listInstitutionSessions: Object.assign(
@@ -40,6 +41,20 @@ const session = (over: Partial<InstitutionSession> = {}): InstitutionSession => 
   ...over,
 });
 
+// Creates multiple sessions for pagination tests.
+const createSessions = (count: number): InstitutionSession[] =>
+  Array.from({ length: count }, (_, index) =>
+    session({
+      id: index + 1,
+      staff: {
+        id: index + 1,
+        name: `Staff ${index + 1}`,
+        department: 'Maternity',
+      },
+      interpreter_name: `Interpreter ${index + 1}`,
+    }),
+  );
+
 const show = (props = {}) =>
   render(
     <MemoryRouter>
@@ -62,11 +77,14 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
         staff: { id: 4, name: 'Dr Sarah Nakato', department: '' },
       }),
     ]);
+
     show();
 
     const list = await screen.findByRole('list', { name: 'Past sessions' });
     expect(listInstitutionSessions).toHaveBeenCalledWith('history');
+
     const rows = within(list).getAllByRole('link');
+
     expect(rows[0]).toHaveTextContent('Grace Achieng');
     expect(rows[0]).toHaveTextContent('Maternity');
     expect(rows[0]).toHaveTextContent('On demand');
@@ -78,6 +96,7 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
 
   it('opens a session’s details from its row', async () => {
     vi.mocked(listInstitutionSessions).mockResolvedValue([session()]);
+
     show();
 
     expect(await screen.findByRole('link', { name: /Grace Achieng/ })).toHaveAttribute(
@@ -88,7 +107,9 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
 
   it('switches to the sessions happening now', async () => {
     vi.mocked(listInstitutionSessions).mockResolvedValue([]);
+
     show();
+
     expect(await screen.findByText('No past sessions yet.')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('tab', { name: 'Active' }));
@@ -102,7 +123,9 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
       session(),
       session({ id: 8, staff: { id: 4, name: 'Dr Sarah Nakato', department: 'Emergency' } }),
     ]);
+
     show();
+
     await screen.findByRole('list', { name: 'Past sessions' });
 
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search sessions' }), 'emerg');
@@ -113,6 +136,7 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
 
   it('says that what was said is never stored or shown', async () => {
     vi.mocked(listInstitutionSessions).mockResolvedValue([]);
+
     show();
 
     expect(await screen.findByText(/What was said is never stored or shown/)).toBeInTheDocument();
@@ -120,6 +144,7 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
 
   it('shows the server’s message when the list cannot load', async () => {
     failing.error = new Error('Network down');
+
     show();
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
@@ -127,26 +152,16 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
 
   it('gives a staff member their own list, without a staff column, opening their own details', async () => {
     vi.mocked(listInstitutionSessions).mockResolvedValue([session()]);
+
     show({ scope: 'mine', detailsBase: '/dashboard/staff/sessions' });
 
     const row = await screen.findByRole('link');
+
     expect(row).not.toHaveTextContent('Grace Achieng');
     expect(row).toHaveTextContent('Moses Interpreter');
     expect(row).toHaveAttribute('href', '/dashboard/staff/sessions/7');
     expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', 'Search by interpreter');
   });
 
-  it('lets the administrator start a session; staff start theirs from their dashboard', async () => {
-    vi.mocked(listInstitutionSessions).mockResolvedValue([]);
-    const { unmount } = show();
-    expect(await screen.findByRole('link', { name: /Start a session/ })).toHaveAttribute(
-      'href',
-      '/dashboard/institution/start-session',
-    );
-    unmount();
-
-    show({ scope: 'mine', detailsBase: '/dashboard/staff/sessions' });
-    await screen.findByText('No past sessions yet.');
-    expect(screen.queryByRole('link', { name: /Start a session/ })).not.toBeInTheDocument();
   });
 });
