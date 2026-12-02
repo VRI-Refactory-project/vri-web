@@ -1,4 +1,4 @@
-import { CalendarClock, Download, FileText, Pencil, ShieldCheck, Siren } from 'lucide-react';
+import { CalendarClock, Download, FileText, Pencil, Plus, ShieldCheck, Siren } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Modal } from '../../components/Modal';
 import { describeError } from '../../services/api';
@@ -10,7 +10,9 @@ import {
   getBillingDetails,
   getInvoices,
   getPlans,
+  buyTopUp,
   getSubscription,
+  getTopUps,
   getUsage,
   invoicePdfPath,
   periodLabel,
@@ -24,6 +26,7 @@ import {
   type Invoice,
   type Plan,
   type SubscriptionState,
+  type TopUps,
   type Usage,
 } from '../../services/billing';
 import '../../features/billing/billing.css';
@@ -109,7 +112,7 @@ function PlanTab() {
   );
   const [period, setPeriod] = useState<BillingPeriod>('monthly');
   const [hidePlans, setHidePlans] = useState(readHidePlans);
-  const [confirm, setConfirm] = useState<{ plan: Plan } | 'cancel' | null>(null);
+  const [confirm, setConfirm] = useState<{ plan: Plan } | 'cancel' | 'topup' | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState('');
 
@@ -178,7 +181,7 @@ function PlanTab() {
             </div>
           </div>
 
-          <UsageMeter />
+          <UsageMeter reload={version} />
 
           <ul className="bl-facts">
             {current.status === 'trial' && current.trial_ends_at && (
@@ -242,12 +245,22 @@ function PlanTab() {
                   Show plans
                 </button>
               )}
+              {current.status !== 'trial' && (
+                <button type="button" className="bl-btn" onClick={() => setConfirm('topup')}>
+                  <Plus size={15} aria-hidden="true" /> Buy more minutes
+                </button>
+              )}
             </div>
           ) : (
             <div className="bl-actions">
               {hidePlans && (
                 <button type="button" className="bl-btn" onClick={() => toggleHidePlans(false)}>
                   Change plan
+                </button>
+              )}
+              {current.status !== 'trial' && (
+                <button type="button" className="bl-btn" onClick={() => setConfirm('topup')}>
+                  <Plus size={15} aria-hidden="true" /> Buy more minutes
                 </button>
               )}
               <button
@@ -395,7 +408,18 @@ function PlanTab() {
         </Modal>
       )}
 
-      {confirm && confirm !== 'cancel' && (
+      {confirm === 'topup' && current && (
+        <TopUpDialog
+          periodEnd={current.current_period_end}
+          onClose={() => setConfirm(null)}
+          onBought={() => {
+            setConfirm(null);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
+
+      {confirm && confirm !== 'cancel' && confirm !== 'topup' && (
         <Modal title="Confirm plan" onClose={busy ? undefined : () => setConfirm(null)}>
           <div className="bl-dialog">
             <h2>
@@ -449,7 +473,7 @@ function PlanTab() {
 // --- Usage ---------------------------------------------------------------------------------------
 
 /** Loads this month's usage; null while loading, or when there is no plan. */
-function useUsage() {
+function useUsage(reload = 0) {
   const [state, setState] = useState<{ usage?: Usage | null; error?: string }>({});
   useEffect(() => {
     let cancelled = false;
@@ -460,7 +484,7 @@ function useUsage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
   return state;
 }
 
@@ -468,8 +492,8 @@ const plural = (n: number, word: string) =>
   `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
 
 /** The bar on the plan card: it loads the usage itself, and shows nothing without a plan. */
-function UsageMeter() {
-  const { usage } = useUsage();
+function UsageMeter({ reload }: { reload: number }) {
+  const { usage } = useUsage(reload);
   return usage ? <UsageMeterView usage={usage} /> : null;
 }
 
@@ -496,9 +520,28 @@ function UsageMeterView({ usage }: { usage: Usage }) {
       >
         <span style={{ width: `${usage.percent}%` }} />
       </div>
+      {usage.topup_minutes > 0 && (
+        <p className="bl-muted bl-meter__note">
+          {plural(usage.plan_minutes, 'plan minute')} +{' '}
+          {plural(usage.topup_minutes, 'extra minute')} you bought.
+        </p>
+      )}
       {usage.over > 0 && (
         <p className="bl-warn bl-meter__note">
-          {plural(usage.over, 'minute')} over the plan. Emergency sessions are never blocked.
+          {plural(usage.over, 'minute')} over{' '}
+          {usage.trial
+            ? 'the trial minutes (not charged).'
+            : 'the plan, invoiced when the month ends.'}{' '}
+          Emergency sessions are never blocked.
+        </p>
+      )}
+      {usage.limited && (
+        <p className="bl-limited" role="status" data-testid="usage-limited">
+          {usage.limited.code === 'invoice_overdue'
+            ? 'An invoice is long overdue, so only emergency sessions can be started until it is paid (see Invoices).'
+            : usage.trial
+              ? `The trial minutes are used up. Only emergency sessions can be started until the trial ends on ${formatDay(usage.window_end)}.`
+              : `This month's minutes are used up. Only emergency sessions can be started until ${formatDay(usage.window_end)}, unless you buy more minutes.`}
         </p>
       )}
     </div>
@@ -590,6 +633,115 @@ function UsageTab() {
   );
 }
 
+// --- Extra minutes (batch 3) -------------------------------------------------------------------
+
+function TopUpDialog({
+  periodEnd,
+  onClose,
+  onBought,
+}: {
+  periodEnd: string;
+  onClose: () => void;
+  onBought: () => void;
+}) {
+  const [state, setState] = useState<{ data?: TopUps; error?: string }>({});
+  const [minutes, setMinutes] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    getTopUps().then(
+      (data) => {
+        if (cancelled) return;
+        setState({ data });
+        setMinutes(data.packs[0]?.minutes ?? null);
+      },
+      (err) => !cancelled && setState({ error: describeError(err) }),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const buy = async () => {
+    if (minutes === null) return;
+    setBusy(true);
+    setError('');
+    try {
+      await buyTopUp(minutes);
+      onBought();
+    } catch (err) {
+      setError(describeError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const data = state.data;
+  return (
+    <Modal title="Buy more minutes" onClose={busy ? undefined : onClose}>
+      <div className="bl-dialog">
+        <h2>Buy more minutes</h2>
+        {state.error ? (
+          <p className="bl-error" role="alert">
+            {state.error}
+          </p>
+        ) : !data ? (
+          <p className="bl-muted">Loading…</p>
+        ) : !data.available ? (
+          <p>{data.reason}</p>
+        ) : (
+          <>
+            <p>
+              The minutes are added straight away and can be used until {formatDay(periodEnd)}. An
+              invoice is issued now and is paid by bank transfer like the others.
+            </p>
+            <div className="bl-packs" role="radiogroup" aria-label="Minute packs">
+              {data.packs.map((pack) => (
+                <label key={pack.minutes} className="bl-pack">
+                  <input
+                    type="radio"
+                    name="topup-pack"
+                    checked={minutes === pack.minutes}
+                    onChange={() => setMinutes(pack.minutes)}
+                  />
+                  <span>
+                    <strong>+{pack.minutes.toLocaleString('en-US')} minutes</strong>
+                    <small>
+                      {ugx(pack.price)} + VAT ({data.vat_percent}%)
+                    </small>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </>
+        )}
+        {error && (
+          <p className="bl-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="bl-dialog__buttons">
+          <button type="button" className="bl-btn" onClick={onClose} disabled={busy}>
+            Back
+          </button>
+          {data?.available && (
+            <button
+              type="button"
+              className="bl-btn bl-btn--primary"
+              disabled={busy || minutes === null}
+              onClick={() => void buy()}
+            >
+              {busy ? 'Buying…' : 'Buy and get the invoice'}
+            </button>
+          )}
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 // --- Invoices ----------------------------------------------------------------------------------
 
 function InvoicesTab() {
@@ -634,6 +786,9 @@ function InvoicesTab() {
             <li key={invoice.id} className="bl-row" data-testid="invoice">
               <div>
                 <strong>{invoice.number}</strong>
+                {invoice.kind && invoice.kind !== 'plan' && (
+                  <small className="bl-kind">{invoice.kind_label}</small>
+                )}
                 <small>
                   Issued {formatDay(invoice.issued_at)} · due {formatDay(invoice.due_date)}
                   {invoice.period_start &&
