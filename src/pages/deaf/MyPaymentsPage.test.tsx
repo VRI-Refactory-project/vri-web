@@ -1,7 +1,13 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PaymentMethod, PaymentRow, PaymentsData } from '../../services/payments';
+import {
+  pageList,
+  paginate,
+  type PaymentMethod,
+  type PaymentRow,
+  type PaymentsData,
+} from '../../services/payments';
 import { MyPaymentsPage } from './MyPaymentsPage';
 
 const mocks = vi.hoisted(() => ({ api: vi.fn() }));
@@ -15,6 +21,8 @@ const row = (over: Partial<PaymentRow>): PaymentRow => ({
   description: 'Medical Consultation Interpretation',
   date: '2026-11-30T10:00:00Z',
   duration_minutes: 25,
+  category: 'MEDICAL',
+  category_label: 'Medical',
   provider: 'MTN',
   amount: 25000,
   status: 'successful',
@@ -28,9 +36,9 @@ const payments = (over: Partial<PaymentsData> = {}): PaymentsData => ({
     total_spent: 40000,
     spent_this_month: 40000,
     completed_sessions: 4,
-    by_provider: [
-      { provider: 'AIRTEL', amount: 15000 },
-      { provider: 'MTN', amount: 25000 },
+    by_category: [
+      { category: 'MEDICAL', label: 'Medical', amount: 25000 },
+      { category: 'LEGAL', label: 'Legal', amount: 15000 },
     ],
   },
   history: [
@@ -125,8 +133,10 @@ describe('My Payments page', () => {
     expect(await screen.findByText('Total Spent')).toBeTruthy();
     await waitFor(() => expect(screen.getAllByText('UGX 40,000').length).toBeGreaterThan(0));
     expect(screen.getByText('Completed Sessions').parentElement).toHaveTextContent('4');
-    expect(screen.getByText('MTN MoMo: UGX 25,000', { exact: false })).toBeTruthy();
-    expect(screen.getByText('Airtel Money: UGX 15,000', { exact: false })).toBeTruthy();
+    expect(screen.getByText('Total Spent This Month')).toBeTruthy();
+    expect(screen.getByText('Medical · 63% · UGX 25,000')).toBeTruthy();
+    expect(screen.getByText('Legal · 38% · UGX 15,000')).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Medical 63%, Legal 38%/ })).toBeTruthy();
   });
 
   it('says how billing works, using the free minutes the server gives', async () => {
@@ -267,6 +277,49 @@ describe('My Payments page', () => {
       expect(t.queryByText('Medical Consultation Interpretation')).toBeNull();
     });
 
+    describe('pages of 7', () => {
+      const many = (n: number) =>
+        payments({
+          history: Array.from({ length: n }, (_, i) =>
+            row({ id: i + 1, description: `Session ${i + 1}` }),
+          ),
+        });
+
+      it('shows 7 rows at a time and numbers them across pages', async () => {
+        const user = userEvent.setup();
+        server([mtn], many(15));
+        render(<MyPaymentsPage />);
+        const t = await table();
+        expect(t.getAllByRole('row')).toHaveLength(8); // header + 7
+        expect(screen.getByText('Showing 1–7 of 15')).toBeTruthy();
+        await user.click(screen.getByRole('button', { name: 'Next' }));
+        expect(screen.getByText('Showing 8–14 of 15')).toBeTruthy();
+        expect(screen.getByText('Session 8')).toBeTruthy();
+        expect(screen.getByText('8.')).toBeTruthy();
+        await user.click(screen.getByRole('button', { name: 'Page 3' }));
+        expect(screen.getByText('Showing 15–15 of 15')).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+      });
+
+      it('goes back to page 1 when the filter changes', async () => {
+        const user = userEvent.setup();
+        server([mtn], many(15));
+        render(<MyPaymentsPage />);
+        await table();
+        await user.click(screen.getByRole('button', { name: 'Page 2' }));
+        await user.click(screen.getByRole('button', { name: 'Successful' }));
+        expect(screen.getByText('Showing 1–7 of 15')).toBeTruthy();
+      });
+
+      it('shows no page buttons when everything fits on one page', async () => {
+        server([mtn], many(7));
+        render(<MyPaymentsPage />);
+        await table();
+        expect(screen.getByText('Showing 1–7 of 7')).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+      });
+    });
+
     it('says so when there are no sessions yet', async () => {
       server([mtn], payments({ history: [] }));
       render(<MyPaymentsPage />);
@@ -294,5 +347,22 @@ describe('My Payments page', () => {
     );
     render(<MyPaymentsPage />);
     expect(await screen.findByText('Something went wrong.')).toBeTruthy();
+  });
+});
+
+describe('paging helpers', () => {
+  it('brings a page number back into range', () => {
+    const items = Array.from({ length: 15 }, (_, i) => i);
+    expect(paginate(items, 99).page).toBe(3);
+    expect(paginate(items, 0).page).toBe(1);
+    expect(paginate([], 1)).toMatchObject({ page: 1, pages: 1, items: [] });
+  });
+
+  it('shows every page number when there are few, and gaps when there are many', () => {
+    expect(pageList(1, 3)).toEqual([1, 2, 3]);
+    expect(pageList(1, 12)).toEqual([1, 2, 'gap', 12]);
+    expect(pageList(6, 12)).toEqual([1, 'gap', 5, 6, 7, 'gap', 12]);
+    expect(pageList(12, 12)).toEqual([1, 'gap', 11, 12]);
+    expect(pageList(3, 12)).toEqual([1, 2, 3, 4, 'gap', 12]);
   });
 });

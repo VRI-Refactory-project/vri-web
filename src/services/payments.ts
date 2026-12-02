@@ -12,6 +12,9 @@ export interface PaymentRow {
   /** ISO date and time the session ended. */
   date: string;
   duration_minutes: number | null;
+  /** The kind of session, e.g. MEDICAL, and the same for people to read, e.g. Medical. */
+  category: string;
+  category_label: string;
   /** The network that was charged; empty when nothing was. */
   provider: Network | '';
   /** Whole UGX. Null while the session has not been billed. */
@@ -26,7 +29,8 @@ export interface PaymentsData {
     total_spent: number;
     spent_this_month: number;
     completed_sessions: number;
-    by_provider: { provider: Network; amount: number }[];
+    /** This month's money by kind of session, biggest first. */
+    by_category: { category: string; label: string; amount: number }[];
   };
   history: PaymentRow[];
 }
@@ -109,4 +113,35 @@ export function filterHistory(rows: PaymentRow[], filter: HistoryFilter, search:
       .toLowerCase()
       .includes(needle);
   });
+}
+
+/** Rows on one page of the history. */
+export const PAGE_SIZE = 7;
+
+/** One page of a list. A page number that is too high or too low is brought back into range. */
+export function paginate<T>(items: T[], page: number, size = PAGE_SIZE) {
+  const pages = Math.max(1, Math.ceil(items.length / size));
+  const current = Math.min(Math.max(1, page), pages);
+  const start = (current - 1) * size;
+  return { page: current, pages, start, items: items.slice(start, start + size) };
+}
+
+/**
+ * The page numbers to show under a table: the first, the last and the ones around the current page,
+ * with 'gap' where pages are left out. Up to seven pages are all shown.
+ */
+export function pageList(current: number, pages: number): (number | 'gap')[] {
+  if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
+  const wanted = [1, current - 1, current, current + 1, pages]
+    .filter((n) => n >= 1 && n <= pages)
+    .sort((a, b) => a - b)
+    .filter((n, i, all) => all.indexOf(n) === i);
+  const out: (number | 'gap')[] = [];
+  wanted.forEach((n, i) => {
+    const before = wanted[i - 1];
+    if (before !== undefined && n - before === 2) out.push(before + 1);
+    else if (before !== undefined && n - before > 2) out.push('gap');
+    out.push(n);
+  });
+  return out;
 }

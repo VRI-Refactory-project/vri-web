@@ -13,10 +13,25 @@ import {
 import { NETWORKS, type Network } from '../../services/wallet';
 
 /** A plain coloured tile with the network's name, so the list is easy to tell apart at a glance. */
+/** The network's logo. If the picture is missing the tile falls back to the network's name. */
+const LOGO: Record<Network, string> = {
+  MTN: '/payments/mtn-momo.png',
+  AIRTEL: '/payments/airtel-money.png',
+};
+
 function Tile({ network }: { network: Network }) {
+  const [broken, setBroken] = useState(false);
   return (
     <span className={`pay-tile pay-tile--${network.toLowerCase()}`} aria-hidden="true">
-      {network === 'MTN' ? 'MTN' : 'Airtel'}
+      {broken ? (
+        network === 'MTN' ? (
+          'MTN'
+        ) : (
+          'Airtel'
+        )
+      ) : (
+        <img src={LOGO[network]} alt="" onError={() => setBroken(true)} />
+      )}
     </span>
   );
 }
