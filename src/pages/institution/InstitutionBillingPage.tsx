@@ -1,4 +1,4 @@
-import { CalendarClock, Download, FileText, Pencil, ShieldCheck } from 'lucide-react';
+import { CalendarClock, Download, FileText, Pencil, ShieldCheck, Siren } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Modal } from '../../components/Modal';
 import { describeError } from '../../services/api';
@@ -11,6 +11,7 @@ import {
   getInvoices,
   getPlans,
   getSubscription,
+  getUsage,
   invoicePdfPath,
   periodLabel,
   proformaPath,
@@ -23,13 +24,15 @@ import {
   type Invoice,
   type Plan,
   type SubscriptionState,
+  type Usage,
 } from '../../services/billing';
 import '../../features/billing/billing.css';
 
-type Tab = 'plan' | 'invoices' | 'details';
+type Tab = 'plan' | 'usage' | 'invoices' | 'details';
 
 const TABS: { value: Tab; label: string }[] = [
   { value: 'plan', label: 'Plan' },
+  { value: 'usage', label: 'Usage' },
   { value: 'invoices', label: 'Invoices' },
   { value: 'details', label: 'Billing details' },
 ];
@@ -84,7 +87,15 @@ export function InstitutionBillingPage() {
         ))}
       </div>
 
-      {tab === 'plan' ? <PlanTab /> : tab === 'invoices' ? <InvoicesTab /> : <DetailsTab />}
+      {tab === 'plan' ? (
+        <PlanTab />
+      ) : tab === 'usage' ? (
+        <UsageTab />
+      ) : tab === 'invoices' ? (
+        <InvoicesTab />
+      ) : (
+        <DetailsTab />
+      )}
     </div>
   );
 }
@@ -166,6 +177,8 @@ function PlanTab() {
               </p>
             </div>
           </div>
+
+          <UsageMeter />
 
           <ul className="bl-facts">
             {current.status === 'trial' && current.trial_ends_at && (
@@ -428,6 +441,150 @@ function PlanTab() {
             </div>
           </div>
         </Modal>
+      )}
+    </>
+  );
+}
+
+// --- Usage ---------------------------------------------------------------------------------------
+
+/** Loads this month's usage; null while loading, or when there is no plan. */
+function useUsage() {
+  const [state, setState] = useState<{ usage?: Usage | null; error?: string }>({});
+  useEffect(() => {
+    let cancelled = false;
+    getUsage().then(
+      (data) => !cancelled && setState({ usage: data.usage }),
+      (err) => !cancelled && setState({ error: describeError(err) }),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return state;
+}
+
+const plural = (n: number, word: string) =>
+  `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
+
+/** The bar on the plan card: it loads the usage itself, and shows nothing without a plan. */
+function UsageMeter() {
+  const { usage } = useUsage();
+  return usage ? <UsageMeterView usage={usage} /> : null;
+}
+
+/** Minutes used this month (or in the trial) out of the allowance. */
+function UsageMeterView({ usage }: { usage: Usage }) {
+  const level = usage.percent >= 100 ? 'full' : usage.percent >= 80 ? 'high' : 'ok';
+  return (
+    <div className="bl-meter" data-testid="usage-meter">
+      <div className="bl-meter__top">
+        <strong>
+          {usage.used.toLocaleString('en-US')} of {plural(usage.allowance, 'minute')} used
+        </strong>
+        <span className="bl-muted">
+          {usage.trial ? 'In the free trial' : 'This month'} · {plural(usage.days_left, 'day')} left
+        </span>
+      </div>
+      <div
+        className={`bl-meter__bar bl-meter__bar--${level}`}
+        role="progressbar"
+        aria-label="Minutes used"
+        aria-valuemin={0}
+        aria-valuemax={usage.allowance}
+        aria-valuenow={Math.min(usage.used, usage.allowance)}
+      >
+        <span style={{ width: `${usage.percent}%` }} />
+      </div>
+      {usage.over > 0 && (
+        <p className="bl-warn bl-meter__note">
+          {plural(usage.over, 'minute')} over the plan. Emergency sessions are never blocked.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function UsageTab() {
+  const { usage, error } = useUsage();
+  if (error)
+    return (
+      <p className="bl-error" role="alert">
+        {error}
+      </p>
+    );
+  if (usage === undefined) return <p className="bl-muted">Loading usage…</p>;
+  if (usage === null)
+    return (
+      <section className="bl-card">
+        <p className="bl-muted">Choose a plan to see how many minutes your staff use.</p>
+      </section>
+    );
+
+  return (
+    <>
+      <section className="bl-card" aria-label="Minutes this month">
+        <h2 className="bl-card__title">
+          {usage.trial ? 'Free trial' : 'This month'}: {formatDay(usage.window_start)} to{' '}
+          {formatDay(usage.window_end)}
+        </h2>
+        <UsageMeterView usage={usage} />
+        <p className="bl-muted bl-small">
+          A session counts from when the interpreter joins to when the call ends, to the nearest
+          minute. Sessions your staff start use these minutes.
+        </p>
+      </section>
+
+      <section className="bl-card" aria-labelledby="bl-by-staff">
+        <h2 id="bl-by-staff" className="bl-card__title">
+          By staff member
+        </h2>
+        {usage.by_staff.length === 0 ? (
+          <p className="bl-muted">No sessions yet this month.</p>
+        ) : (
+          <ul className="bl-list">
+            {usage.by_staff.map((row) => (
+              <li
+                key={row.staff_id ?? row.name}
+                className="bl-row bl-row--usage"
+                data-testid="usage-staff"
+              >
+                <div>
+                  <strong>{row.name}</strong>
+                  {row.department && <small>{row.department}</small>}
+                </div>
+                <span className="bl-muted">{plural(row.sessions, 'session')}</span>
+                <span className="bl-amount">{plural(row.minutes, 'min')}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {usage.sessions.length > 0 && (
+        <section className="bl-card" aria-labelledby="bl-usage-sessions">
+          <h2 id="bl-usage-sessions" className="bl-card__title">
+            Sessions this month
+          </h2>
+          <ul className="bl-list">
+            {usage.sessions.map((s) => (
+              <li key={s.id} className="bl-row bl-row--usage" data-testid="usage-session">
+                <div>
+                  <strong>{s.staff}</strong>
+                  <small>{formatDay(s.ended_at)}</small>
+                </div>
+                {s.emergency ? (
+                  <span className="bl-badge bl-badge--overdue">
+                    <Siren size={12} aria-hidden="true" /> Emergency
+                  </span>
+                ) : (
+                  <span />
+                )}
+                <span className="bl-amount">{plural(s.minutes, 'min')}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </>
   );
