@@ -63,34 +63,44 @@ beforeEach(() => {
 });
 
 describe('StaffDashboardPage', () => {
-  it('greets the staff member by first name and offers to start a session', async () => {
-    renderPage();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/, Sarah$/);
-    expect(screen.getByRole('link', { name: 'Start Interpreter Session' })).toHaveAttribute(
-      'href',
-      '/dashboard/staff/start-session',
-    );
-    expect(await screen.findByText('No active session')).toBeInTheDocument();
-    expect(screen.getByText('No sessions this day.')).toBeInTheDocument();
-  });
-
-  it('puts the greeting, the button and the photo in one hero card', async () => {
+  it('greets the staff member and offers the three ways to ask for an interpreter', async () => {
     renderPage();
     const hero = screen.getByRole('region', { name: 'Start a VRI session' });
     expect(within(hero).getByRole('heading', { level: 1 })).toHaveTextContent(/, Sarah$/);
-    expect(
-      within(hero).getByRole('link', { name: 'Start Interpreter Session' }),
-    ).toBeInTheDocument();
+    expect(within(hero).getByRole('link', { name: /Start interpreter session/ })).toHaveAttribute(
+      'href',
+      '/dashboard/staff/start-session',
+    );
+    expect(within(hero).getByRole('link', { name: /Emergency request/ })).toHaveAttribute(
+      'href',
+      '/dashboard/staff/start-session?priority=emergency',
+    );
+    expect(within(hero).getByRole('link', { name: /Schedule a session/ })).toHaveAttribute(
+      'href',
+      '/dashboard/staff/schedule-session',
+    );
     // The photo is decoration, so screen readers skip it (empty alt).
     expect(hero.querySelector('img')).toHaveAttribute('alt', '');
-    expect(await screen.findByText('No active session')).toBeInTheDocument();
+    expect(await screen.findByText('Your past sessions will show here.')).toBeInTheDocument();
   });
 
-  it('has no chat: chat is for Deaf users only', async () => {
+  it('keeps the tutorial targets on the start and schedule buttons', () => {
     renderPage();
-    expect(await screen.findByText('No active session')).toBeInTheDocument();
+    expect(document.querySelector('[data-tour="start-session"]')).toHaveTextContent(
+      /Start interpreter session/,
+    );
+    expect(document.querySelector('[data-tour="book-session"]')).toHaveTextContent(
+      /Schedule a session/,
+    );
+  });
+
+  it('has no chat, account chip or help card: chat is for Deaf users, the sidebar has the rest', async () => {
+    renderPage();
+    await screen.findByText('Your past sessions will show here.');
     expect(screen.queryByRole('heading', { name: 'Chat' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /chat/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('Need help?')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Signed in as')).not.toBeInTheDocument();
   });
 
   it('shows which institution the staff member belongs to', async () => {
@@ -101,77 +111,81 @@ describe('StaffDashboardPage', () => {
   it('opens without the institution name when it cannot be loaded', async () => {
     institution.load = () => Promise.reject(new Error('offline'));
     renderPage();
-    expect(await screen.findByText('No active session')).toBeInTheDocument();
+    await screen.findByText('Your past sessions will show here.');
     expect(screen.queryByText('Northside Medical Center')).not.toBeInTheDocument();
   });
 
-  it('lists successful sessions under the calendar and hides missed sessions', async () => {
-    // The calendar replaces the old "Recent sessions" card: it starts on today.
-    source.load = () =>
-      Promise.resolve([
-        item({ id: '1', status: 'completed', interpreterName: 'Amina Okafor', createdAt: TODAY }),
-        item({ id: '2', status: 'missed', interpreterName: null, createdAt: TODAY }),
-        item({ id: '3', status: 'completed', interpreterName: 'Older Session' }),
-      ]);
+  it('shows no active-session strip when nothing is in progress', async () => {
     renderPage();
-    const calendar = screen.getByRole('region', { name: 'Calendar' });
-    expect(await within(calendar).findByText('Amina Okafor')).toBeInTheDocument();
-    expect(within(calendar).getByText('Completed')).toBeInTheDocument();
-    expect(within(calendar).queryByText('Missed')).not.toBeInTheDocument();
-    expect(screen.queryByText('Older Session')).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Recent sessions' })).not.toBeInTheDocument();
+    await screen.findByText('Your past sessions will show here.');
+    expect(screen.queryByRole('region', { name: 'Active session' })).not.toBeInTheDocument();
   });
 
-  it('links to every session from under the calendar', () => {
+  it('shows a request that is still looking as a strip that opens it', async () => {
+    source.load = () =>
+      Promise.resolve([item({ id: '9', status: 'waiting', interpreterName: null })]);
     renderPage();
-    expect(screen.getByRole('link', { name: /View all sessions/ })).toHaveAttribute(
+    const active = await screen.findByRole('region', { name: 'Active session' });
+    expect(within(active).getByText('Looking for an interpreter')).toBeInTheDocument();
+    expect(within(active).getByRole('link', { name: /Open session/ })).toHaveAttribute(
+      'href',
+      '/dashboard/staff/sessions/9',
+    );
+  });
+
+  it('lists the last three finished sessions, newest first, with a link to all', async () => {
+    source.load = () =>
+      Promise.resolve([
+        item({ id: '1', interpreterName: 'Oldest One', createdAt: '2026-10-01T10:00:00Z' }),
+        item({ id: '2', interpreterName: 'Newest One', createdAt: '2026-10-05T10:00:00Z' }),
+        item({
+          id: '3',
+          status: 'missed',
+          interpreterName: null,
+          createdAt: '2026-10-04T10:00:00Z',
+        }),
+        item({ id: '4', interpreterName: 'Middle One', createdAt: '2026-10-03T10:00:00Z' }),
+        item({
+          id: '5',
+          status: 'waiting',
+          interpreterName: null,
+          createdAt: '2026-10-06T10:00:00Z',
+        }),
+      ]);
+    renderPage();
+    const recent = (await screen.findByRole('heading', { name: 'Recent sessions' })).closest(
+      'section',
+    )!;
+    const rows = await within(recent).findAllByRole('listitem');
+    expect(rows.map((row) => within(row).getByRole('link').getAttribute('href'))).toEqual([
+      '/dashboard/staff/sessions/2',
+      '/dashboard/staff/sessions/3',
+      '/dashboard/staff/sessions/4',
+    ]);
+    expect(within(recent).queryByText('Oldest One')).not.toBeInTheDocument();
+    expect(within(recent).getByRole('link', { name: /View all sessions/ })).toHaveAttribute(
       'href',
       '/dashboard/staff/sessions',
     );
   });
 
-  it('shows a request that is still looking as the active session', async () => {
-    source.load = () => Promise.resolve([item({ status: 'waiting', interpreterName: null })]);
-    renderPage();
-    const active = await screen.findByRole('region', {
-      name: 'Active session',
-    });
-    expect(await within(active).findByText('Looking for an interpreter')).toBeInTheDocument();
-    expect(screen.queryByText('No active session')).not.toBeInTheDocument();
-  });
-
   it('still opens when the sessions cannot be loaded', async () => {
     source.load = () => Promise.reject(new Error('offline'));
     renderPage();
-    expect(await screen.findByText('No active session')).toBeInTheDocument();
+    expect(await screen.findByText('Your past sessions will show here.')).toBeInTheDocument();
     expect(screen.getByText('No sessions this day.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Start Interpreter Session' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Start interpreter session/ })).toBeInTheDocument();
   });
 
-  it('opens a session’s details from the calendar’s list', async () => {
+  it('keeps the calendar, with the month and today picked, and today’s sessions in it', async () => {
     source.load = () =>
       Promise.resolve([item({ id: '7', interpreterName: 'Amina Okafor', createdAt: TODAY })]);
     renderPage();
-    const row = await screen.findByRole('link', { name: /Amina Okafor/ });
-    expect(row).toHaveAttribute('href', '/dashboard/staff/sessions/7');
-  });
-
-  it('opens the details of the session that is still looking', async () => {
-    source.load = () =>
-      Promise.resolve([item({ id: '9', status: 'waiting', interpreterName: null })]);
-    renderPage();
-    const active = await screen.findByRole('region', {
-      name: 'Active session',
-    });
-    const link = await within(active).findByRole('link');
-    expect(link).toHaveAttribute('href', '/dashboard/staff/sessions/9');
-  });
-
-  it('shows the calendar with the month and today picked', async () => {
-    renderPage();
     const calendar = screen.getByRole('region', { name: 'Calendar' });
     expect(within(calendar).getByRole('button', { name: 'Next month' })).toBeInTheDocument();
-    expect(within(calendar).getByText('No sessions this day.')).toBeInTheDocument();
-    expect(await screen.findByText('No active session')).toBeInTheDocument();
+    expect(await within(calendar).findByRole('link', { name: /Amina Okafor/ })).toHaveAttribute(
+      'href',
+      '/dashboard/staff/sessions/7',
+    );
   });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { TablePagination } from '../../components/TablePagination';
-import { CircleUserRound, Plus } from 'lucide-react';
+import { CalendarPlus, CircleUserRound, Plus, Video } from 'lucide-react';
 
 import { getInstitutionDashboardData } from '../../services/institutionDashboard';
 
@@ -309,6 +309,15 @@ export function InstitutionDashboardPage({
         <div>
           <h1>Institution dashboard</h1>
           <p>{orgName ? `${orgName} · ` : ''}Here’s what’s happening today.</p>
+        </div>
+        {/* Administrators can ask for an interpreter for a Deaf client, like their staff. */}
+        <div className="id-heading-actions">
+          <Link to="/dashboard/institution/schedule-session" className="id-action">
+            <CalendarPlus size={17} aria-hidden="true" /> Schedule
+          </Link>
+          <Link to="/dashboard/institution/start-session" className="id-action id-action--primary">
+            <Video size={17} aria-hidden="true" /> Start a session
+          </Link>
         </div>
       </header>
 

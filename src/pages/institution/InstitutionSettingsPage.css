@@ -1,6 +1,6 @@
+/* No side padding or width cap of its own: the dashboard layout gives every page the same edges. */
 .settings-page {
-  padding: 0px 32px 40px 64px;
-  max-width: 1200px;
+  padding-bottom: 40px;
   width: 100%;
   box-sizing: border-box;
 }
@@ -10,10 +10,10 @@
 }
 
 .settings-header h1 {
-  font-size: 24px;
-  font-weight: 600;
-  color: #111827;
-  margin: 0 0 8px 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: #211d42;
+  margin: 0 0 6px 0;
 }
 
 .settings-header p {
@@ -35,6 +35,11 @@
   margin-bottom: 24px;
   font-size: 14px;
   font-weight: 500;
+}
+
+/* The "password changed" notice sits inside the Security card, so it needs the card's inset. */
+.settings-card .success-banner {
+  margin: 0 24px 20px;
 }
 
 .success-icon {
@@ -176,7 +181,13 @@ input:checked + .slider:before {
 @media (max-width: 900px) {
   .settings-page {
     min-width: 0;
-    padding: 0 16px 28px;
+    padding-bottom: 28px;
+  }
+  .settings-card-header {
+    padding: 16px;
+  }
+  .settings-card .success-banner {
+    margin: 0 16px 16px;
   }
   .settings-item {
     gap: 12px;
@@ -194,10 +205,6 @@ input:checked + .slider:before {
 }
 
 @media (max-width: 420px) {
-  .settings-page {
-    padding-right: 10px;
-    padding-left: 10px;
-  }
   .settings-item {
     padding: 12px;
   }

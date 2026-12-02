@@ -135,4 +135,18 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
     expect(row).toHaveAttribute('href', '/dashboard/staff/sessions/7');
     expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', 'Search by interpreter');
   });
+
+  it('lets the administrator start a session; staff start theirs from their dashboard', async () => {
+    vi.mocked(listInstitutionSessions).mockResolvedValue([]);
+    const { unmount } = show();
+    expect(await screen.findByRole('link', { name: /Start a session/ })).toHaveAttribute(
+      'href',
+      '/dashboard/institution/start-session',
+    );
+    unmount();
+
+    show({ scope: 'mine', detailsBase: '/dashboard/staff/sessions' });
+    await screen.findByText('No past sessions yet.');
+    expect(screen.queryByRole('link', { name: /Start a session/ })).not.toBeInTheDocument();
+  });
 });

@@ -49,6 +49,7 @@ import { CommunityPage } from '../pages/deaf/CommunityPage';
 import { SchedulePage } from '../pages/deaf/SchedulePage';
 import { SettingsPage as DeafSettingsPage } from '../pages/deaf/SettingsPage';
 import { LiveSessionPage } from '../pages/session/LiveSessionPage';
+import { InstitutionLiveSessionPage } from '../pages/session/InstitutionLiveSessionPage';
 import { ProfilePage as InterpreterProfilePage } from '../pages/interpreter/ProfilePage';
 import { InterpreterSessionsPage } from '../pages/interpreter/SessionsPage';
 import { SettingsPage } from '../pages/admin/SettingsPage';
@@ -137,7 +138,8 @@ const appRoutes: RouteObject[] = [
     children: [
       {
         path: '/live/institution/:id',
-        element: <LiveSessionPage viewerRole="deaf" home="/dashboard/staff" />,
+        // Staff and institution administrators both start sessions; each returns to their own dashboard.
+        element: <InstitutionLiveSessionPage />,
       },
     ],
   },
@@ -226,6 +228,9 @@ const appRoutes: RouteObject[] = [
               { path: 'staff/:id', element: <StaffProfilePage /> },
               { path: 'sessions', element: <InstitutionSessionsPage /> },
               { path: 'sessions/:id', element: <InstitutionSessionDetailPage /> },
+              // Administrators can ask for an interpreter too, like their staff (same screens).
+              { path: 'start-session', element: <StartSessionPage /> },
+              { path: 'schedule-session', element: <SchedulePage /> },
               { path: 'analytics', element: <InstitutionAnalyticsPage /> },
               { path: 'billing', element: <InstitutionBillingPage /> },
               { path: 'settings', element: <InstitutionSettingsPage /> },
