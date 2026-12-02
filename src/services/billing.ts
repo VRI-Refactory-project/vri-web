@@ -99,6 +99,28 @@ export const changePlan = (plan: number, billing_period: BillingPeriod) =>
 export const cancelSubscription = () => post<Subscription>('/api/v1/billing/subscription/cancel/');
 export const resumeSubscription = () => post<Subscription>('/api/v1/billing/subscription/resume/');
 export const getInvoices = () => api<Invoice[]>('/api/v1/billing/invoices/');
+
+/** This month's minutes against the plan (the trial's during the trial), batch 2. */
+export interface Usage {
+  trial: boolean;
+  window_start: string;
+  window_end: string;
+  days_left: number;
+  allowance: number;
+  used: number;
+  remaining: number;
+  percent: number;
+  over: number;
+  by_staff: {
+    staff_id: number | null;
+    name: string;
+    department: string;
+    minutes: number;
+    sessions: number;
+  }[];
+  sessions: { id: number; ended_at: string; staff: string; minutes: number; emergency: boolean }[];
+}
+export const getUsage = () => api<{ usage: Usage | null }>('/api/v1/billing/usage/');
 export const getBillingDetails = () => api<BillingDetails>('/api/v1/billing/details/');
 export const saveBillingDetails = (details: Partial<BillingDetails>) =>
   api<BillingDetails>('/api/v1/billing/details/', {

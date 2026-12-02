@@ -553,6 +553,76 @@
   font-weight: 600;
 }
 
+/* Usage (batch 2): the minutes bar and the usage lists. */
+.bl-meter {
+  margin: 16px 0 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f8f7fd;
+}
+
+.bl-card__title + .bl-meter {
+  margin-top: 12px;
+}
+
+.bl-meter__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.bl-meter__top .bl-muted {
+  margin: 0;
+  font-size: 13px;
+}
+
+.bl-meter__bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #e7e4f3;
+  overflow: hidden;
+}
+
+.bl-meter__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #382c77;
+  transition: width 0.4s ease;
+}
+
+.bl-meter__bar--high span {
+  background: #d97706;
+}
+
+.bl-meter__bar--full span {
+  background: #dc2626;
+}
+
+.bl-meter__note {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+.bl-row--usage {
+  grid-template-columns: 1fr auto auto;
+}
+
+.bl-row--usage .bl-badge {
+  align-items: center;
+  gap: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-meter__bar span {
+    transition: none;
+  }
+}
+
 @media (max-width: 720px) {
   .bl-row,
   .bl-row--admin {

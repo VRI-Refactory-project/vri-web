@@ -9,12 +9,14 @@ import {
   getInvoices,
   getPlans,
   getSubscription,
+  getUsage,
   resumeSubscription,
   saveBillingDetails,
   subscribe,
   type Invoice,
   type Plan,
   type Subscription,
+  type Usage,
 } from '../../services/billing';
 import { InstitutionBillingPage } from './InstitutionBillingPage';
 
@@ -24,6 +26,7 @@ vi.mock('../../services/billing', async (importOriginal) => {
     ...actual,
     getPlans: vi.fn(),
     getSubscription: vi.fn(),
+    getUsage: vi.fn(),
     resumeSubscription: vi.fn(),
     subscribe: vi.fn(),
     changePlan: vi.fn(),
@@ -95,6 +98,7 @@ const invoice = (over: Partial<Invoice> = {}): Invoice => ({
 beforeEach(() => {
   vi.mocked(getPlans).mockReset().mockResolvedValue(PLANS);
   vi.mocked(getSubscription).mockReset();
+  vi.mocked(getUsage).mockReset().mockResolvedValue({ usage: null });
   vi.mocked(subscribe).mockReset();
   vi.mocked(changePlan).mockReset();
   vi.mocked(cancelSubscription).mockReset();
@@ -103,6 +107,32 @@ beforeEach(() => {
   vi.mocked(getBillingDetails).mockReset();
   vi.mocked(saveBillingDetails).mockReset();
   vi.mocked(downloadPdf).mockReset().mockResolvedValue(undefined);
+});
+
+const usage = (over: Partial<Usage> = {}): Usage => ({
+  trial: false,
+  window_start: '2026-12-01T09:00:00+03:00',
+  window_end: '2027-01-01T09:00:00+03:00',
+  days_left: 12,
+  allowance: 1000,
+  used: 320,
+  remaining: 680,
+  percent: 32,
+  over: 0,
+  by_staff: [
+    { staff_id: 3, name: 'Grace Achieng', department: 'Maternity', minutes: 200, sessions: 6 },
+    { staff_id: 4, name: 'Dr Okello', department: '', minutes: 120, sessions: 1 },
+  ],
+  sessions: [
+    {
+      id: 9,
+      ended_at: '2026-12-10T10:00:00+03:00',
+      staff: 'Grace Achieng',
+      minutes: 25,
+      emergency: true,
+    },
+  ],
+  ...over,
 });
 
 describe('InstitutionBillingPage', () => {
@@ -309,5 +339,57 @@ describe('InstitutionBillingPage', () => {
     expect(screen.getByRole('region', { name: 'Billing details' })).toHaveTextContent(
       'accounts@mulago.example',
     );
+  });
+
+  it('shows the minutes used this month on the plan card', async () => {
+    vi.mocked(getSubscription).mockResolvedValue({
+      subscription: sub({ status: 'active', status_label: 'Active', trial_ends_at: null }),
+      trial_available: false,
+    });
+    vi.mocked(getUsage).mockResolvedValue({ usage: usage() });
+    render(<InstitutionBillingPage />);
+
+    const meter = await screen.findByTestId('usage-meter');
+    expect(meter).toHaveTextContent('320 of 1,000 minutes used');
+    expect(meter).toHaveTextContent('This month · 12 days left');
+    expect(within(meter).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '320');
+  });
+
+  it('says when the minutes are over the plan, and that emergencies still work', async () => {
+    vi.mocked(getSubscription).mockResolvedValue({ subscription: sub(), trial_available: false });
+    vi.mocked(getUsage).mockResolvedValue({
+      usage: usage({ trial: true, allowance: 60, used: 70, percent: 100, over: 10, remaining: 0 }),
+    });
+    render(<InstitutionBillingPage />);
+
+    const meter = await screen.findByTestId('usage-meter');
+    expect(meter).toHaveTextContent('70 of 60 minutes used');
+    expect(meter).toHaveTextContent('In the free trial');
+    expect(meter).toHaveTextContent('10 minutes over the plan');
+  });
+
+  it('lists the minutes by staff member and the sessions on the Usage tab', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getSubscription).mockResolvedValue({ subscription: sub(), trial_available: false });
+    vi.mocked(getUsage).mockResolvedValue({ usage: usage() });
+    render(<InstitutionBillingPage />);
+
+    await user.click(screen.getByRole('tab', { name: 'Usage' }));
+
+    const staff = await screen.findAllByTestId('usage-staff');
+    expect(staff[0]).toHaveTextContent('Grace Achieng');
+    expect(staff[0]).toHaveTextContent('6 sessions');
+    expect(staff[0]).toHaveTextContent('200 mins');
+    expect(screen.getByTestId('usage-session')).toHaveTextContent('Emergency');
+  });
+
+  it('asks for a plan before showing usage', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getSubscription).mockResolvedValue({ subscription: null, trial_available: true });
+    render(<InstitutionBillingPage />);
+
+    await user.click(screen.getByRole('tab', { name: 'Usage' }));
+
+    expect(await screen.findByText(/Choose a plan to see/)).toBeInTheDocument();
   });
 });
