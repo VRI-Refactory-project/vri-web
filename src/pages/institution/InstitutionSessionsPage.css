@@ -257,7 +257,6 @@ a.isp-row:focus-visible {
 }
 
 @media (max-width: 860px) {
-  
   .isp-row--head {
     display: none;
   }
