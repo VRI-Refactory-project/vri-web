@@ -106,6 +106,42 @@ export function InstitutionSessionsPage({
         )}
       </header>
 
+      <div className="isp-toolbar">
+        <div className="isp-tabs" role="tablist" aria-label="Which sessions">
+          {TABS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="tab"
+              aria-selected={tab === option.value}
+              className="isp-tab"
+              onClick={() => {
+                setTab(option.value);
+                setPage(1);
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
+        <label className="isp-search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            type="search"
+            placeholder={
+              mine ? 'Search by interpreter' : 'Search by staff member, department or interpreter'
+            }
+            aria-label="Search sessions"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </label>
+      </div>
+
       <p className="isp-note">
         Only the details of each session are kept. What was said is never stored or shown.
       </p>

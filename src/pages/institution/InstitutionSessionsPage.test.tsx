@@ -134,6 +134,26 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
     expect(screen.getByText('Dr Sarah Nakato')).toBeInTheDocument();
   });
 
+  it('shows five sessions a page, and a search starts again from the first page', async () => {
+    vi.mocked(listInstitutionSessions).mockResolvedValue([
+      ...createSessions(6),
+      session({ id: 7, staff: { id: 40, name: 'Dr Sarah Nakato', department: 'Emergency' } }),
+    ]);
+    show();
+
+    const pages = await screen.findByRole('navigation', { name: 'sessions pagination' });
+    expect(pages).toHaveTextContent('Page 1 of 2');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(pages).toHaveTextContent('Page 2 of 2');
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search sessions' }), 'emerg');
+
+    expect(screen.getByText('Dr Sarah Nakato')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: 'sessions pagination' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('says that what was said is never stored or shown', async () => {
     vi.mocked(listInstitutionSessions).mockResolvedValue([]);
 
@@ -161,7 +181,5 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
     expect(row).toHaveTextContent('Moses Interpreter');
     expect(row).toHaveAttribute('href', '/dashboard/staff/sessions/7');
     expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', 'Search by interpreter');
-  });
-
   });
 });
