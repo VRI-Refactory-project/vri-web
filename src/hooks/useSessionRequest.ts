@@ -20,6 +20,16 @@ export const DEFAULT_POLL_MS = 3000;
 const messageFor = (err: unknown) =>
   describeError(err).trim() || 'Something went wrong. Please try again.';
 
+/** Why institution billing refused a non-emergency request (batch 3). Emergencies are never refused. */
+export type BillingBlock = 'minutes_used_up' | 'invoice_overdue' | 'no_plan';
+const BILLING_BLOCKS: string[] = ['minutes_used_up', 'invoice_overdue', 'no_plan'];
+
+const billingBlockOf = (err: unknown): BillingBlock | null => {
+  if (!(err instanceof ApiError) || err.status !== 403) return null;
+  const code = (err.body as { code?: unknown } | undefined)?.code;
+  return typeof code === 'string' && BILLING_BLOCKS.includes(code) ? (code as BillingBlock) : null;
+};
+
 interface Options {
   /**
    * Pick up a request that is already open instead of failing: when the screen opens, and when the
@@ -39,6 +49,8 @@ export function useSessionRequest(
 ) {
   const [request, setRequest] = useState<SessionRequest | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Set when billing refused the last request, so the screen can point to an emergency request.
+  const [billingBlock, setBillingBlock] = useState<BillingBlock | null>(null);
   const [busy, setBusy] = useState(false);
   // Bumped after every poll so the next one is scheduled, whether the last one worked or not.
   const [tick, setTick] = useState(0);
@@ -93,9 +105,11 @@ export function useSessionRequest(
     async (priority?: 'NORMAL' | 'EMERGENCY', context?: SessionContext) => {
       setBusy(true);
       setError(null);
+      setBillingBlock(null);
       try {
         follow(await createSessionRequest(priority, context));
       } catch (err) {
+        setBillingBlock(billingBlockOf(err));
         const open =
           resumeOpen && err instanceof ApiError && err.status === 409
             ? await getOpenSessionRequest().catch(() => null)
@@ -134,5 +148,5 @@ export function useSessionRequest(
     setError(null);
   }, []);
 
-  return { request, error, busy, start, cancel, reset };
+  return { request, error, billingBlock, busy, start, cancel, reset };
 }

@@ -134,6 +134,26 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
     expect(screen.getByText('Dr Sarah Nakato')).toBeInTheDocument();
   });
 
+  it('shows five sessions a page, and a search starts again from the first page', async () => {
+    vi.mocked(listInstitutionSessions).mockResolvedValue([
+      ...createSessions(6),
+      session({ id: 7, staff: { id: 40, name: 'Dr Sarah Nakato', department: 'Emergency' } }),
+    ]);
+    show();
+
+    const pages = await screen.findByRole('navigation', { name: 'sessions pagination' });
+    expect(pages).toHaveTextContent('Page 1 of 2');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(pages).toHaveTextContent('Page 2 of 2');
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search sessions' }), 'emerg');
+
+    expect(screen.getByText('Dr Sarah Nakato')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: 'sessions pagination' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('says that what was said is never stored or shown', async () => {
     vi.mocked(listInstitutionSessions).mockResolvedValue([]);
 
@@ -161,80 +181,5 @@ describe('InstitutionSessionsPage (V2-030 session history)', () => {
     expect(row).toHaveTextContent('Moses Interpreter');
     expect(row).toHaveAttribute('href', '/dashboard/staff/sessions/7');
     expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', 'Search by interpreter');
-  });
-
-  it('shows only five sessions on the first page', async () => {
-    vi.mocked(listInstitutionSessions).mockResolvedValue(createSessions(7));
-
-    show();
-
-    const list = await screen.findByRole('list', { name: 'Past sessions' });
-
-    expect(within(list).getAllByRole('link')).toHaveLength(5);
-    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
-    expect(screen.getByText('Staff 1')).toBeInTheDocument();
-    expect(screen.getByText('Staff 5')).toBeInTheDocument();
-    expect(screen.queryByText('Staff 6')).not.toBeInTheDocument();
-  });
-
-  it('moves to the next page and returns to the previous page', async () => {
-    vi.mocked(listInstitutionSessions).mockResolvedValue(createSessions(7));
-
-    show();
-
-    const list = await screen.findByRole('list', { name: 'Past sessions' });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
-
-    expect(within(list).getAllByRole('link')).toHaveLength(2);
-    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
-    expect(screen.getByText('Staff 6')).toBeInTheDocument();
-    expect(screen.getByText('Staff 7')).toBeInTheDocument();
-    expect(screen.queryByText('Staff 1')).not.toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Previous' }));
-
-    expect(within(list).getAllByRole('link')).toHaveLength(5);
-    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
-    expect(screen.getByText('Staff 1')).toBeInTheDocument();
-  });
-
-  it('resets pagination when the search changes', async () => {
-    vi.mocked(listInstitutionSessions).mockResolvedValue(createSessions(7));
-
-    show();
-
-    await screen.findByRole('list', { name: 'Past sessions' });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
-
-    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
-
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Search sessions' }), 'Staff');
-
-    expect(await screen.findByText('Page 1 of 2')).toBeInTheDocument();
-    expect(screen.getByText('Staff 1')).toBeInTheDocument();
-    expect(screen.queryByText('Staff 6')).not.toBeInTheDocument();
-  });
-
-  it('resets pagination when switching between History and Active tabs', async () => {
-    vi.mocked(listInstitutionSessions).mockResolvedValue(createSessions(7));
-
-    show();
-
-    await screen.findByRole('list', { name: 'Past sessions' });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
-
-    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('tab', { name: 'Active' }));
-
-    const activeList = await screen.findByRole('list', { name: 'Active sessions' });
-
-    expect(listInstitutionSessions).toHaveBeenLastCalledWith('active');
-    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
-    expect(within(activeList).getAllByRole('link')).toHaveLength(5);
-    expect(screen.getByText('Staff 1')).toBeInTheDocument();
   });
 });

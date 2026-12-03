@@ -54,12 +54,14 @@ export function ChatPanel({ messages, onSend, onClose }: Props) {
 
   return (
     <aside
+      id="call-chat-panel"
       className="chat"
       aria-label="Chat"
+      aria-labelledby="call-chat-title"
       style={{ '--chat-size': `${SIZES[size]}rem` } as CSSProperties}
     >
       <header className="chat__head">
-        <h2>Chat</h2>
+        <h2 id="call-chat-title">Chat</h2>
         <div className="chat__size" role="group" aria-label="Text size">
           <button
             type="button"

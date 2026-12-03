@@ -80,6 +80,44 @@
   font-size: 16px;
 }
 
+/* Institution billing refused a normal request: the way to an emergency request (batch 3). */
+.ss-billing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: -12px 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.ss-billing__emergency {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #dc2626;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ss-billing__emergency:hover {
+  background: #b91c1c;
+}
+
+.ss-billing__emergency:focus-visible {
+  outline: 3px solid #fca5a5;
+  outline-offset: 2px;
+}
+
+.ss-billing span {
+  color: #5a5775;
+  font-size: 13px;
+}
+
 .ss-alert {
   margin: 0 0 24px;
   padding: 16px;

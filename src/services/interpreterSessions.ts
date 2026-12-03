@@ -3,7 +3,7 @@ import { api } from './api';
 export type SessionStatus = 'upcoming' | 'completed' | 'cancelled' | 'failed';
 
 export const STATUS_LABEL: Record<SessionStatus, string> = {
-  upcoming: 'Yet to start',
+  upcoming: 'Booked',
   completed: 'Completed',
   cancelled: 'Cancelled',
   failed: 'Failed',
@@ -25,6 +25,7 @@ export interface InterpreterSession {
 
 interface ApiInterpreterSession {
   id: number | string;
+  scheduled_session_id?: number | null;
   with_name: string;
   session_type: string;
   start: string;
@@ -35,6 +36,19 @@ interface ApiInterpreterSession {
 
 interface ApiSessionResponse {
   results?: ApiInterpreterSession[];
+}
+
+interface ApiBookedSession {
+  id: number;
+  deaf_name: string;
+  date: string;
+  time: string;
+  duration: number;
+  session_type_label: string;
+}
+
+interface ApiBookedSessionResponse {
+  results?: ApiBookedSession[];
 }
 
 const MINUTE = 60_000;
@@ -96,13 +110,44 @@ export async function getInterpreterSessions(): Promise<InterpreterSession[] | n
   }
 
   try {
-    const data = await api<ApiInterpreterSession[] | ApiSessionResponse>(
-      '/api/v1/interpreters/sessions/history/',
+    const [historyResult, bookingsResult] = await Promise.allSettled([
+      api<ApiInterpreterSession[] | ApiSessionResponse>('/api/v1/interpreters/sessions/history/'),
+      api<ApiBookedSession[] | ApiBookedSessionResponse>('/api/v1/interpreters/booked-sessions/'),
+    ]);
+
+    if (historyResult.status === 'rejected' && bookingsResult.status === 'rejected') {
+      throw historyResult.reason;
+    }
+    if (historyResult.status === 'rejected') {
+      console.error('Failed to load interpreter session history:', historyResult.reason);
+    }
+    if (bookingsResult.status === 'rejected') {
+      console.error('Failed to load interpreter bookings:', bookingsResult.reason);
+    }
+
+    const historyData = historyResult.status === 'fulfilled' ? historyResult.value : [];
+    const bookingsData = bookingsResult.status === 'fulfilled' ? bookingsResult.value : [];
+    const history = Array.isArray(historyData) ? historyData : (historyData.results ?? []);
+    const bookings = Array.isArray(bookingsData) ? bookingsData : (bookingsData.results ?? []);
+    const historyScheduledIds = new Set(
+      history
+        .map((session) => session.scheduled_session_id)
+        .filter((id): id is number => typeof id === 'number'),
     );
 
-    const sessions = Array.isArray(data) ? data : (data.results ?? []);
-
-    return sessions.map(mapSession);
+    return [
+      ...history.map(mapSession),
+      ...bookings
+        .filter((booking) => !historyScheduledIds.has(booking.id))
+        .map((booking): InterpreterSession => ({
+          id: `booking-${booking.id}`,
+          withName: booking.deaf_name,
+          type: booking.session_type_label,
+          start: `${booking.date}T${booking.time}`,
+          durationMinutes: booking.duration,
+          status: 'upcoming',
+        })),
+    ];
   } catch (error) {
     console.error('Failed to load interpreter sessions:', error);
     return null;

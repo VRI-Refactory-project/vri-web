@@ -87,6 +87,18 @@ describe('SettingsPage', () => {
     expect(screen.getByRole('button', { name: 'Logout' })).toBeInTheDocument();
   });
 
+  it('explains that one-step verification applies to administrator sign-in', async () => {
+    renderSettings();
+
+    expect(await screen.findByText('One-step sign-in verification')).toBeInTheDocument();
+    expect(
+      screen.getByText('This account signs in with a single verification step.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Toggle one-step sign-in verification' }),
+    ).toBeInTheDocument();
+  });
+
   it('asks for confirmation in an in-app dialog before logging out', async () => {
     const confirmSpy = vi.spyOn(window, 'confirm');
 

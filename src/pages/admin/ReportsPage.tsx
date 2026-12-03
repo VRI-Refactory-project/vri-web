@@ -10,6 +10,7 @@ import {
   type UsageReport,
 } from '../../services/adminReports';
 import { describeError } from '../../services/api';
+import { formatAdminDate, formatAdminSpecialisation } from '../../lib/adminFormatting';
 import './ReportsPage.css';
 import { exportReportCsv, exportReportExcel, previewReportPdf } from '../../services/reportExports';
 
@@ -28,13 +29,6 @@ const STATUS_LABELS: Record<string, string> = {
   COMPLETED: 'Completed',
   CANCELLED: 'Cancelled',
   FAILED: 'Nobody available',
-};
-
-const SPECIALISATION_LABELS: Record<string, string> = {
-  GENERAL: 'General',
-  MEDICAL: 'Medical',
-  LEGAL: 'Legal',
-  OTHER: 'Other',
 };
 
 /** What was last loaded, and for which tab and range, so a slow answer never shows under the wrong tab. */
@@ -139,10 +133,7 @@ function percent(part: number, whole: number): string {
 }
 
 function formatDay(date: string): string {
-  const parsed = new Date(`${date}T00:00:00`);
-  return Number.isNaN(parsed.getTime())
-    ? date
-    : parsed.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  return formatAdminDate(date);
 }
 
 /** A compact table with a totals row: newest day first. */
@@ -248,7 +239,7 @@ function UsageView({ report }: { report: UsageReport }) {
           </header>
           <BarList
             rows={report.bySpecialisation.map((row) => ({
-              label: SPECIALISATION_LABELS[row.specialisation] ?? row.specialisation,
+              label: formatAdminSpecialisation(row.specialisation),
               value: row.count,
             }))}
           />
@@ -352,11 +343,7 @@ export function ReportsPage() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
   const key = `${tab}-${days}`;
-  const updatedOn = new Date().toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  const updatedOn = formatAdminDate(new Date().toISOString());
 
   useEffect(() => {
     let cancelled = false;

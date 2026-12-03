@@ -507,12 +507,131 @@
     grid-row: 1;
     align-self: start;
   }
+  /* Each filter takes the width its label needs and they share the row; one that does not fit moves
+     to a second row instead of squeezing its label out of the button. */
   .sessions-filters {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
   }
   .sessions-filter {
+    flex: 1 1 auto;
     justify-content: center;
-    padding: 0 6px;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Sessions page tabs: Live now / Upcoming / Past ---------- */
+.sessions-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 4px;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--s-border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.ad-page .sessions-tab {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #4b4770;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ad-page .sessions-tab[aria-selected='true'] {
+  background: var(--s-purple);
+  color: #fff;
+}
+
+.ad-page .sessions-tab:hover:not([aria-selected='true']) {
+  background: #f5f3ff;
+}
+
+/* Upcoming and Past rows have no action buttons. */
+.sessions-row--list {
+  grid-template-columns: 1fr auto;
+}
+
+.sessions-toolbar--past {
+  grid-template-columns: minmax(220px, 1fr) auto;
+}
+
+.sessions-past-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sessions-past-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #6f7696;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.sessions-past-filters select,
+.sessions-past-filters input {
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #e2e0ee;
+  border-radius: 9px;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.sessions-note {
+  margin: 0;
+  padding: 0 20px 12px;
+  color: #8a91ae;
+  font-size: 11.5px;
+}
+
+.sessions-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 0 4px;
+  border-top: 1px solid #f0eefb;
+  color: #6f7696;
+  font-size: 12px;
+}
+
+.sessions-pager span {
+  margin-right: auto;
+}
+
+@media (max-width: 900px) {
+  .sessions-toolbar--past {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .sessions-tabs {
+    width: 100%;
+  }
+  .ad-page .sessions-tab {
+    flex: 1;
+    padding: 0 8px;
+  }
+  .sessions-row--list .sessions-row__reasons {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+  .sessions-past-filters label {
+    flex: 1 1 120px;
   }
 }

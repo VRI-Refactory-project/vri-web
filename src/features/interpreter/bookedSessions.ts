@@ -136,6 +136,8 @@ interface ApiBooking {
   can_join?: boolean;
 }
 
+type ApiBookingsResponse = ApiBooking[] | { results?: ApiBooking[] };
+
 /** A session a Deaf user booked, ready for the home page cards. */
 export interface BookedSession {
   id: number;
@@ -165,19 +167,25 @@ export function useBookedSessions() {
   const [round, setRound] = useState(0);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const reload = useCallback(() => {
+    setLoading(true);
+    setLoadError(null);
+    setRound((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       try {
-        const data = await api<ApiBooking[]>('/api/v1/interpreters/booked-sessions/');
+        const data = await api<ApiBookingsResponse>('/api/v1/interpreters/booked-sessions/');
         if (cancelled) return;
-        if (!Array.isArray(data)) {
-          setLoadError('Could not load booked sessions. Please try again.');
+        const items = Array.isArray(data) ? data : data?.results;
+        if (!Array.isArray(items)) {
+          setLoadError('The server returned an unexpected response for booked sessions.');
           return;
         }
         setBookings(
-          data.map((b) => ({
+          items.map((b) => ({
             id: b.id,
             withName: b.deaf_name,
             photo: photoSrc(b.deaf_photo),
@@ -209,23 +217,24 @@ export function useBookedSessions() {
   }, [round]);
 
   /** Accept or decline an offer, or give back a confirmed session; then reload the list. */
-  const answer = useCallback(async (id: number, what: BookingAnswer) => {
-    setBusyId(id);
-    setError(null);
-    try {
-      await api(`/api/v1/interpreters/booked-sessions/${id}/${what}/`, { method: 'POST' });
-    } catch (err) {
-      setError(describeError(err));
-    } finally {
-      setBusyId(null);
-      // Set loading to true and clear errors before triggering the refetch
-      setLoading(true);
-      setLoadError(null);
-      setRound((n) => n + 1);
-    }
-  }, []);
+  const answer = useCallback(
+    async (id: number, what: BookingAnswer) => {
+      setBusyId(id);
+      setError(null);
+      try {
+        await api(`/api/v1/interpreters/booked-sessions/${id}/${what}/`, { method: 'POST' });
+      } catch (err) {
+        setError(describeError(err));
+      } finally {
+        setBusyId(null);
+        // Set loading to true and clear errors before triggering the refetch
+        reload();
+      }
+    },
+    [reload],
+  );
 
-  return { bookings, answer, busyId, error, loading, loadError };
+  return { bookings, answer, busyId, error, loading, loadError, reload };
 }
 
 /** The first booking that is not still waiting for an answer, or null. The server sends them soonest first. */

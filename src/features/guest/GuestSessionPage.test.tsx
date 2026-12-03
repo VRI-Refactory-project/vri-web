@@ -85,15 +85,16 @@ async function joinWith(option: RegExp | null) {
 }
 
 describe('GuestSessionPage: how the hearing guest joins', () => {
-  it('"Video and audio" asks for both and shows every control', async () => {
+  it('"Video and audio" asks for both and puts Share Screen under More', async () => {
     await joinWith(/video and audio/i);
 
     expect(getUserMedia).toHaveBeenCalledWith({ video: true, audio: true });
     expect(screen.getByRole('button', { name: /mute/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /stop video/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /share screen/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^chat$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /leave call/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getByRole('menuitem', { name: /share screen/i })).toBeInTheDocument();
   });
 
   it('"Audio only" asks for the microphone only and has no camera button', async () => {

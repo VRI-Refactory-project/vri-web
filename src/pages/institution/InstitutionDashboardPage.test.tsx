@@ -112,6 +112,19 @@ beforeEach(() => {
 });
 
 describe('InstitutionDashboardPage', () => {
+  it('lets the administrator start or schedule a session', async () => {
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: /Start a session/ })).toHaveAttribute(
+      'href',
+      '/dashboard/institution/start-session',
+    );
+    expect(screen.getByRole('link', { name: /Schedule/ })).toHaveAttribute(
+      'href',
+      '/dashboard/institution/schedule-session',
+    );
+  });
+
   it('shows the institution and its real staff numbers', async () => {
     renderPage();
 

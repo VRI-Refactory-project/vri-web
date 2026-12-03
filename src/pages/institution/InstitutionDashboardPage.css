@@ -67,6 +67,47 @@
   font-size: 12px;
 }
 
+.id-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.id-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid #d8d2f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #382c77;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.id-action:hover {
+  background: #f5f3ff;
+}
+
+.id-action--primary {
+  border-color: #382c77;
+  background: #382c77;
+  color: #fff;
+}
+
+.id-action--primary:hover {
+  background: #2c2260;
+}
+
+.id-action:focus-visible {
+  outline: 3px solid #7c6cf0;
+  outline-offset: 2px;
+}
+
 /* -------------------- Overview cards -------------------- */
 
 .id-kpis {
@@ -814,6 +855,17 @@
     gap: 16px;
   }
 
+  /* The buttons go under the title, side by side across the width. */
+  .id-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .id-action {
+    flex: 1;
+    justify-content: center;
+  }
+
   .id-heading h1 {
     font-size: 21px;
     letter-spacing: -0.5px;
@@ -1051,5 +1103,169 @@
   }
   .id-quick-actions {
     flex-direction: column !important;
+  }
+}
+
+/* =========================================================
+   ALERTS FEED + SESSION ACTIVITY SIDE-BY-SIDE FLEX LAYOUT
+   ========================================================= */
+
+.id-overview-split {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.id-overview-alerts {
+  flex: 1 1 46%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.id-overview-alerts .id-alerts {
+  flex: 1;
+  max-height: 270px;
+  overflow-y: auto;
+}
+
+.id-overview-activity {
+  flex: 1 1 54%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 14px;
+}
+
+.id-overview-activity .id-activity-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.id-overview-activity .id-activity-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 750;
+  color: #1b1533;
+}
+
+.id-overview-activity .id-activity-heading span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8c899e;
+}
+
+/* Session Activity Chart (0-50 Y-Axis + Dashed Gridlines) */
+.id-sa-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  flex: 1;
+  min-height: 185px;
+}
+
+.id-sa-yaxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex: none;
+  width: 24px;
+  padding-bottom: 22px;
+  color: #9491a6;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.id-sa-plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.id-sa-grid {
+  position: absolute;
+  inset: 0 0 22px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.id-sa-gridline {
+  width: 100%;
+  border-top: 1px dashed #ece9f7;
+}
+
+.id-sa-gridline--base {
+  border-top: 1px solid #e4e0f3;
+}
+
+.id-sa-bars {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  gap: 8px;
+}
+
+.id-sa-day {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.id-sa-bar-area {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.id-sa-bar {
+  width: 68%;
+  max-width: 38px;
+  background: #4527a0;
+  border-radius: 6px 6px 0 0;
+  transition:
+    height 220ms ease,
+    opacity 160ms ease;
+}
+
+.id-sa-day:hover .id-sa-bar {
+  opacity: 0.85;
+}
+
+.id-sa-day > span {
+  height: 22px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 6px;
+  color: #8c899e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .id-overview-split {
+    flex-direction: column;
+  }
+
+  .id-overview-alerts .id-alerts {
+    max-height: none;
   }
 }

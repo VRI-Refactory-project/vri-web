@@ -1,11 +1,16 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Call } from '../../features/session/useCall';
 import { ALONE_MS, ANSWER_SECONDS } from './AloneCheck';
 import { CallScreen } from './CallScreen';
 
-afterEach(cleanup);
+const originalMatchMedia = window.matchMedia;
+afterEach(() => {
+  cleanup();
+  window.matchMedia = originalMatchMedia;
+});
 
 /** The parts of a call the screen reads, with sensible defaults. */
 function fakeCall(overrides: Partial<Record<string, unknown>> = {}): Call {
@@ -61,6 +66,50 @@ const interpreted = [
 ];
 
 describe('CallScreen', () => {
+  it('opens mobile chat and shows incoming messages with a working composer', async () => {
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }) as unknown as typeof window.matchMedia;
+
+    const sendChat = vi.fn();
+    function MobileCall() {
+      const [chatOpen, setChatOpen] = useState(false);
+      const call = fakeCall({
+        chatOpen,
+        messages: [
+          { id: 'incoming-1', from: 'Amina', text: 'Can you hear me?', mine: false, at: 1 },
+        ],
+        openChat: setChatOpen,
+        sendChat,
+      });
+      return <CallScreen call={call} selfName="Shadia" onLeave={vi.fn()} />;
+    }
+    render(<MobileCall />);
+
+    const chatButton = screen.getByRole('button', { name: 'Chat' });
+    expect(chatButton).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(chatButton);
+    expect(screen.getByRole('button', { name: 'Chat' })).toHaveAttribute('aria-expanded', 'true');
+
+    const panel = within(screen.getByRole('complementary', { name: 'Chat' }));
+    expect(panel.getByText('Can you hear me?')).toBeInTheDocument();
+    const messageInput = panel.getByRole('textbox', { name: 'Message' });
+    const sendButton = panel.getByRole('button', { name: 'Send message' });
+    expect(messageInput).toBeVisible();
+    expect(sendButton).toBeDisabled();
+
+    await userEvent.type(messageInput, 'Yes, I can hear you.');
+    expect(sendButton).toBeEnabled();
+    await userEvent.click(sendButton);
+    expect(sendChat).toHaveBeenCalledWith('Yes, I can hear you.');
+
+    await userEvent.click(panel.getByRole('button', { name: 'Close chat' }));
+    expect(screen.queryByRole('complementary', { name: 'Chat' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Chat' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('spotlights the interpreter for the Deaf user without being asked', () => {
     const call = fakeCall({ selfRole: 'deaf', others: interpreted });
     render(<CallScreen call={call} selfName="Shadia" onLeave={vi.fn()} />);
@@ -303,12 +352,13 @@ describe('CallScreen', () => {
     expect(document.querySelector('.ls-profile')).toBeNull();
   });
 
-  it('gives End Call only to the person allowed to end it, and Quality and Chat to everyone', () => {
+  it('keeps call essentials visible and offers Quality and Share Screen from More', async () => {
     const { rerender } = render(<CallScreen call={fakeCall()} selfName="S" onLeave={vi.fn()} />);
     expect(screen.queryByRole('button', { name: /end call/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /quality/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^chat$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /share screen/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getByRole('menuitem', { name: 'Quality' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Share screen' })).toBeInTheDocument();
 
     rerender(<CallScreen call={fakeCall()} selfName="S" onLeave={vi.fn()} onEnd={vi.fn()} />);
     expect(screen.getByRole('button', { name: /end call/i })).toBeInTheDocument();
@@ -451,6 +501,11 @@ describe('picture-in-picture (staying on the call in other tabs)', () => {
       ...overrides,
     });
 
+  const choosePopOut = async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Pop out' }));
+  };
+
   it('has no Pop out button where the browser cannot float a call (Firefox)', () => {
     render(<CallScreen call={deafCall()} selfName="Shadia" onLeave={vi.fn()} />);
 
@@ -466,7 +521,7 @@ describe('picture-in-picture (staying on the call in other tabs)', () => {
       <CallScreen call={deafCall({ toggleMic, toggleCam })} selfName="Shadia" onLeave={onLeave} />,
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Pop out' }));
+    await choosePopOut();
 
     expect(pip.api.requestWindow).toHaveBeenCalledTimes(1);
     const floating = within(pip.doc.body);
@@ -490,7 +545,7 @@ describe('picture-in-picture (staying on the call in other tabs)', () => {
   it('goes back to normal when the floating window is closed', async () => {
     const pip = fakePipWindow();
     render(<CallScreen call={deafCall()} selfName="Shadia" onLeave={vi.fn()} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Pop out' }));
+    await choosePopOut();
 
     act(() => pip.pagehide());
 
@@ -507,7 +562,7 @@ describe('picture-in-picture (staying on the call in other tabs)', () => {
     const { unmount } = render(
       <CallScreen call={deafCall()} selfName="Shadia" onLeave={vi.fn()} />,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Pop out' }));
+    await choosePopOut();
 
     unmount();
 
@@ -549,7 +604,7 @@ describe('picture-in-picture (staying on the call in other tabs)', () => {
     });
     render(<CallScreen call={call} selfName="Shadia" onLeave={vi.fn()} />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Pop out' }));
+    await choosePopOut();
 
     expect(requestPictureInPicture).toHaveBeenCalledTimes(1);
     expect(requestPictureInPicture.mock.contexts[0]).toBe(document.querySelector('.ls-main video'));

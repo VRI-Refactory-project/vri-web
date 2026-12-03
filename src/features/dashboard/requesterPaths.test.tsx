@@ -28,4 +28,14 @@ describe('useRequesterPaths', () => {
     expect(result.current.scheduleBack).toBe('/dashboard/staff');
     expect(result.current.live('7')).toBe('/live/institution/7');
   });
+
+  it('keeps an institution administrator inside their own dashboard', () => {
+    const { result } = renderHook(() => useRequesterPaths(), {
+      wrapper: at('/dashboard/institution/start-session'),
+    });
+    expect(result.current.staff).toBe(true);
+    expect(result.current.home).toBe('/dashboard/institution');
+    expect(result.current.scheduleBack).toBe('/dashboard/institution');
+    expect(result.current.live(9)).toBe('/live/institution/9');
+  });
 });

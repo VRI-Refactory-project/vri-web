@@ -232,16 +232,14 @@ body {
   }
 
   /* 10. Fix Chat Window Height */
-  .chat,
-  [class*='chat'] {
+  .chat {
     max-height: 60vh !important;
     min-height: 300px !important;
     width: 100% !important;
   }
 
   .chat__list,
-  .chat__messages,
-  [class*='chat'] ul {
+  .chat__messages {
     max-height: 40vh !important;
     overflow-y: auto !important;
   }
@@ -368,18 +366,19 @@ body {
     display: block !important; /* Show text on mobile sidebar */
   }
 
-  /* 5. Fix the Admin Dashboard Header Overflow */
+  /* 5. Keep the remaining admin dashboard actions aligned without placeholder controls */
   .ad-topbar {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 12px !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
   }
-  .ad-search {
-    width: 100% !important;
+  .ad-search-wrap {
+    flex: 1 1 100% !important;
     max-width: 100% !important;
   }
   .ad-actions {
-    justify-content: space-between !important;
+    justify-content: flex-end !important;
     width: 100% !important;
   }
 

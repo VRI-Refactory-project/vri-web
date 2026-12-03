@@ -19,7 +19,7 @@ const svc = vi.hoisted(() => ({
 }));
 vi.mock('../../services/community', () => svc);
 
-// The live connection is replaced by one the tests can speak through.
+// The live connection is replaced by one the test can speak through.
 const live = vi.hoisted(() => ({
   events: null as null | import('../../features/community/chatSocket').ChatEvents,
   close: vi.fn(),

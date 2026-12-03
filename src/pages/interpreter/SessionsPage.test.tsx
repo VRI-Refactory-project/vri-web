@@ -88,7 +88,7 @@ describe('InterpreterSessionsPage', () => {
     expect(rows).toHaveLength(2);
     expect(within(rows[0]).getByText('Micheal Kiggundu')).toBeInTheDocument();
     expect(within(rows[0]).getByText('TODAY')).toBeInTheDocument();
-    expect(within(rows[0]).getByText('Yet to start')).toBeInTheDocument();
+    expect(within(rows[0]).getByText('Booked')).toBeInTheDocument();
     expect(within(rows[1]).getByText('45 mins')).toBeInTheDocument();
     expect(within(rows[1]).getByText('Completed')).toBeInTheDocument();
     expect(within(panel).queryByRole('columnheader', { name: /interpreter/i })).toBeNull();
@@ -131,15 +131,14 @@ describe('InterpreterSessionsPage', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
-  it('keeps Reschedule and Join off until booking is live, and says why', async () => {
+  it('shows the upcoming session without disabled booking actions', async () => {
     vi.mocked(getInterpreterSessions).mockResolvedValue(SESSIONS);
     renderPage();
 
-    const join = await screen.findByRole('button', { name: 'Join when ready' });
-    const reschedule = screen.getByRole('button', { name: 'Reschedule' });
-    expect(join).toBeDisabled();
-    expect(reschedule).toBeDisabled();
-    expect(join).toHaveAccessibleDescription('Joining and rescheduling open once booking is live.');
+    expect(await screen.findByRole('region', { name: 'Micheal Kiggundu' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Join when ready' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reschedule' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Joining and rescheduling open once booking is live.')).toBeNull();
   });
 
   it('leaves out the Up next card when nothing is coming up', async () => {
