@@ -70,7 +70,7 @@ function Stat({
  * interpreter, with Emergency always in reach on a phone), with the staff photo beside them. A
  * session in progress shows as a strip only while there is one. Then this month at a glance, what
  * is booked, the last few sessions and the calendar. The sidebar already shows who is signed in and
- * has Help & Support, so the page does not repeat them.
+ * links to Help & Support from Settings, so the page does not repeat them.
  */
 export function StaffDashboardPage() {
   const { session } = useAuth();

@@ -6,7 +6,6 @@ import {
   Settings,
   Building2,
   UserRound,
-  CircleHelp,
   ReceiptText,
 } from 'lucide-react';
 import type { NavItem } from '../../components/dashboard/DashboardLayout';
@@ -28,11 +27,5 @@ export const institutionNavigation: NavItem[] = [
     label: 'My Profile',
     to: '/dashboard/institution/my-profile',
     icon: UserRound,
-  },
-  {
-    id: 'help',
-    label: 'Help & Support',
-    to: '/dashboard/institution/help',
-    icon: CircleHelp,
   },
 ];

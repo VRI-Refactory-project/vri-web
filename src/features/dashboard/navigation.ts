@@ -1,4 +1,4 @@
-import { Home, Video, MessageSquare, User, Settings, CircleHelp, CreditCard } from 'lucide-react';
+import { Home, Video, MessageSquare, User, Settings, CreditCard } from 'lucide-react';
 import type { NavItem } from '../../components/dashboard/DashboardLayout';
 
 export const deafNavigation: NavItem[] = [
@@ -8,5 +8,4 @@ export const deafNavigation: NavItem[] = [
   { id: 'payments', label: 'My Payments', to: '/dashboard/deaf/payments', icon: CreditCard },
   { id: 'profile', label: 'Profile', to: '/dashboard/deaf/profile', icon: User },
   { id: 'settings', label: 'Settings', to: '/dashboard/deaf/settings', icon: Settings },
-  { id: 'help', label: 'Help & Support', to: '/dashboard/deaf/help', icon: CircleHelp },
 ];

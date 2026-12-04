@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Check } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, Check, ChevronRight, CircleHelp } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { NotificationsCard } from '../../components/interpreter/settings/NotificationsCard';
 import { PreferencesCard } from '../../components/interpreter/settings/PreferencesCard';
 import { PrivacyCard } from '../../components/interpreter/settings/PrivacyCard';
 import { SecurityCard } from '../../components/interpreter/settings/SecurityCard';
+import { SettingsCard } from '../../components/interpreter/settings/SettingsCard';
 import { INTERPRETER_BASE } from '../../features/interpreter/navigation';
 import {
   loadNotificationSettings,
@@ -99,6 +100,19 @@ export function InterpreterSettingsPage() {
           value={settings.preferences}
           onChange={(value) => updateGroup('preferences', value)}
         />
+        <SettingsCard
+          icon={CircleHelp}
+          title="Help & Support"
+          description="Quick answers or contact the SignConnect administrators."
+        >
+          <Link className="is-row is-row-link" to={`${INTERPRETER_BASE}/help`}>
+            <span className="is-row-text">
+              <strong>Open Help & Support</strong>
+              <span>Browse answers and get help with your account.</span>
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+        </SettingsCard>
       </div>
 
       <footer className="is-actions">

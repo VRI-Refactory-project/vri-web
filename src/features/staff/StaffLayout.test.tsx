@@ -39,6 +39,17 @@ describe('StaffLayout', () => {
     expect(within(menu).queryByRole('link', { name: /Chat/ })).not.toBeInTheDocument();
   });
 
+  it('keeps Help & Support in Settings instead of the sidebar', async () => {
+    render(
+      <MemoryRouter>
+        <StaffLayout />
+      </MemoryRouter>,
+    );
+    const menu = await screen.findByRole('navigation', { name: 'Institution staff' });
+    expect(within(menu).getByRole('link', { name: /Settings/ })).toBeInTheDocument();
+    expect(within(menu).queryByRole('link', { name: /Help & Support/ })).not.toBeInTheDocument();
+  });
+
   it('still opens when the institution cannot be loaded', async () => {
     institution.load = () => Promise.reject(new Error('offline'));
     render(

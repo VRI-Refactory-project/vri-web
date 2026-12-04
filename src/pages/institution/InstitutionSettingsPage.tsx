@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ChevronRight, CheckCircle2 } from 'lucide-react';
+import { ChevronRight, CheckCircle2, CircleHelp } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import './InstitutionSettingsPage.css';
 import { ChangePasswordModal } from '../../components/interpreter/settings/ChangePasswordModal';
@@ -193,6 +194,24 @@ export function InstitutionSettingsPage() {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="settings-card">
+        <div className="settings-card-header">
+          <h2>Help &amp; Support</h2>
+          <p>Quick answers or contact the SignConnect administrators.</p>
+        </div>
+        <Link
+          className="settings-item clickable settings-item-link"
+          to="/dashboard/institution/help"
+        >
+          <div className="settings-item-info">
+            <h3>Open Help &amp; Support</h3>
+            <p>Browse answers and get help with your account.</p>
+          </div>
+          <CircleHelp size={20} aria-hidden="true" />
+          <ChevronRight size={20} aria-hidden="true" />
+        </Link>
       </section>
     </div>
   );

@@ -33,6 +33,15 @@ describe('InterpreterSettingsPage', () => {
     expect(screen.getByText('Manage your account preferences and security.')).toBeInTheDocument();
   });
 
+  it('links to Help & Support from Settings', () => {
+    renderPage();
+
+    expect(screen.getByRole('link', { name: /Open Help & Support/ })).toHaveAttribute(
+      'href',
+      '/dashboard/interpreter/help',
+    );
+  });
+
   it('goes back to the dashboard home', async () => {
     renderPage();
 

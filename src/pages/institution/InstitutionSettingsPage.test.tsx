@@ -51,6 +51,19 @@ describe('InstitutionSettingsPage', () => {
     expect(screen.getByRole('dialog', { name: 'Change password' })).toBeInTheDocument();
   });
 
+  it('links to Help & Support from Settings', () => {
+    render(
+      <MemoryRouter>
+        <InstitutionSettingsPage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: /Open Help & Support/ })).toHaveAttribute(
+      'href',
+      '/dashboard/institution/help',
+    );
+  });
+
   it('closes the password modal when cancelled', () => {
     render(
       <MemoryRouter>

@@ -61,6 +61,20 @@
   border-top: 1px solid var(--is-border);
 }
 
+.is-row-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.is-row-link:hover {
+  color: var(--is-purple);
+}
+
+.is-row-link:focus-visible {
+  outline: 2px solid var(--is-purple);
+  outline-offset: 2px;
+}
+
 .is-card-head + .is-row {
   border-top: none;
 }

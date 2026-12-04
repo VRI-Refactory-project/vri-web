@@ -498,6 +498,21 @@ button.staff-settings__action-row:focus-visible {
   outline-offset: -3px;
 }
 
+.staff-settings__action-row--link {
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.staff-settings__action-row--link:hover {
+  background: #faf9ff;
+}
+
+.staff-settings__action-row--link:focus-visible {
+  outline: 2px solid var(--staff-settings-purple);
+  outline-offset: -3px;
+}
+
 .staff-settings__row-info {
   min-width: 0;
 }

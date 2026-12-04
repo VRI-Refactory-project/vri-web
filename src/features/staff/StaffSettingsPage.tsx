@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ChevronDown, ChevronRight, LogOut } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleHelp, LogOut } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import { BrowserNotificationsCard } from '../../components/BrowserNotificationsCard';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -403,6 +404,24 @@ export function StaffSettingsPage() {
             }}
             onClose={() => setShowSignOutDialog(false)}
           />
+        </section>
+
+        <section className="staff-settings__card" aria-labelledby="staff-settings-help-title">
+          <div className="staff-settings__card-heading">
+            <h2 id="staff-settings-help-title">Help &amp; Support</h2>
+            <p>Quick answers or contact the SignConnect administrators.</p>
+          </div>
+          <Link
+            className="staff-settings__action-row staff-settings__action-row--link"
+            to="/dashboard/staff/help"
+          >
+            <div className="staff-settings__row-info">
+              <h3>Open Help &amp; Support</h3>
+              <p>Browse answers and get help with your account.</p>
+            </div>
+            <CircleHelp size={20} aria-hidden="true" />
+            <ChevronRight size={20} aria-hidden="true" />
+          </Link>
         </section>
       </div>
     </main>
