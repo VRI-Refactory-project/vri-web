@@ -1,4 +1,4 @@
-import { CalendarCheck, CheckCircle2, ChevronRight, Clock, FileText, History } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, ChevronRight, Clock, History } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import './SessionsPages.css';
@@ -7,7 +7,7 @@ interface Card {
   title: string;
   text: string;
   icon: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>;
-  /** Cards without a page yet are shown but cannot be opened. */
+  /** Cards with a destination open the corresponding sessions flow. */
   to?: string;
 }
 
@@ -26,13 +26,9 @@ const CARDS: Card[] = [
   },
   {
     title: 'Session details',
-    text: 'View details of your current or past sessions.',
+    text: 'Browse completed sessions and open their details.',
     icon: CheckCircle2,
-  },
-  {
-    title: 'Session confirmation',
-    text: 'Confirm your scheduled or completed sessions.',
-    icon: FileText,
+    to: '/dashboard/deaf/sessions/history',
   },
   {
     title: 'Session history',
