@@ -62,6 +62,10 @@ describe('InstitutionSettingsPage', () => {
       'href',
       '/dashboard/institution/help',
     );
+    const headings = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(headings.indexOf('Help & Support')).toBeLessThan(headings.indexOf('Account'));
   });
 
   it('closes the password modal when cancelled', () => {

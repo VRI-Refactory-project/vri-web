@@ -179,23 +179,6 @@ export function InstitutionSettingsPage() {
         />
       )}
 
-      {/* 4. Account */}
-      <section className="settings-card">
-        <div className="settings-card-header">
-          <h2>Account</h2>
-          <p>Manage your session on this device.</p>
-        </div>
-
-        <div className="settings-list">
-          <div className="settings-item clickable" onClick={logout}>
-            <div className="settings-item-info text-danger">
-              <h3>Sign out</h3>
-              <p>Sign out of SignConnect on this device.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="settings-card">
         <div className="settings-card-header">
           <h2>Help &amp; Support</h2>
@@ -212,6 +195,23 @@ export function InstitutionSettingsPage() {
           <CircleHelp size={20} aria-hidden="true" />
           <ChevronRight size={20} aria-hidden="true" />
         </Link>
+      </section>
+
+      {/* 4. Account */}
+      <section className="settings-card">
+        <div className="settings-card-header">
+          <h2>Account</h2>
+          <p>Manage your session on this device.</p>
+        </div>
+
+        <div className="settings-list">
+          <div className="settings-item clickable" onClick={logout}>
+            <div className="settings-item-info text-danger">
+              <h3>Sign out</h3>
+              <p>Sign out of SignConnect on this device.</p>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );
