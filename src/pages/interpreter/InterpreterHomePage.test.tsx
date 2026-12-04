@@ -287,6 +287,13 @@ describe('InterpreterHomePage', () => {
     expect(within(offered).getByText('45 mins')).toBeInTheDocument();
     expect(within(offered).getByText('Medical / Healthcare')).toBeInTheDocument();
     expect(within(confirmed).getByText('Confirmed')).toBeInTheDocument();
+    expect(within(offered).getByRole('button', { name: 'Accept' })).toBeInTheDocument();
+    expect(within(offered).getByRole('button', { name: 'Decline' })).toBeInTheDocument();
+    const statusCell = offered.querySelector('[data-label="Status"]');
+    expect(statusCell).toHaveTextContent('Pending');
+    expect(statusCell).not.toContainElement(
+      within(offered).getByRole('button', { name: 'Accept' }),
+    );
   });
 
   it('shows only the next 4 booked sessions', async () => {

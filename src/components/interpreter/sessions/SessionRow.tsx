@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Clock, XCircle, AlertCircle } from 'lucide-react';
+import { Check, Clock, XCircle, AlertCircle } from 'lucide-react';
 import {
   dateTile,
   sessionDetail,
@@ -49,7 +49,6 @@ export function SessionRow({
             <StatusIcon size={13} aria-hidden="true" />
             {STATUS_LABEL[session.status]}
           </span>
-          <ChevronRight className="isn-chevron" size={18} aria-hidden="true" />
         </span>
       </td>
     </tr>
