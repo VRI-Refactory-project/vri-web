@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { LifeBuoy, Send } from 'lucide-react';
+import { ChevronLeft, LifeBuoy, Send } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { describeError } from '../../services/api';
 import {
@@ -161,6 +161,13 @@ const SESSIONS_LINK: Record<SupportAudience, string> = {
   institution_staff: '/dashboard/staff/sessions',
 };
 
+const SETTINGS_LINK: Record<SupportAudience, string> = {
+  deaf: '/dashboard/deaf/settings',
+  interpreter: '/dashboard/interpreter/settings',
+  institution_admin: '/dashboard/institution/settings',
+  institution_staff: '/dashboard/staff/settings',
+};
+
 interface Props {
   audience: SupportAudience;
   extraContent?: ReactNode;
@@ -304,6 +311,10 @@ export function HelpSupportPage({ audience, extraContent }: Props) {
 
   return (
     <main className="hs-page">
+      <Link className="hs-back" to={SETTINGS_LINK[audience]}>
+        <ChevronLeft size={18} aria-hidden="true" />
+        Back to Settings
+      </Link>
       <header className="hs-header">
         <h1>{content.title}</h1>
         <p>{content.description}</p>
