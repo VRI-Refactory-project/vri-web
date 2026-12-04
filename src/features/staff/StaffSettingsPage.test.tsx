@@ -70,13 +70,17 @@ const renderSettings = () =>
   );
 
 describe('StaffSettingsPage', () => {
-  it('links to Help & Support from Settings', () => {
+  it('links to Help & Support from Settings', async () => {
     renderSettings();
 
-    expect(screen.getByRole('link', { name: /Open Help & Support/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /Open Help & Support/ })).toHaveAttribute(
       'href',
       '/dashboard/staff/help',
     );
+    const headings = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(headings.indexOf('Help & Support')).toBeLessThan(headings.indexOf('Account'));
   });
 
   // PASSWORD TESTS
