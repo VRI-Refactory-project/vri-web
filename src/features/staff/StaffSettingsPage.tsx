@@ -368,6 +368,24 @@ export function StaffSettingsPage() {
           )}
         </section>
 
+        <section className="staff-settings__card" aria-labelledby="staff-settings-help-title">
+          <div className="staff-settings__card-heading">
+            <h2 id="staff-settings-help-title">Help &amp; Support</h2>
+            <p>Quick answers or contact the SignConnect administrators.</p>
+          </div>
+          <Link
+            className="staff-settings__action-row staff-settings__action-row--link"
+            to="/dashboard/staff/help"
+          >
+            <div className="staff-settings__row-info">
+              <h3>Open Help &amp; Support</h3>
+              <p>Browse answers and get help with your account.</p>
+            </div>
+            <CircleHelp size={20} aria-hidden="true" />
+            <ChevronRight size={20} aria-hidden="true" />
+          </Link>
+        </section>
+
         {/* ACCOUNT */}
         <section className="staff-settings__card" aria-labelledby="staff-settings-account-title">
           <div className="staff-settings__card-heading">
@@ -404,24 +422,6 @@ export function StaffSettingsPage() {
             }}
             onClose={() => setShowSignOutDialog(false)}
           />
-        </section>
-
-        <section className="staff-settings__card" aria-labelledby="staff-settings-help-title">
-          <div className="staff-settings__card-heading">
-            <h2 id="staff-settings-help-title">Help &amp; Support</h2>
-            <p>Quick answers or contact the SignConnect administrators.</p>
-          </div>
-          <Link
-            className="staff-settings__action-row staff-settings__action-row--link"
-            to="/dashboard/staff/help"
-          >
-            <div className="staff-settings__row-info">
-              <h3>Open Help &amp; Support</h3>
-              <p>Browse answers and get help with your account.</p>
-            </div>
-            <CircleHelp size={20} aria-hidden="true" />
-            <ChevronRight size={20} aria-hidden="true" />
-          </Link>
         </section>
       </div>
     </main>
