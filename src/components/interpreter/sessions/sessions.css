@@ -280,8 +280,3 @@
   background: #e3f6ec;
   color: var(--isn-green);
 }
-
-.isn-chevron {
-  flex-shrink: 0;
-  color: #a19cb5;
-}
