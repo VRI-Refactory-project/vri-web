@@ -243,7 +243,10 @@
   outline-offset: 2px;
 }
 
-/* Staff Settings page */
+/* =========================================
+   STAFF SETTINGS PAGE
+========================================= */
+
 .staff-settings {
   --staff-settings-purple: #3b2579;
   --staff-settings-text: #1f1640;
@@ -253,12 +256,20 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 32px 38px 48px;
   color: var(--staff-settings-text);
   font-family: 'Manrope', system-ui, sans-serif;
+  background: linear-gradient(120deg, #faf8fc 0%, #f0eafa 55%, #dfd0fa 100%);
 }
+
+/* Page heading */
 
 .staff-settings__header h1 {
   margin: 0 0 6px;
+  color: var(--staff-settings-text);
   font-size: 28px;
   font-weight: 700;
 }
@@ -270,74 +281,282 @@
   line-height: 1.5;
 }
 
-.staff-settings__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+/* Main vertical layout */
+
+.staff-settings__sections {
+  display: flex;
+  flex-direction: column;
   gap: 20px;
+  width: 100%;
 }
+
+/* Settings cards */
 
 .staff-settings__card {
   display: flex;
   flex-direction: column;
-  gap: 18px;
   min-width: 0;
-  padding: 22px;
+  overflow: hidden;
   border: 1px solid var(--staff-settings-border);
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 1px 2px rgba(59, 37, 121, 0.05);
 }
 
-.staff-settings__card-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+/* Card headings */
+
+.staff-settings__card-heading {
+  padding: 22px;
+  border-bottom: 1px solid #f1f0f7;
 }
 
-.staff-settings__card-header h2 {
-  margin: 0 0 3px;
+.staff-settings__card-heading h2 {
+  margin: 0 0 5px;
+  color: var(--staff-settings-text);
   font-size: 16px;
   font-weight: 700;
 }
 
-.staff-settings__card-header p {
+.staff-settings__card-heading p {
   margin: 0;
   color: var(--staff-settings-muted);
   font-size: 13px;
   line-height: 1.5;
 }
 
-.staff-settings__icon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: #ede8fb;
-  color: var(--staff-settings-purple);
+/* =========================================
+   NOTIFICATION SETTINGS
+========================================= */
+
+.staff-settings__notification-rows {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
+
+/* Reusable interpreter ToggleRow */
+
+.staff-settings__notification-rows .is-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 88px;
+  padding: 18px 22px;
+  border-bottom: 1px solid #f1f0f7;
+  background: #fff;
+}
+
+.staff-settings__notification-rows .is-row:last-child {
+  border-bottom: none;
+}
+
+.staff-settings__notification-rows .is-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.staff-settings__notification-rows .is-row-text strong {
+  color: var(--staff-settings-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.staff-settings__notification-rows .is-row-text span {
+  color: var(--staff-settings-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.staff-settings__notification-rows .is-row-controls {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Toggle switch */
+
+.staff-settings__notification-rows .is-switch {
+  display: inline-flex;
+  align-items: center;
+  width: 48px;
+  min-width: 48px;
+  height: 27px;
+  padding: 3px;
+  border: none;
+  border-radius: 999px;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.staff-settings__notification-rows .is-switch[aria-checked='true'] {
+  background: #5948ed;
+}
+
+.staff-settings__notification-rows .is-switch-knob {
+  display: block;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  transform: translateX(0);
+  transition: transform 0.2s ease;
+}
+
+.staff-settings__notification-rows .is-switch[aria-checked='true'] .is-switch-knob {
+  transform: translateX(21px);
+}
+
+.staff-settings__notification-rows .is-switch:focus-visible {
+  outline: 2px solid var(--staff-settings-purple);
+  outline-offset: 3px;
+}
+
+/* Loading and notification feedback */
+
+.staff-settings__loading {
+  padding: 28px 22px;
+  color: var(--staff-settings-muted);
+  font-size: 14px;
+}
+
+.staff-settings__notification-error {
+  margin: 0;
+  padding: 12px 22px;
+  color: #b42318;
+  background: #fff5f5;
+  font-size: 13px;
+}
+
+.staff-settings__notification-note {
+  margin: 0;
+  padding: 12px 22px;
+  border-top: 1px solid #f1f0f7;
+  color: var(--staff-settings-muted);
+  background: #faf9fd;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.staff-settings__saving {
+  margin: 0;
+  padding: 0 22px 14px;
+  color: var(--staff-settings-purple);
+  font-size: 12px;
+}
+
+/* Browser notification component */
+
+.staff-settings__browser-notifications {
+  width: 100%;
+  min-width: 0;
+}
+
+.staff-settings .sh-notify {
+  width: 100%;
+  height: fit-content;
+  margin-top: 0;
+}
+
+/* =========================================
+   CLICKABLE SETTINGS ROWS
+========================================= */
+
+.staff-settings__action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 90px;
+  box-sizing: border-box;
+  padding: 20px 22px;
+  border: none;
+  border-bottom: 1px solid #f1f0f7;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+}
+
+/* Change password clickable row */
+
+button.staff-settings__action-row {
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+button.staff-settings__action-row:hover {
+  background: #faf9ff;
+}
+
+button.staff-settings__action-row:focus-visible {
+  outline: 2px solid var(--staff-settings-purple);
+  outline-offset: -3px;
+}
+
+.staff-settings__row-info {
+  min-width: 0;
+}
+
+.staff-settings__row-info h3 {
+  margin: 0 0 5px;
+  color: var(--staff-settings-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.staff-settings__row-info p {
+  margin: 0;
+  color: var(--staff-settings-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.staff-settings__action-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: 7px;
+  color: var(--staff-settings-purple);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* =========================================
+   CHANGE PASSWORD FORM
+========================================= */
 
 .staff-settings__form {
   display: grid;
   gap: 16px;
   width: 100%;
+  box-sizing: border-box;
+  padding: 22px;
+  border-top: 1px solid #f1f0f7;
+  background: #fff;
 }
 
 .staff-settings__form .sp-field {
+  display: grid;
   gap: 7px;
+  width: 100%;
 }
 
 .staff-settings__form .sp-field label {
   color: var(--staff-settings-text);
   font-size: 13px;
+  font-weight: 600;
 }
 
 .staff-settings__form .sp-field input {
   width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   padding: 12px 14px;
   border: 1px solid var(--staff-settings-border);
   border-radius: 10px;
@@ -352,11 +571,24 @@
   outline-offset: 2px;
 }
 
+.staff-settings__form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
 .staff-settings__button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   align-self: flex-start;
+  gap: 8px;
   min-height: 42px;
   padding: 10px 20px;
   border: 1.5px solid var(--staff-settings-purple);
@@ -367,7 +599,9 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .staff-settings__button--primary {
@@ -377,6 +611,27 @@
 
 .staff-settings__button--primary:hover:not(:disabled) {
   background: #2e1c63;
+}
+
+.staff-settings__button--secondary {
+  border-color: #d9d4f0;
+  background: #fff;
+  color: var(--staff-settings-purple);
+}
+
+.staff-settings__button--secondary:hover {
+  background: #f6f3fc;
+}
+
+.staff-settings__button--danger {
+  flex-shrink: 0;
+  border-color: #b42318;
+  background: #fff;
+  color: #b42318;
+}
+
+.staff-settings__button--danger:hover {
+  background: #fff5f5;
 }
 
 .staff-settings__button:disabled {
@@ -389,46 +644,78 @@
   outline-offset: 3px;
 }
 
-.staff-settings__card--danger {
-  grid-column: 1 / -1;
-}
+/* Password form messages */
 
-.staff-settings__icon--danger {
-  background: #fdecec;
+.staff-settings .sp-error {
+  margin: 0;
   color: #b42318;
+  font-size: 12.5px;
 }
 
-.staff-settings__button--danger {
-  border-color: #b42318;
-  color: #b42318;
+.staff-settings .sp-ok {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #eefaf2;
+  color: #1f6b3b;
+  font-size: 13px;
 }
 
-.staff-settings__button--danger:hover {
-  background: #fff5f5;
-}
-
-/* Align the shared browser notifications card with the settings grid. */
-.staff-settings .sh-notify {
-  margin-top: 0;
-  height: fit-content;
-}
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
 
 @media (max-width: 900px) {
-  .staff-settings__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .staff-settings__card--danger {
-    grid-column: auto;
+  .staff-settings {
+    padding: 26px 24px 38px;
   }
 }
 
-@media (max-width: 560px) {
-  .staff-settings__card {
+@media (max-width: 600px) {
+  .staff-settings {
+    padding: 22px 15px 32px;
+  }
+
+  .staff-settings__header h1 {
+    font-size: 24px;
+  }
+
+  .staff-settings__card-heading {
     padding: 18px;
   }
 
-  .staff-settings__button {
+  .staff-settings__notification-rows .is-row {
+    min-height: 82px;
+    padding: 16px 18px;
+  }
+
+  .staff-settings__notification-rows .is-row-text strong {
+    font-size: 13px;
+  }
+
+  .staff-settings__notification-rows .is-row-text span {
+    font-size: 12px;
+  }
+
+  .staff-settings__action-row {
+    padding: 18px;
+  }
+
+  .staff-settings__action-label {
+    font-size: 12px;
+  }
+
+  .staff-settings__form {
+    padding: 18px;
+  }
+
+  .staff-settings__form-actions {
     width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .staff-settings__action-row {
+    flex-wrap: wrap;
   }
 }
