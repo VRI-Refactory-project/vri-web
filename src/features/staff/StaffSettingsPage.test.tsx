@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StaffSettingsPage } from './StaffSettingsPage';
 
@@ -61,14 +62,30 @@ beforeEach(() => {
   mocks.saveNotificationSettings.mockImplementation(async (settings) => settings);
 });
 
+const renderSettings = () =>
+  render(
+    <MemoryRouter>
+      <StaffSettingsPage />
+    </MemoryRouter>,
+  );
+
 describe('StaffSettingsPage', () => {
+  it('links to Help & Support from Settings', () => {
+    renderSettings();
+
+    expect(screen.getByRole('link', { name: /Open Help & Support/ })).toHaveAttribute(
+      'href',
+      '/dashboard/staff/help',
+    );
+  });
+
   // PASSWORD TESTS
 
   it('changes the password and stores the fresh session', async () => {
     const session = { token: 't' };
     mocks.changePassword.mockResolvedValue(session);
 
-    render(<StaffSettingsPage />);
+    renderSettings();
 
     await fill('OldPass!1', GOOD, GOOD);
 
@@ -81,7 +98,7 @@ describe('StaffSettingsPage', () => {
   });
   it('clears password fields when the form is cancelled', async () => {
     const user = userEvent.setup();
-    render(<StaffSettingsPage />);
+    renderSettings();
 
     await user.click(screen.getByRole('button', { name: /change password/i }));
 
@@ -101,7 +118,7 @@ describe('StaffSettingsPage', () => {
   });
 
   it('does not call the server when the passwords differ', async () => {
-    render(<StaffSettingsPage />);
+    renderSettings();
 
     await fill('OldPass!1', GOOD, GOOD + 'x');
 
@@ -113,7 +130,7 @@ describe('StaffSettingsPage', () => {
   it('shows an error when the server refuses', async () => {
     mocks.changePassword.mockRejectedValue(new Error('nope'));
 
-    render(<StaffSettingsPage />);
+    renderSettings();
 
     await fill('OldPass!1', GOOD, GOOD);
 
@@ -137,7 +154,7 @@ describe('StaffSettingsPage', () => {
       productUpdates: false,
     });
 
-    render(<StaffSettingsPage />);
+    renderSettings();
 
     expect(await screen.findByRole('switch', { name: 'Session updates' })).toBeChecked();
     expect(screen.getByRole('switch', { name: 'Session requests' })).not.toBeChecked();
@@ -149,7 +166,7 @@ describe('StaffSettingsPage', () => {
   it('shows an error when notification preferences fail to load', async () => {
     mocks.loadNotificationSettings.mockRejectedValue(new Error('Network error'));
 
-    render(<StaffSettingsPage />);
+    renderSettings();
 
     expect(
       await screen.findByText('Could not load notification preferences. Please refresh the page.'),
@@ -159,7 +176,7 @@ describe('StaffSettingsPage', () => {
   it('saves a changed notification preference', async () => {
     const user = userEvent.setup();
 
-    render(<StaffSettingsPage />);
+    renderSettings();
 
     const sessionUpdates = await screen.findByRole('switch', {
       name: 'Session updates',
@@ -186,7 +203,7 @@ describe('StaffSettingsPage', () => {
 
     mocks.saveNotificationSettings.mockRejectedValueOnce(new Error('Network error'));
 
-    render(<StaffSettingsPage />);
+    renderSettings();
 
     const sessionUpdates = await screen.findByRole('switch', {
       name: 'Session updates',
@@ -206,7 +223,7 @@ describe('StaffSettingsPage', () => {
   // SIGN-OUT TESTS
 
   it('shows a confirmation dialog without signing out immediately', async () => {
-    render(<StaffSettingsPage />);
+    renderSettings();
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Sign out' }));
 
@@ -220,7 +237,7 @@ describe('StaffSettingsPage', () => {
   });
 
   it('closes the confirmation dialog when Cancel is clicked', async () => {
-    render(<StaffSettingsPage />);
+    renderSettings();
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Sign out' }));
 
@@ -231,7 +248,7 @@ describe('StaffSettingsPage', () => {
   });
 
   it('signs out after confirmation', async () => {
-    render(<StaffSettingsPage />);
+    renderSettings();
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Sign out' }));
 
