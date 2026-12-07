@@ -45,6 +45,7 @@ export async function updateAdminProfile(data: AdminProfile): Promise<AdminProfi
 export interface PasswordChange {
   currentPassword: string;
   newPassword: string;
+  confirmPassword: string;
 }
 
 export async function changeAdminPassword(data: PasswordChange): Promise<void> {
@@ -53,6 +54,7 @@ export async function changeAdminPassword(data: PasswordChange): Promise<void> {
     body: JSON.stringify({
       current_password: data.currentPassword,
       new_password: data.newPassword,
+      confirm_password: data.confirmPassword,
     }),
   });
 }
