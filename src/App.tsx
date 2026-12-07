@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './features/auth/AuthProvider';
+import { AppUpdateWatcher } from './components/AppUpdateWatcher';
 import { router } from './routes';
 
 function PageLoading() {
@@ -25,6 +26,7 @@ function PageLoading() {
 export default function App() {
   return (
     <AuthProvider>
+      <AppUpdateWatcher />
       <Suspense fallback={<PageLoading />}>
         <RouterProvider router={router} />
       </Suspense>
