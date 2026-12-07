@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, CheckCircle2, Pencil } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { SignOutButton } from '../../components/SignOutButton';
 import {
   fetchAdminProfile,
   updateAdminProfile,
@@ -21,6 +20,7 @@ export function AdminProfilePage() {
   const [phone, setPhone] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
@@ -48,6 +48,7 @@ export function AdminProfilePage() {
     setBanner('');
     setCurrentPassword('');
     setNewPassword('');
+    setConfirmPassword('');
     fetchAdminProfile()
       .then((p) => {
         setName(p.name);
@@ -75,6 +76,10 @@ export function AdminProfilePage() {
       if (newPassword.length < 8) e.newPassword = 'Must be at least 8 characters';
       else if (!/[A-Z]/.test(newPassword)) e.newPassword = 'Needs one uppercase letter';
       else if (!/[0-9]/.test(newPassword)) e.newPassword = 'Needs one number';
+      if (!confirmPassword) e.confirmPassword = 'Confirm your new password';
+      else if (confirmPassword !== newPassword) e.confirmPassword = 'Passwords do not match';
+    } else if (confirmPassword) {
+      e.newPassword = 'Enter a new password to confirm it';
     }
     return e;
   }
@@ -99,9 +104,10 @@ export function AdminProfilePage() {
       updateUser({ name: updated.name });
 
       if (newPassword) {
-        await changeAdminPassword({ currentPassword, newPassword });
+        await changeAdminPassword({ currentPassword, newPassword, confirmPassword });
         setCurrentPassword('');
         setNewPassword('');
+        setConfirmPassword('');
       }
 
       setNotice('Profile updated successfully.');
@@ -140,8 +146,9 @@ export function AdminProfilePage() {
         <h2>Personal information</h2>
         <div className="ap-grid">
           <div className="ap-field">
-            <label>Full name</label>
+            <label htmlFor="admin-profile-name">Full name</label>
             <input
+              id="admin-profile-name"
               className={errors.name ? 'ap-invalid' : ''}
               value={name}
               disabled={loading || !editing}
@@ -154,8 +161,9 @@ export function AdminProfilePage() {
           </div>
 
           <div className="ap-field">
-            <label>Email</label>
+            <label htmlFor="admin-profile-email">Email</label>
             <input
+              id="admin-profile-email"
               type="email"
               className={errors.email ? 'ap-invalid' : ''}
               value={email}
@@ -169,8 +177,9 @@ export function AdminProfilePage() {
           </div>
 
           <div className="ap-field ap-field--full">
-            <label>Phone number</label>
+            <label htmlFor="admin-profile-phone">Phone number</label>
             <input
+              id="admin-profile-phone"
               type="tel"
               className={errors.phone ? 'ap-invalid' : ''}
               value={phone}
@@ -191,8 +200,9 @@ export function AdminProfilePage() {
           <p className="ap-hint">Leave blank to keep your current password.</p>
           <div className="ap-grid">
             <div className="ap-field">
-              <label>Current password</label>
+              <label htmlFor="admin-current-password">Current password</label>
               <input
+                id="admin-current-password"
                 type="password"
                 autoComplete="current-password"
                 className={errors.currentPassword ? 'ap-invalid' : ''}
@@ -206,8 +216,9 @@ export function AdminProfilePage() {
             </div>
 
             <div className="ap-field">
-              <label>New password</label>
+              <label htmlFor="admin-new-password">New password</label>
               <input
+                id="admin-new-password"
                 type="password"
                 autoComplete="new-password"
                 className={errors.newPassword ? 'ap-invalid' : ''}
@@ -218,6 +229,21 @@ export function AdminProfilePage() {
                 }}
               />
               {errors.newPassword && <span className="ap-msg">{errors.newPassword}</span>}
+            </div>
+            <div className="ap-field">
+              <label htmlFor="admin-confirm-password">Confirm new password</label>
+              <input
+                id="admin-confirm-password"
+                type="password"
+                autoComplete="new-password"
+                className={errors.confirmPassword ? 'ap-invalid' : ''}
+                value={confirmPassword}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  if (errors.confirmPassword) setErrors((p) => ({ ...p, confirmPassword: '' }));
+                }}
+              />
+              {errors.confirmPassword && <span className="ap-msg">{errors.confirmPassword}</span>}
             </div>
           </div>
         </section>
@@ -247,7 +273,6 @@ export function AdminProfilePage() {
           </button>
         )}
       </div>
-      <SignOutButton />
     </div>
   );
 }
