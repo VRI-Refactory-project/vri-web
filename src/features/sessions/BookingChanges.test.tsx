@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../services/api';
 import { BookingChanges } from './BookingChanges';
 import { cancelBooking, rescheduleBooking, type MyBooking } from './myBookings';
@@ -30,8 +30,14 @@ const show = (b = booking(), onChanged = vi.fn()) => {
 };
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-01T09:00:00Z'));
   vi.mocked(cancelBooking).mockReset();
   vi.mocked(rescheduleBooking).mockReset();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('BookingChanges (V2-051)', () => {
