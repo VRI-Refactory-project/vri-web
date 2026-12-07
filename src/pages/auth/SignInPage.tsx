@@ -48,9 +48,6 @@ export const SignInPage = () => {
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from;
 
-  // Configure this URL when the backend Google OAuth endpoint is ready.
-  const googleAuthUrl = import.meta.env.VITE_GOOGLE_AUTH_URL;
-
   const errors = collectErrors<FieldName>({
     identifier: validateIdentifier(formData.identifier),
     password: validatePasswordPresent(formData.password),
@@ -82,15 +79,6 @@ export const SignInPage = () => {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const handleGoogleLogin = () => {
-    if (!googleAuthUrl) {
-      setError('Google sign-in is not configured yet. Please use email or phone login.');
-      return;
-    }
-
-    window.location.assign(googleAuthUrl);
   };
 
   if (session) {
@@ -171,17 +159,6 @@ export const SignInPage = () => {
           <Link to="/privacy">Privacy Policy</Link>.
         </p>
       </form>
-
-      <div className="login-divider">
-        <span>OR CONTINUE WITH</span>
-      </div>
-
-      <button type="button" className="google-login-button" onClick={handleGoogleLogin}>
-        <span className="google-letter" aria-hidden="true">
-          G
-        </span>
-        Continue with Google
-      </button>
 
       <p className="login-signup-link">
         Don't have an account? <Link to="/get-started">Sign up</Link>
