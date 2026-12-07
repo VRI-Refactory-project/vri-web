@@ -10,9 +10,17 @@ vi.mock('./myBookings', async (importOriginal) => {
   return { ...actual, cancelBooking: vi.fn(), rescheduleBooking: vi.fn() };
 });
 
+/** A date this many days from today, as YYYY-MM-DD. The form only accepts today or later, so fixed dates go stale. */
+const inDays = (days: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
 const booking = (over: Partial<MyBooking> = {}): MyBooking => ({
   id: 9,
-  date: '2026-12-04',
+  date: inDays(5),
   time: '10:00:00',
   duration: 45,
   session_type: 'medical',
@@ -73,7 +81,8 @@ describe('BookingChanges (V2-051)', () => {
 
   it('moves a booking to a new date and time', async () => {
     const user = userEvent.setup();
-    const moved = booking({ date: '2026-12-08', time: '14:30:00' });
+    const newDate = inDays(8);
+    const moved = booking({ date: newDate, time: '14:30:00' });
     vi.mocked(rescheduleBooking).mockResolvedValue(moved);
     const onChanged = show();
 
@@ -84,14 +93,14 @@ describe('BookingChanges (V2-051)', () => {
 
     const date = screen.getByLabelText('New date');
     await user.clear(date);
-    await user.type(date, '2026-12-08');
+    await user.type(date, newDate);
     const time = screen.getByLabelText('New time');
     await user.clear(time);
     await user.type(time, '14:30');
     await user.click(screen.getByRole('button', { name: 'Move booking' }));
 
     expect(rescheduleBooking).toHaveBeenCalledWith(9, {
-      date: '2026-12-08',
+      date: newDate,
       time: '14:30',
       duration: 45,
     });
