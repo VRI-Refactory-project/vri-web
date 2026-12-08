@@ -144,6 +144,9 @@ export function CallScreen({
   const main = tiles.find((tile) => tile.id === mainId) ?? tiles[0];
   const side = tiles.filter((tile) => tile.id !== main.id);
   const isPinned = (tile: Tile) => pinned === tile.id && tile.id === main.id;
+  // Alone, your tile is shown whole in a centred 16:9 frame; with one other person the two tiles
+  // share the stage equally. (A stretched single tile zooms your camera in and crops your face.)
+  const layout = side.length === 0 ? ' ls-spot--solo' : side.length === 1 ? ' ls-spot--duo' : '';
 
   const tileFor = (tile: Tile) => (
     <VideoTile
@@ -224,10 +227,10 @@ export function CallScreen({
       )}
 
       <div className="ls-body">
-        <div className={`ls-spot${side.length === 1 ? ' ls-spot--duo' : ''}`}>
+        <div className={`ls-spot${layout}`}>
           <div className="ls-main" ref={stage}>
             {tileFor(main)}
-            {/* Alone, you fill the stage (as in Google Meet): no empty tile, just a note. */}
+            {/* Alone, you are the only tile (as in Google Meet): no empty tile, just a note. */}
             {call.others.length === 0 && (
               <p className="ls-waiting" role="status">
                 Waiting for others to join…

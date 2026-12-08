@@ -731,6 +731,26 @@
   height: 100%;
 }
 
+/* Alone in the call: your camera is shown whole, in a 16:9 frame centred on the stage. Filling the
+   whole stage zoomed the picture in (the stage is far wider than a camera) and cut off your face.
+   The stage is a size container so the frame can be the biggest 16:9 box that fits, at any window size. */
+.ls-spot--solo > .ls-main {
+  container-type: size;
+  align-items: center;
+  justify-content: center;
+}
+
+.ls-spot--solo > .ls-main > .vt {
+  width: min(100%, calc(100cqh * 16 / 9));
+  height: min(100%, calc(100cqw * 9 / 16));
+  flex: none;
+}
+
+/* Keep the "Waiting for others to join…" note on the frame, not floating at the top of the stage. */
+.ls-spot--solo .ls-waiting {
+  top: calc(50cqh - min(50cqh, 28.125cqw) + 1rem);
+}
+
 @media (max-width: 800px) {
   .ls-spot--duo > .ls-main,
   .ls-spot--duo > .ls-side {

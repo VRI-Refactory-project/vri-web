@@ -144,6 +144,23 @@ describe('CallScreen', () => {
     expect(document.querySelector('.ls-side')).toBeNull();
   });
 
+  it('shows you whole in a centred frame while alone, and stops once someone joins', () => {
+    const { rerender } = render(
+      <CallScreen call={fakeCall({ others: [] })} selfName="Shadia" onLeave={vi.fn()} />,
+    );
+    expect(document.querySelector('.ls-spot')).toHaveClass('ls-spot--solo');
+
+    rerender(
+      <CallScreen
+        call={fakeCall({ selfRole: 'deaf', others: [interpreted[1]] })}
+        selfName="Shadia"
+        onLeave={vi.fn()}
+      />,
+    );
+    expect(document.querySelector('.ls-spot')).not.toHaveClass('ls-spot--solo');
+    expect(document.querySelector('.ls-spot')).toHaveClass('ls-spot--duo');
+  });
+
   it('spotlights a shared screen for everyone', () => {
     const others = [
       ...interpreted,
