@@ -31,7 +31,7 @@ export function AdminLayout() {
       links={adminNavItems}
       navLabel="Admin"
       badges={{ verifications: pending, 'support-requests': openSupport }}
-      accountTo="/dashboard/admin/settings"
+      accountTo="/dashboard/admin/profile"
       accountLabel="View account"
     />
   );
