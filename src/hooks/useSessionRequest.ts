@@ -20,9 +20,12 @@ export const DEFAULT_POLL_MS = 3000;
 const messageFor = (err: unknown) =>
   describeError(err).trim() || 'Something went wrong. Please try again.';
 
-/** Why institution billing refused a non-emergency request (batch 3). Emergencies are never refused. */
-export type BillingBlock = 'minutes_used_up' | 'invoice_overdue' | 'no_plan';
-const BILLING_BLOCKS: string[] = ['minutes_used_up', 'invoice_overdue', 'no_plan'];
+/**
+ * Why institution billing refused a request: calls are paused for an unpaid invoice (or no plan), or the
+ * emergency calls allowed while paused are used up too.
+ */
+export type BillingBlock = 'invoice_overdue' | 'no_plan' | 'emergency_calls_used';
+const BILLING_BLOCKS: string[] = ['invoice_overdue', 'no_plan', 'emergency_calls_used'];
 
 const billingBlockOf = (err: unknown): BillingBlock | null => {
   if (!(err instanceof ApiError) || err.status !== 403) return null;

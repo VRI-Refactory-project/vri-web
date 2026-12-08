@@ -306,18 +306,33 @@ export function StartSessionPage({ pollMs }: Props) {
           {error}
         </p>
       )}
-      {/* Institution billing refused a normal request (batch 3): emergencies always work. */}
-      {billingBlock && !emergency && (
+      {/* Institution billing paused calls (an unpaid invoice): a few emergency calls are still allowed. */}
+      {billingBlock && (
         <div className="ss-billing">
-          <button
-            type="button"
-            className="ss-billing__emergency"
-            disabled={busy}
-            onClick={() => void start('EMERGENCY', context)}
-          >
-            Make an emergency request instead
-          </button>
-          <span>Only for a real emergency. It goes to the front of the queue.</span>
+          {!emergency && billingBlock !== 'emergency_calls_used' && (
+            <>
+              <button
+                type="button"
+                className="ss-billing__emergency"
+                disabled={busy}
+                onClick={() => void start('EMERGENCY', context)}
+              >
+                Make an emergency request instead
+              </button>
+              <span>Only for a real emergency. It goes to the front of the queue.</span>
+            </>
+          )}
+          {paths.home === '/dashboard/staff' ? (
+            <Link to="/dashboard/staff/help#message-administrator" className="ss-billing__link">
+              Message your administrator
+            </Link>
+          ) : (
+            paths.home === '/dashboard/institution' && (
+              <Link to="/dashboard/institution/billing" className="ss-billing__link">
+                Open Billing
+              </Link>
+            )
+          )}
         </div>
       )}
       {state === 'FAILED' && (

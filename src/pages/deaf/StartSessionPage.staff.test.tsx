@@ -95,22 +95,44 @@ describe('StartSessionPage for institution staff', () => {
     expect(getOpenSessionRequest).not.toHaveBeenCalled();
   });
 
-  it('when billing refuses a normal request, offers an emergency request instead', async () => {
+  it('when calls are paused for an unpaid invoice, offers an emergency call and the administrator', async () => {
     const user = userEvent.setup();
     const message =
-      'Your institution has used all its minutes for this month. Emergency requests still work. Ask your administrator to add more minutes on the Billing page.';
+      "Calls are paused until your institution's subscription is paid. Only 2 emergency calls can be made until then.";
     vi.mocked(createSessionRequest)
       .mockRejectedValueOnce(
-        new ApiError(403, message, { detail: message, code: 'minutes_used_up' }),
+        new ApiError(403, message, { detail: message, code: 'invoice_overdue' }),
       )
       .mockResolvedValueOnce(request('QUEUED'));
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: /connect now/i }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('used all its minutes');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Calls are paused');
+    expect(screen.getByRole('link', { name: 'Message your administrator' })).toHaveAttribute(
+      'href',
+      '/dashboard/staff/help#message-administrator',
+    );
     await user.click(screen.getByRole('button', { name: 'Make an emergency request instead' }));
     expect(createSessionRequest).toHaveBeenLastCalledWith('EMERGENCY', 'GENERAL');
+  });
+
+  it('once the emergency calls allowed are used, offers only the administrator', async () => {
+    const user = userEvent.setup();
+    const message =
+      "Calls are paused until your institution's subscription is paid, and the 2 emergency calls allowed until then have been used.";
+    vi.mocked(createSessionRequest).mockRejectedValue(
+      new ApiError(403, message, { detail: message, code: 'emergency_calls_used' }),
+    );
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: /connect now/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('have been used');
+    expect(
+      screen.queryByRole('button', { name: 'Make an emergency request instead' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Message your administrator' })).toBeInTheDocument();
   });
 
   it('shows no emergency offer for other errors', async () => {

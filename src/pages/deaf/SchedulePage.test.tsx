@@ -97,4 +97,19 @@ describe('SchedulePage', () => {
       expect(screen.getByText('You already have a session booked at that time.')).toBeTruthy(),
     );
   });
+
+  it('lets institution staff book long assignments, with 2 interpreters over 2 hours', () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard/staff/schedule-session']}>
+        <SchedulePage />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText('Duration'), { target: { value: '180' } });
+    expect(screen.getByTestId('two-interpreters')).toHaveTextContent('2 interpreters are needed');
+  });
+
+  it('offers Deaf users the usual lengths only', () => {
+    show();
+    expect(screen.queryByRole('option', { name: /3 hours/ })).toBeNull();
+  });
 });

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { describeError } from '../../services/api';
 import { saveTutorial } from '../../services/staffTutorial';
 import { HelpSupportPage } from '../support/HelpSupportPage';
+import { MessageAdministrator } from './MessageAdministrator';
 import './StaffPages.css';
 
 /** Starts the first-sign-in tutorial again from the first step, on the dashboard (V2-065). */
@@ -37,5 +38,15 @@ function ReplayTutorial() {
 }
 
 export function StaffHelpPage() {
-  return <HelpSupportPage audience="institution_staff" extraContent={<ReplayTutorial />} />;
+  return (
+    <HelpSupportPage
+      audience="institution_staff"
+      extraContent={
+        <>
+          <MessageAdministrator />
+          <ReplayTutorial />
+        </>
+      }
+    />
+  );
 }
