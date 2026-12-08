@@ -35,10 +35,10 @@ const DEPARTMENT_PAGE_SIZE = 5;
 const TYPES = [
   ['HOSPITAL', 'Hospital or clinic'],
   ['COURT', 'Court'],
-  ['GOVERNMENT', 'Government Office'],
-  ['SCHOOL', 'School or Institution'],
-  ['POLICE', 'Police Station'],
-  ['CHURCH', 'Church'],
+  ['GOVERNMENT', 'Government office'],
+  ['SCHOOL', 'School, college or university'],
+  ['POLICE', 'Police station'],
+  ['CHURCH', 'Place of worship'],
   ['OTHER', 'Other'],
 ];
 

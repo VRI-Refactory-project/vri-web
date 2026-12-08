@@ -153,6 +153,8 @@ export function CreateAccountPage({ role = 'deaf' }: Props) {
   });
 
   const [videoDismissed, setVideoDismissed] = useState(false);
+  // The help video file may be missing on the server: then show no player and no promise of one.
+  const [videoFailed, setVideoFailed] = useState(false);
   const [videoProgress, setVideoProgress] = useState(0);
   const [videoDuration, setVideoDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -415,7 +417,7 @@ export function CreateAccountPage({ role = 'deaf' }: Props) {
       steps={isInterpreter ? FLOWS.interpreter : FLOWS.deaf}
       current={2}
     >
-      {!videoDismissed && (
+      {!videoDismissed && !videoFailed && (
         <div className="ca-video-widget">
           <button
             type="button"
@@ -433,6 +435,7 @@ export function CreateAccountPage({ role = 'deaf' }: Props) {
             loop
             muted
             playsInline
+            onError={() => setVideoFailed(true)}
             onLoadedMetadata={(e) => setVideoDuration(e.currentTarget.duration)}
             onTimeUpdate={(e) => {
               const v = e.currentTarget;
@@ -453,7 +456,7 @@ export function CreateAccountPage({ role = 'deaf' }: Props) {
       )}
 
       <h1 className="ca-title">Create your account</h1>
-      <p className="ca-subtitle">Watch the video for help in sign language.</p>
+      {!videoFailed && <p className="ca-subtitle">Watch the video for help in sign language.</p>}
 
       <form onSubmit={onSubmit} noValidate className="ca-form">
         <div className="ca-row">

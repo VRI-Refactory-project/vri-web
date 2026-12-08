@@ -1,4 +1,4 @@
-import { api, setAuthToken, setRefreshHandler } from './api';
+import { ApiError, api, describeError, setAuthToken, setRefreshHandler } from './api';
 
 const res = (status: number, body: unknown = {}) => ({
   ok: status >= 200 && status < 300,
@@ -48,5 +48,31 @@ describe('api token refresh', () => {
       status: 401,
     });
     expect(handler).not.toHaveBeenCalled();
+  });
+});
+
+describe('describeError', () => {
+  it('keeps the server message when it is meant for people', () => {
+    expect(describeError(new ApiError(400, 'That email is already registered.'))).toBe(
+      'That email is already registered.',
+    );
+  });
+
+  it('does not show the server\'s built-in "no match" wording', () => {
+    const message = describeError(
+      new ApiError(404, 'No InterpreterProfile matches the given query.'),
+    );
+
+    expect(message).toBe('We could not find that. It may have been removed.');
+  });
+
+  it('does not show the server\'s "method not allowed" wording', () => {
+    expect(describeError(new ApiError(405, 'Method "POST" not allowed.'))).toBe(
+      'That action is not available yet.',
+    );
+  });
+
+  it('says the server could not be reached for anything else', () => {
+    expect(describeError(new TypeError('Failed to fetch'))).toMatch(/could not reach the server/);
   });
 });

@@ -515,7 +515,7 @@ export function UsersPage() {
         <TablePagination
           page={currentPage}
           pageSize={PAGE_SIZE}
-          total={users?.length ?? 0}
+          total={totalUsers}
           label="users"
           onPageChange={setPage}
         />

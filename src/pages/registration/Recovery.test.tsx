@@ -172,6 +172,21 @@ describe('account recovery pages (V2-008)', () => {
     localStorage.clear();
   });
 
+  it.each([
+    ['deaf@test.com', 'd***@test.com'],
+    ['+256772123456', 'the email address on your account'],
+  ])('says the code goes by email, to %s: %s', async (typed, shown) => {
+    vi.spyOn(authService, 'requestRecovery').mockResolvedValue({ detail: 'ok' });
+    renderFlow();
+
+    await userEvent.type(screen.getByLabelText('Email or phone number'), typed);
+    await userEvent.click(screen.getByRole('button', { name: /send code/i }));
+
+    expect(
+      await screen.findByText(`Enter the 6-digit code we emailed to ${shown}.`),
+    ).toBeInTheDocument();
+  });
+
   it('requests a code, carries the identifier to the reset page, then signs the user in', async () => {
     const request = vi.spyOn(authService, 'requestRecovery').mockResolvedValue({ detail: 'ok' });
     const confirm = vi.spyOn(authService, 'confirmRecovery').mockResolvedValue({
