@@ -113,6 +113,12 @@
   outline-offset: 2px;
 }
 
+.ss-billing__link {
+  color: #4b3a9e;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .ss-billing span {
   color: #5a5775;
   font-size: 13px;

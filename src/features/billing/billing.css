@@ -608,6 +608,33 @@
   font-size: 13px;
 }
 
+/* Pricing v2: the free trial calls left, and the plan card's feature lines. */
+.bl-trial {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  color: #166534;
+  font-size: 13.5px;
+}
+
+.bl-trial svg {
+  flex: none;
+}
+
+.bl-features {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 18px;
+  color: #4b4770;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .bl-limited {
   margin: 12px 0 0;
   padding: 10px 12px;
@@ -691,4 +718,86 @@
   .bl-card {
     padding: 16px;
   }
+}
+
+/* Record payment (SignConnect admin): short fields, a checkbox for withheld tax, a summary that balances. */
+.bl-pay__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.bl-pay__check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #211d42;
+  cursor: pointer;
+}
+
+.bl-pay__check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #382c77;
+}
+
+.bl-pay__summary {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f8f7fd;
+  font-size: 14px;
+}
+
+.bl-pay__summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bl-pay__summary dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  color: #4b4770;
+}
+
+.bl-pay__summary dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bl-pay__balance {
+  padding-top: 8px;
+  border-top: 1px solid #e4e7f2;
+}
+
+.bl-pay__balance dt,
+.bl-pay__balance dd {
+  color: #211d42;
+  font-weight: 800;
+}
+
+.bl-pay__balance--off dt,
+.bl-pay__balance--off dd {
+  color: #b91c1c;
+}
+
+.bl-pay__edit {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #7c6cf0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
 }

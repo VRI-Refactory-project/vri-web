@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  addWhtCertificate,
   cancelInvoice,
   createPlan,
   getAllInvoices,
@@ -23,6 +24,7 @@ vi.mock('../../services/billing', async (importOriginal) => {
     getAllPlans: vi.fn(),
     getCompanyDetails: vi.fn(),
     markInvoicePaid: vi.fn(),
+    addWhtCertificate: vi.fn(),
     recordInvoiceFdn: vi.fn(),
     cancelInvoice: vi.fn(),
     createPlan: vi.fn(),
@@ -35,7 +37,7 @@ const company = (over: Partial<CompanyDetails> = {}): CompanyDetails => ({
   name: 'SignConnect',
   tin: '1000000000',
   address: 'Kampala, Uganda',
-  vat_percent: 18,
+  wht_percent: 6,
   payment_terms_days: 14,
   bank: [],
   placeholder: true,
@@ -53,13 +55,17 @@ const invoice = (over: Partial<Invoice> = {}): Invoice => ({
   due_date: '2026-12-22',
   period_start: null,
   period_end: null,
-  subtotal: 400000,
-  vat_percent: 18,
-  vat_amount: 72000,
-  total: 472000,
+  subtotal: 55000,
+  vat_percent: 0,
+  vat_amount: 0,
+  total: 55000,
   bill_to_name: 'Mulago Hospital',
   paid_at: null,
   paid_reference: '',
+  amount_received: 0,
+  wht_amount: 0,
+  wht_certificate: '',
+  wht_certificate_due: false,
   efris_fdn: '',
   cancel_reason: '',
   lines: [],
@@ -95,18 +101,97 @@ describe('AdminBillingPage', () => {
     expect(screen.queryByText(/before sending real invoices/)).not.toBeInTheDocument();
   });
 
-  it('marks an invoice paid with the bank reference', async () => {
+  it('records a payment in full by bank', async () => {
     const user = userEvent.setup();
     render(<AdminBillingPage />);
 
     await user.click(
-      within(await screen.findByTestId('admin-invoice')).getByRole('button', { name: 'Mark paid' }),
+      within(await screen.findByTestId('admin-invoice')).getByRole('button', {
+        name: 'Record payment',
+      }),
     );
-    await user.type(screen.getByLabelText(/Bank reference/), 'FT26335XYZ');
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mark paid' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByLabelText('Payment summary')).toHaveTextContent(/Balance\s*UGX 0/);
+    await user.type(within(dialog).getByLabelText('Bank reference'), 'FT26335XYZ');
+    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
 
-    expect(markInvoicePaid).toHaveBeenCalledWith(4, 'FT26335XYZ');
+    expect(markInvoicePaid).toHaveBeenCalledWith(
+      4,
+      'FT26335XYZ',
+      expect.objectContaining({ amount_received: 55000, wht_amount: 0, wht_certificate: '' }),
+    );
     await waitFor(() => expect(getAllInvoices).toHaveBeenCalledTimes(2));
+  });
+
+  it('records a payment with 6% tax withheld and the certificate to come', async () => {
+    const user = userEvent.setup();
+    render(<AdminBillingPage />);
+
+    await user.click(
+      within(await screen.findByTestId('admin-invoice')).getByRole('button', {
+        name: 'Record payment',
+      }),
+    );
+    const dialog = screen.getByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Bank reference'), 'FT9');
+    await user.click(within(dialog).getByRole('checkbox', { name: /Tax withheld \(6%\)/ }));
+
+    const summary = within(dialog).getByLabelText('Payment summary');
+    expect(summary).toHaveTextContent('− UGX 3,300');
+    expect(summary).toHaveTextContent(/Received by bank\s*UGX 51,700/);
+    expect(summary).toHaveTextContent(/Balance\s*UGX 0/);
+    expect(within(dialog).getByLabelText('WHT certificate no.')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+
+    expect(markInvoicePaid).toHaveBeenCalledWith(
+      4,
+      'FT9',
+      expect.objectContaining({ amount_received: 51700, wht_amount: 3300, wht_certificate: '' }),
+    );
+  });
+
+  it('lets the withheld amount be edited when it is not exactly 6%', async () => {
+    const user = userEvent.setup();
+    render(<AdminBillingPage />);
+
+    await user.click(
+      within(await screen.findByTestId('admin-invoice')).getByRole('button', {
+        name: 'Record payment',
+      }),
+    );
+    const dialog = screen.getByRole('dialog');
+    await user.click(within(dialog).getByRole('checkbox', { name: /Tax withheld/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Edit amount' }));
+    const amount = within(dialog).getByLabelText('Tax withheld (UGX)');
+    await user.clear(amount);
+    await user.type(amount, '3000');
+
+    expect(within(dialog).getByLabelText('Payment summary')).toHaveTextContent(
+      /Received by bank\s*UGX 52,000/,
+    );
+  });
+
+  it('adds the WHT certificate later to an invoice that is waiting for it', async () => {
+    const user = userEvent.setup();
+    vi.mocked(getAllInvoices).mockResolvedValue([
+      invoice({
+        status: 'paid',
+        status_label: 'Paid',
+        amount_received: 51700,
+        wht_amount: 3300,
+        wht_certificate_due: true,
+      }),
+    ]);
+    vi.mocked(addWhtCertificate).mockResolvedValue(invoice({ status: 'paid' }));
+    render(<AdminBillingPage />);
+
+    const row = await screen.findByTestId('admin-invoice');
+    expect(row).toHaveTextContent('WHT certificate due');
+    await user.click(within(row).getByRole('button', { name: 'Add WHT certificate' }));
+    await user.type(screen.getByLabelText(/WHT certificate number/), 'WHT-12345');
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }));
+
+    expect(addWhtCertificate).toHaveBeenCalledWith(4, 'WHT-12345');
   });
 
   it('records the EFRIS number and cancels with a reason', async () => {
@@ -135,7 +220,7 @@ describe('AdminBillingPage', () => {
     ]);
     render(<AdminBillingPage />);
     const row = await screen.findByTestId('admin-invoice');
-    expect(within(row).queryByRole('button', { name: 'Mark paid' })).not.toBeInTheDocument();
+    expect(within(row).queryByRole('button', { name: 'Record payment' })).not.toBeInTheDocument();
     expect(within(row).queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
   });
 
@@ -156,9 +241,11 @@ describe('AdminBillingPage', () => {
         id: 1,
         name: 'Starter',
         description: '',
-        minutes_per_month: 300,
-        monthly_price: 150000,
-        annual_price: 1500000,
+        minutes_per_month: 0,
+        monthly_price: 0,
+        rate_per_minute: 400,
+        features: [],
+        is_default: true,
         is_active: true,
         sort_order: 0,
       },
@@ -170,11 +257,11 @@ describe('AdminBillingPage', () => {
     await user.click(
       within(await screen.findByTestId('admin-plan')).getByRole('button', { name: 'Edit' }),
     );
-    const price = screen.getByLabelText(/Monthly price/);
+    const price = screen.getByLabelText(/Price per minute/);
     await user.clear(price);
-    await user.type(price, '120000');
+    await user.type(price, '380');
     await user.click(screen.getByRole('button', { name: 'Save plan' }));
 
-    expect(updatePlan).toHaveBeenCalledWith(1, expect.objectContaining({ monthly_price: 120000 }));
+    expect(updatePlan).toHaveBeenCalledWith(1, expect.objectContaining({ rate_per_minute: 380 }));
   });
 });

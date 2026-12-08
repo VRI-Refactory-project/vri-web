@@ -270,6 +270,16 @@ const EMPTY: ScheduleForm = {
   sessionType: '',
 };
 
+/** Longer bookings, for institutions (calls over 2 hours are booked in advance, with 2 interpreters). */
+const LONG_DURATIONS: [string, string][] = [
+  ['90', '1 hour 30 minutes'],
+  ['120', '2 hours'],
+  ['180', '3 hours (2 interpreters)'],
+  ['240', '4 hours (2 interpreters)'],
+  ['360', '6 hours (2 interpreters)'],
+  ['480', 'Full day, 8 hours (2 interpreters)'],
+];
+
 export function SchedulePage() {
   const paths = useRequesterPaths();
   const [form, setForm] = useState<ScheduleForm>(EMPTY);
@@ -429,9 +439,21 @@ export function SchedulePage() {
                 <option value="30">30 minutes</option>
                 <option value="45">45 minutes</option>
                 <option value="60">1 hour</option>
+                {/* Institutions book long assignments ahead: over 2 hours needs 2 interpreters. */}
+                {paths.staff &&
+                  LONG_DURATIONS.map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
               </select>
             </span>
             {errors.duration && <em role="alert">{errors.duration}</em>}
+            {paths.staff && Number(form.duration) > 120 && (
+              <small className="dx-hint" data-testid="two-interpreters">
+                Over 2 hours: 2 interpreters are needed, so it counts double.
+              </small>
+            )}
           </label>
 
           {/* Session Type */}

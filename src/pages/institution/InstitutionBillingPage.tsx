@@ -1,4 +1,13 @@
-import { CalendarClock, Download, FileText, Pencil, Plus, ShieldCheck, Siren } from 'lucide-react';
+import {
+  CalendarClock,
+  Download,
+  FileText,
+  Gift,
+  Pencil,
+  ShieldCheck,
+  Siren,
+  Users,
+} from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Modal } from '../../components/Modal';
 import { describeError } from '../../services/api';
@@ -10,23 +19,21 @@ import {
   getBillingDetails,
   getInvoices,
   getPlans,
-  buyTopUp,
   getSubscription,
-  getTopUps,
   getUsage,
   invoicePdfPath,
-  periodLabel,
+  minutes,
   proformaPath,
   resumeSubscription,
   saveBillingDetails,
   subscribe,
   ugx,
   type BillingDetails,
-  type BillingPeriod,
   type Invoice,
   type Plan,
+  type Subscription,
   type SubscriptionState,
-  type TopUps,
+  type TrialCalls,
   type Usage,
 } from '../../services/billing';
 import '../../features/billing/billing.css';
@@ -39,6 +46,11 @@ const TABS: { value: Tab; label: string }[] = [
   { value: 'invoices', label: 'Invoices' },
   { value: 'details', label: 'Billing details' },
 ];
+
+/** Calls longer than this need two interpreters and count double (the server's setting). */
+const LONG_CALL_HOURS = 2;
+/** Withholding tax an institution may deduct (and pay to URA), then send SignConnect the certificate. */
+const WHT_PERCENT = 6;
 
 // Whether this administrator has hidden the plan cards (a per-browser convenience).
 const HIDE_PLANS_KEY = 'sc-billing-hide-plans';
@@ -58,13 +70,18 @@ const writeHidePlans = (hide: boolean) => {
   }
 };
 
-const daysUntil = (iso: string) =>
-  Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
+/** "UGX 55,000 a month", or "No monthly fee". No VAT: SignConnect is not VAT registered. */
+const feeText = (fee: number) => (fee ? `${ugx(fee)} a month` : 'No monthly fee');
+/** "150 minutes included, then UGX 350 a minute", or "Every minute at UGX 400". */
+const minutesText = (included: number, rate: number) =>
+  included
+    ? `${minutes(included)} included, then ${ugx(rate)} a minute`
+    : `Every minute at ${ugx(rate)}`;
 
 /**
- * The institution administrator's Billing page (institution billing, batch 1): choose a plan (starting
- * with a free trial), see invoices and pay them by bank transfer, and keep the billing details. Staff
- * never see this page: they use the service and never see prices.
+ * The institution administrator's Billing page (pricing v2): the plan (every institution starts on the
+ * default, pay-as-you-go plan and can move up), this month's minutes, invoices (paid by bank transfer)
+ * and the billing details. Staff never see this page: they use the service and never see prices.
  */
 export function InstitutionBillingPage() {
   const [tab, setTab] = useState<Tab>('plan');
@@ -72,7 +89,10 @@ export function InstitutionBillingPage() {
     <div className="bl">
       <header className="bl-header">
         <h1>Billing</h1>
-        <p>Your institution&rsquo;s plan, invoices and billing details. Staff never see prices.</p>
+        <p>
+          Your institution&rsquo;s plan, usage, invoices and billing details. Staff never see
+          prices.
+        </p>
       </header>
 
       <div className="bl-tabs" role="tablist" aria-label="Billing">
@@ -105,14 +125,15 @@ export function InstitutionBillingPage() {
 
 // --- Plan --------------------------------------------------------------------------------------
 
+type Confirm = { plan: Plan } | 'cancel' | null;
+
 function PlanTab() {
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{ sub?: SubscriptionState; plans?: Plan[]; error?: string }>(
     {},
   );
-  const [period, setPeriod] = useState<BillingPeriod>('monthly');
   const [hidePlans, setHidePlans] = useState(readHidePlans);
-  const [confirm, setConfirm] = useState<{ plan: Plan } | 'cancel' | 'topup' | null>(null);
+  const [confirm, setConfirm] = useState<Confirm>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState('');
 
@@ -136,6 +157,7 @@ function PlanTab() {
   if (!state.sub || !state.plans) return <p className="bl-muted">Loading your plan…</p>;
 
   const current = state.sub.subscription;
+  const trial = state.sub.trial;
   const showPlans = !current || !hidePlans;
   const toggleHidePlans = (hide: boolean) => {
     setHidePlans(hide);
@@ -159,214 +181,45 @@ function PlanTab() {
   return (
     <>
       {current && (
-        <section className="bl-card bl-current" aria-label="Your plan">
-          <div className="bl-current__top">
-            <div>
-              <div className="bl-badges">
-                <span className={`bl-badge bl-badge--${current.status}`}>
-                  {current.status_label}
-                </span>
-                {current.cancel_at_period_end && (
-                  <span className="bl-badge bl-badge--cancelled">
-                    Cancelled · ends {formatDay(current.current_period_end)}
-                  </span>
-                )}
-              </div>
-              <h2>{current.plan.name} plan</h2>
-              <p className="bl-muted">
-                {current.minutes_per_month.toLocaleString('en-US')} minutes per month ·{' '}
-                {periodLabel(current.billing_period)} billing · {ugx(current.price)} + VAT per{' '}
-                {current.billing_period === 'annual' ? 'year' : 'month'}
-              </p>
-            </div>
-          </div>
-
-          <UsageMeter reload={version} />
-
-          <ul className="bl-facts">
-            {current.status === 'trial' && current.trial_ends_at && (
-              <li>
-                <CalendarClock size={16} aria-hidden="true" />
-                Free trial: {daysUntil(current.trial_ends_at)} day
-                {daysUntil(current.trial_ends_at) === 1 ? '' : 's'} left, until{' '}
-                {formatDay(current.trial_ends_at)}. Cancel before then and nothing is owed.
-              </li>
-            )}
-            {current.status !== 'trial' && (
-              <li>
-                <CalendarClock size={16} aria-hidden="true" />
-                Current period: {formatDay(current.current_period_start)} to{' '}
-                {formatDay(current.current_period_end)}
-              </li>
-            )}
-            {current.cancel_at_period_end ? (
-              <li className="bl-warn">
-                Cancelled: the service continues until {formatDay(current.current_period_end)}, then
-                stops. No more invoices. You can keep your subscription until then.
-              </li>
-            ) : current.status !== 'trial' ? (
-              <li>The next invoice is issued a few days before the period ends.</li>
-            ) : (
-              <li>
-                The first invoice is issued when the trial ends, {formatDay(current.trial_ends_at)}.
-              </li>
-            )}
-            {current.next_plan && (
-              <li>
-                Changing to the {current.next_plan.name} plan (
-                {periodLabel(current.next_billing_period).toLowerCase()}) from{' '}
-                {formatDay(current.current_period_end)}.
-              </li>
-            )}
-            {current.status === 'past_due' && (
-              <li className="bl-warn">
-                An invoice is overdue. Please pay it by bank transfer (see Invoices). Emergency
-                sessions always stay available.
-              </li>
-            )}
-            <li>
-              <ShieldCheck size={16} aria-hidden="true" />
-              Emergency sessions are never blocked because of billing.
-            </li>
-          </ul>
-
-          {current.cancel_at_period_end ? (
-            <div className="bl-actions">
-              <button
-                type="button"
-                className="bl-btn bl-btn--primary"
-                disabled={busy}
-                onClick={() => void act(resumeSubscription)}
-              >
-                {busy ? 'Saving…' : 'Keep my subscription'}
-              </button>
-              {hidePlans && (
-                <button type="button" className="bl-btn" onClick={() => toggleHidePlans(false)}>
-                  Show plans
-                </button>
-              )}
-              {current.status !== 'trial' && (
-                <button type="button" className="bl-btn" onClick={() => setConfirm('topup')}>
-                  <Plus size={15} aria-hidden="true" /> Buy more minutes
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="bl-actions">
-              {hidePlans && (
-                <button type="button" className="bl-btn" onClick={() => toggleHidePlans(false)}>
-                  Change plan
-                </button>
-              )}
-              {current.status !== 'trial' && (
-                <button type="button" className="bl-btn" onClick={() => setConfirm('topup')}>
-                  <Plus size={15} aria-hidden="true" /> Buy more minutes
-                </button>
-              )}
-              <button
-                type="button"
-                className="bl-btn bl-btn--danger-text"
-                onClick={() => setConfirm('cancel')}
-              >
-                Cancel subscription
-              </button>
-            </div>
-          )}
-        </section>
+        <CurrentPlan
+          current={current}
+          trial={trial}
+          version={version}
+          hidePlans={hidePlans}
+          onShowPlans={() => toggleHidePlans(false)}
+          onCancel={() => setConfirm('cancel')}
+          onKeep={() => void act(resumeSubscription)}
+          busy={busy}
+        />
       )}
 
       {showPlans && (
         <section aria-label="Plans">
           <div className="bl-plans-head">
             <h2>{current ? 'Plans' : 'Choose a plan'}</h2>
-            <div className="bl-plans-tools">
-              <div className="bl-switch" role="group" aria-label="Billing period">
-                {(['monthly', 'annual'] as BillingPeriod[]).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={period === value}
-                    onClick={() => setPeriod(value)}
-                  >
-                    {value === 'monthly' ? 'Monthly' : 'Annual (2 months free)'}
-                  </button>
-                ))}
-              </div>
-              {current && (
-                <button type="button" className="bl-btn" onClick={() => toggleHidePlans(true)}>
-                  Hide plans
-                </button>
-              )}
-            </div>
+            {current && (
+              <button type="button" className="bl-btn" onClick={() => toggleHidePlans(true)}>
+                Hide plans
+              </button>
+            )}
           </div>
-          {current?.cancel_at_period_end && (
-            <p className="bl-note">
-              To switch plans, choose <strong>Keep my subscription</strong> first.
-            </p>
-          )}
-          {!current && state.sub.trial_available && (
-            <p className="bl-note">
-              Start with a <strong>7-day free trial</strong>. Your staff can use SignConnect
-              straight away. Cancel within 7 days and nothing is owed.
-            </p>
-          )}
           <div className="bl-plans">
-            {state.plans.map((plan) => {
-              const price = period === 'annual' ? plan.annual_price : plan.monthly_price;
-              const isCurrent = current?.plan.id === plan.id && current.billing_period === period;
-              return (
-                <article
-                  key={plan.id}
-                  className={`bl-card bl-plan${current?.plan.id === plan.id ? ' bl-plan--current' : ''}`}
-                  data-testid="plan"
-                >
-                  <div className="bl-plan__title">
-                    <h3>{plan.name}</h3>
-                    {current?.plan.id === plan.id && (
-                      <span className="bl-badge bl-badge--active">Current plan</span>
-                    )}
-                  </div>
-                  <p className="bl-muted">{plan.description}</p>
-                  <p className="bl-price">
-                    {ugx(price)}
-                    <small> / {period === 'annual' ? 'year' : 'month'} + VAT</small>
-                  </p>
-                  <p>{plan.minutes_per_month.toLocaleString('en-US')} minutes per month</p>
-                  {!current?.cancel_at_period_end && (
-                    <button
-                      type="button"
-                      className="bl-btn bl-btn--primary"
-                      disabled={isCurrent || busy}
-                      onClick={() => setConfirm({ plan })}
-                    >
-                      {isCurrent
-                        ? 'Your plan'
-                        : current
-                          ? 'Switch to this plan'
-                          : state.sub!.trial_available
-                            ? 'Start free trial'
-                            : 'Subscribe'}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="bl-link"
-                    onClick={() =>
-                      void downloadPdf(
-                        proformaPath(plan.id, period),
-                        `SignConnect-proforma-${plan.name}-${period}.pdf`,
-                      ).catch((err) => setActionError(describeError(err)))
-                    }
-                  >
-                    <Download size={14} aria-hidden="true" /> Download proforma invoice
-                  </button>
-                </article>
-              );
-            })}
+            {state.plans.map((plan) => (
+              <PlanCard
+                key={plan.id}
+                plan={plan}
+                current={current}
+                busy={busy}
+                onChoose={() => setConfirm({ plan })}
+                onError={setActionError}
+              />
+            ))}
           </div>
           <p className="bl-muted bl-small">
-            Prices exclude VAT (18%). Invoices are paid by bank transfer. A proforma invoice helps
-            your finance office raise a purchase order (LPO).
+            Calls over {LONG_CALL_HOURS} hours need 2 interpreters and count double, so book them in
+            advance. Invoices are sent at the end of each month and paid by bank transfer. If your
+            institution withholds tax, deduct {WHT_PERCENT}% and send us the WHT certificate. A
+            proforma invoice helps your finance office raise a purchase order (LPO).
           </p>
         </section>
       )}
@@ -378,13 +231,17 @@ function PlanTab() {
       )}
 
       {confirm === 'cancel' && current && (
-        <Modal title="Cancel subscription?" onClose={busy ? undefined : () => setConfirm(null)}>
+        <Modal title="Cancel plan?" onClose={busy ? undefined : () => setConfirm(null)}>
           <div className="bl-dialog">
-            <h2>Cancel subscription?</h2>
+            <h2>Cancel your {current.plan.name} plan?</h2>
             <p>
-              {current.status === 'trial'
-                ? 'You are in the free trial: the subscription ends now and nothing is owed.'
-                : `The service continues until ${formatDay(current.current_period_end)}, then stops. No more invoices are issued. Invoices already issued still need to be paid.`}
+              Your {current.plan.name} plan stops on {formatDay(current.current_period_end)}. You
+              then move to the {defaultPlanName(state.plans)} plan: no monthly fee, and every minute
+              is charged. Your staff can keep making calls.
+            </p>
+            <p className="bl-muted">
+              This month&rsquo;s invoice (for any extra minutes) still comes on{' '}
+              {formatDay(current.current_period_end)}.
             </p>
             {actionError && (
               <p className="bl-error" role="alert">
@@ -393,7 +250,7 @@ function PlanTab() {
             )}
             <div className="bl-dialog__buttons">
               <button type="button" className="bl-btn" onClick={() => setConfirm(null)}>
-                Keep subscription
+                Keep my plan
               </button>
               <button
                 type="button"
@@ -401,44 +258,24 @@ function PlanTab() {
                 disabled={busy}
                 onClick={() => void act(cancelSubscription)}
               >
-                Cancel subscription
+                Cancel plan
               </button>
             </div>
           </div>
         </Modal>
       )}
 
-      {confirm === 'topup' && current && (
-        <TopUpDialog
-          periodEnd={current.current_period_end}
-          onClose={() => setConfirm(null)}
-          onBought={() => {
-            setConfirm(null);
-            setVersion((v) => v + 1);
-          }}
-        />
-      )}
-
-      {confirm && confirm !== 'cancel' && confirm !== 'topup' && (
+      {confirm && confirm !== 'cancel' && (
         <Modal title="Confirm plan" onClose={busy ? undefined : () => setConfirm(null)}>
           <div className="bl-dialog">
             <h2>
-              {current ? 'Switch' : 'Start'} the {confirm.plan.name} plan?
+              {current ? 'Switch to' : 'Start'} the {confirm.plan.name} plan?
             </h2>
             <p>
-              {ugx(period === 'annual' ? confirm.plan.annual_price : confirm.plan.monthly_price)} +
-              VAT per {period === 'annual' ? 'year' : 'month'},{' '}
-              {confirm.plan.minutes_per_month.toLocaleString('en-US')} minutes per month.
+              {feeText(confirm.plan.monthly_price)} ·{' '}
+              {minutesText(confirm.plan.minutes_per_month, confirm.plan.rate_per_minute)}.
             </p>
-            <p className="bl-muted">
-              {current
-                ? current.status === 'trial'
-                  ? 'You are in the free trial, so the change applies straight away.'
-                  : `The change applies from the next period, on ${formatDay(current.current_period_end)}.`
-                : state.sub.trial_available
-                  ? 'Your 7-day free trial starts now. The first invoice is issued when it ends.'
-                  : 'The first invoice is issued now and is due within 14 days.'}
-            </p>
+            <p className="bl-muted">{changeWhen(current, confirm.plan)}</p>
             {actionError && (
               <p className="bl-error" role="alert">
                 {actionError}
@@ -454,9 +291,7 @@ function PlanTab() {
                 disabled={busy}
                 onClick={() =>
                   void act(() =>
-                    current
-                      ? changePlan(confirm.plan.id, period)
-                      : subscribe(confirm.plan.id, period),
+                    current ? changePlan(confirm.plan.id) : subscribe(confirm.plan.id),
                   )
                 }
               >
@@ -467,6 +302,195 @@ function PlanTab() {
         </Modal>
       )}
     </>
+  );
+}
+
+const defaultPlanName = (plans: Plan[]) => plans.find((p) => p.is_default)?.name ?? 'Starter';
+
+/** When a plan change takes effect, in words. */
+function changeWhen(current: Subscription | null, plan: Plan) {
+  if (!current)
+    return plan.monthly_price
+      ? `It starts now. The first month's invoice (${ugx(plan.monthly_price)}) is sent today.`
+      : 'It starts now. You pay only for the minutes used, at the end of each month.';
+  if (plan.id === current.plan.id) return 'You keep this plan; the change you asked for is undone.';
+  if (plan.monthly_price > current.price)
+    return `It starts now: a new month begins today with ${minutes(plan.minutes_per_month)} included. Today's invoice has the first month (${ugx(plan.monthly_price)}) and any minutes used so far this month.`;
+  return `It starts on ${formatDay(current.current_period_end)}, when this month ends. Until then you keep your current plan.`;
+}
+
+function CurrentPlan({
+  current,
+  trial,
+  version,
+  hidePlans,
+  onShowPlans,
+  onCancel,
+  onKeep,
+  busy,
+}: {
+  current: Subscription;
+  trial: TrialCalls;
+  version: number;
+  hidePlans: boolean;
+  onShowPlans: () => void;
+  onCancel: () => void;
+  onKeep: () => void;
+  busy: boolean;
+}) {
+  const ends = formatDay(current.current_period_end);
+  return (
+    <section className="bl-card bl-current" aria-label="Your plan">
+      <div className="bl-badges">
+        <span className={`bl-badge bl-badge--${current.status}`}>{current.status_label}</span>
+        {current.cancel_at_period_end && (
+          <span className="bl-badge bl-badge--cancelled">Stops on {ends}</span>
+        )}
+      </div>
+      <h2>{current.plan.name} plan</h2>
+      <p className="bl-muted">
+        {feeText(current.price)} · {minutesText(current.minutes_per_month, current.rate_per_minute)}
+      </p>
+
+      <UsageMeter reload={version} />
+
+      {trial.calls_left > 0 && (
+        <p className="bl-trial" data-testid="trial-calls">
+          <Gift size={16} aria-hidden="true" /> Free trial calls:{' '}
+          <strong>{trial.calls_left}</strong> of {trial.calls_total} left. Each is free for the
+          first {trial.minutes_per_call} minutes.
+        </p>
+      )}
+
+      <ul className="bl-facts">
+        <li>
+          <CalendarClock size={16} aria-hidden="true" />
+          This month: {formatDay(current.current_period_start)} to {ends}. Your next invoice is sent
+          on {ends}.
+        </li>
+        {current.cancel_at_period_end ? (
+          <li className="bl-warn">
+            Your {current.plan.name} plan stops on {ends}. You then move to the{' '}
+            {current.next_plan?.name ?? 'Starter'} plan: no monthly fee, every minute charged. You
+            can keep your plan until then.
+          </li>
+        ) : (
+          current.next_plan && (
+            <li>
+              Changing to the {current.next_plan.name} plan from {ends}.
+            </li>
+          )
+        )}
+        {current.status === 'past_due' && (
+          <li className="bl-warn">
+            An invoice is overdue. Please pay it by bank transfer (see Invoices). If it is still
+            unpaid 14 days after its due date, your staff&rsquo;s calls are paused until it is paid.
+          </li>
+        )}
+        <li>
+          <Users size={16} aria-hidden="true" />
+          Calls over {LONG_CALL_HOURS} hours need 2 interpreters and count double. Book them in
+          advance.
+        </li>
+        <li>
+          <ShieldCheck size={16} aria-hidden="true" />
+          If calls are ever paused for an unpaid invoice, 2 emergency calls can still be made.
+        </li>
+      </ul>
+
+      <div className="bl-actions">
+        {current.cancel_at_period_end ? (
+          <button type="button" className="bl-btn bl-btn--primary" disabled={busy} onClick={onKeep}>
+            {busy ? 'Saving…' : 'Keep my plan'}
+          </button>
+        ) : (
+          current.price > 0 && (
+            <button type="button" className="bl-btn bl-btn--danger-text" onClick={onCancel}>
+              Cancel plan
+            </button>
+          )
+        )}
+        {hidePlans && (
+          <button type="button" className="bl-btn" onClick={onShowPlans}>
+            Change plan
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function PlanCard({
+  plan,
+  current,
+  busy,
+  onChoose,
+  onError,
+}: {
+  plan: Plan;
+  current: Subscription | null;
+  busy: boolean;
+  onChoose: () => void;
+  onError: (message: string) => void;
+}) {
+  const isCurrent = current?.plan.id === plan.id;
+  const isNext = current?.next_plan?.id === plan.id;
+  const label = !current
+    ? 'Choose'
+    : isCurrent
+      ? current.next_plan
+        ? 'Keep this plan'
+        : 'Your plan'
+      : isNext
+        ? `From ${formatDay(current.current_period_end)}`
+        : plan.monthly_price > current.price
+          ? 'Upgrade now'
+          : `Switch from ${formatDay(current.current_period_end)}`;
+  const disabled = busy || (isCurrent && !current?.next_plan) || isNext;
+  return (
+    <article
+      className={`bl-card bl-plan${isCurrent ? ' bl-plan--current' : ''}`}
+      data-testid="plan"
+    >
+      <div className="bl-plan__title">
+        <h3>{plan.name}</h3>
+        {isCurrent && <span className="bl-badge bl-badge--active">Current plan</span>}
+      </div>
+      {plan.description && <p className="bl-muted">{plan.description}</p>}
+      <p className="bl-price">
+        {plan.monthly_price ? ugx(plan.monthly_price) : 'No fee'}
+        <small>{plan.monthly_price ? ' / month' : ' · pay as you go'}</small>
+      </p>
+      <p>{minutesText(plan.minutes_per_month, plan.rate_per_minute)}</p>
+      {plan.features.length > 0 && (
+        <ul className="bl-features">
+          {plan.features.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
+      <button
+        type="button"
+        className="bl-btn bl-btn--primary"
+        disabled={disabled}
+        onClick={onChoose}
+      >
+        {label}
+      </button>
+      {plan.monthly_price > 0 && (
+        <button
+          type="button"
+          className="bl-link"
+          onClick={() =>
+            void downloadPdf(proformaPath(plan.id), `SignConnect-proforma-${plan.name}.pdf`).catch(
+              (err) => onError(describeError(err)),
+            )
+          }
+        >
+          <Download size={14} aria-hidden="true" /> Download proforma invoice
+        </button>
+      )}
+    </article>
   );
 }
 
@@ -488,60 +512,71 @@ function useUsage(reload = 0) {
   return state;
 }
 
-const plural = (n: number, word: string) =>
-  `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
-
-/** The bar on the plan card: it loads the usage itself, and shows nothing without a plan. */
+/** The minutes on the plan card: it loads the usage itself, and shows nothing without a plan. */
 function UsageMeter({ reload }: { reload: number }) {
   const { usage } = useUsage(reload);
   return usage ? <UsageMeterView usage={usage} /> : null;
 }
 
-/** Minutes used this month (or in the trial) out of the allowance. */
+/** This month's minutes: the included ones used (with a bar), or the minutes charged on pay as you go. */
 function UsageMeterView({ usage }: { usage: Usage }) {
-  const level = usage.percent >= 100 ? 'full' : usage.percent >= 80 ? 'high' : 'ok';
+  const ends = formatDay(usage.window_end);
+  const level = usage.extra > 0 ? 'full' : usage.low ? 'high' : 'ok';
   return (
     <div className="bl-meter" data-testid="usage-meter">
-      <div className="bl-meter__top">
-        <strong>
-          {usage.used.toLocaleString('en-US')} of {plural(usage.allowance, 'minute')} used
-        </strong>
-        <span className="bl-muted">
-          {usage.trial ? 'In the free trial' : 'This month'} · {plural(usage.days_left, 'day')} left
-        </span>
-      </div>
-      <div
-        className={`bl-meter__bar bl-meter__bar--${level}`}
-        role="progressbar"
-        aria-label="Minutes used"
-        aria-valuemin={0}
-        aria-valuemax={usage.allowance}
-        aria-valuenow={Math.min(usage.used, usage.allowance)}
-      >
-        <span style={{ width: `${usage.percent}%` }} />
-      </div>
-      {usage.topup_minutes > 0 && (
-        <p className="bl-muted bl-meter__note">
-          {plural(usage.plan_minutes, 'plan minute')} +{' '}
-          {plural(usage.topup_minutes, 'extra minute')} you bought.
-        </p>
+      {usage.included > 0 ? (
+        <>
+          <div className="bl-meter__top">
+            <strong>
+              {usage.used.toLocaleString('en-US')} of {minutes(usage.included)} used
+            </strong>
+            <span className="bl-muted">
+              This month · {usage.days_left} day{usage.days_left === 1 ? '' : 's'} left
+            </span>
+          </div>
+          <div
+            className={`bl-meter__bar bl-meter__bar--${level}`}
+            role="progressbar"
+            aria-label="Included minutes used"
+            aria-valuemin={0}
+            aria-valuemax={usage.included}
+            aria-valuenow={Math.min(usage.used, usage.included)}
+          >
+            <span style={{ width: `${usage.percent}%` }} />
+          </div>
+          {usage.low && usage.extra === 0 && (
+            <p className="bl-warn bl-meter__note">
+              Only {minutes(usage.remaining)} left. Please renew your minutes to keep the service
+              running: after that, calls are charged at {ugx(usage.rate)} a minute until {ends}.
+            </p>
+          )}
+          {usage.extra > 0 && (
+            <p className="bl-warn bl-meter__note">
+              {minutes(usage.extra)} beyond the included ones so far: {ugx(usage.extra_charge)} on
+              your invoice on {ends}. Calls carry on as normal.
+            </p>
+          )}
+        </>
+      ) : (
+        <div className="bl-meter__top">
+          <strong>{minutes(usage.used)} this month</strong>
+          <span className="bl-muted">
+            {ugx(usage.extra_charge)} so far, on your invoice on {ends}
+          </span>
+        </div>
       )}
-      {usage.over > 0 && (
-        <p className="bl-warn bl-meter__note">
-          {plural(usage.over, 'minute')} over{' '}
-          {usage.trial
-            ? 'the trial minutes (not charged).'
-            : 'the plan, invoiced when the month ends.'}{' '}
-          Emergency sessions are never blocked.
+      {usage.long_calls > 0 && (
+        <p className="bl-muted bl-meter__note">
+          Includes {usage.long_calls} call{usage.long_calls === 1 ? '' : 's'} over {LONG_CALL_HOURS}{' '}
+          hours, counted double (2 interpreters).
         </p>
       )}
       {usage.limited && (
         <p className="bl-limited" role="status" data-testid="usage-limited">
-          {usage.limited.code === 'invoice_overdue'
-            ? 'An invoice is long overdue, so only emergency sessions can be started until it is paid (see Invoices).'
-            : usage.trial
-              ? `The trial minutes are used up. Only emergency sessions can be started until the trial ends on ${formatDay(usage.window_end)}.`
-              : `This month's minutes are used up. Only emergency sessions can be started until ${formatDay(usage.window_end)}, unless you buy more minutes.`}
+          Calls are paused until an overdue invoice is paid (see Invoices).{' '}
+          {usage.emergency_calls_left
+            ? `${usage.emergency_calls_left} emergency call${usage.emergency_calls_left === 1 ? '' : 's'} can still be made.`
+            : 'The emergency calls allowed until then have been used.'}
         </p>
       )}
     </div>
@@ -568,13 +603,14 @@ function UsageTab() {
     <>
       <section className="bl-card" aria-label="Minutes this month">
         <h2 className="bl-card__title">
-          {usage.trial ? 'Free trial' : 'This month'}: {formatDay(usage.window_start)} to{' '}
-          {formatDay(usage.window_end)}
+          This month: {formatDay(usage.window_start)} to {formatDay(usage.window_end)}
         </h2>
         <UsageMeterView usage={usage} />
         <p className="bl-muted bl-small">
-          A session counts from when the interpreter joins to when the call ends, to the nearest
-          minute. Sessions your staff start use these minutes.
+          A call counts from when the interpreter joins to when it ends, to the nearest minute.
+          Calls over {LONG_CALL_HOURS} hours count double (2 interpreters). The first{' '}
+          {usage.trial.calls_total} calls are free trial calls: free for the first{' '}
+          {usage.trial.minutes_per_call} minutes ({usage.trial.calls_left} left).
         </p>
       </section>
 
@@ -583,7 +619,7 @@ function UsageTab() {
           By staff member
         </h2>
         {usage.by_staff.length === 0 ? (
-          <p className="bl-muted">No sessions yet this month.</p>
+          <p className="bl-muted">No calls yet this month.</p>
         ) : (
           <ul className="bl-list">
             {usage.by_staff.map((row) => (
@@ -596,8 +632,10 @@ function UsageTab() {
                   <strong>{row.name}</strong>
                   {row.department && <small>{row.department}</small>}
                 </div>
-                <span className="bl-muted">{plural(row.sessions, 'session')}</span>
-                <span className="bl-amount">{plural(row.minutes, 'min')}</span>
+                <span className="bl-muted">
+                  {row.sessions} call{row.sessions === 1 ? '' : 's'}
+                </span>
+                <span className="bl-amount">{row.minutes.toLocaleString('en-US')} min</span>
               </li>
             ))}
           </ul>
@@ -607,138 +645,34 @@ function UsageTab() {
       {usage.sessions.length > 0 && (
         <section className="bl-card" aria-labelledby="bl-usage-sessions">
           <h2 id="bl-usage-sessions" className="bl-card__title">
-            Sessions this month
+            Calls this month
           </h2>
           <ul className="bl-list">
             {usage.sessions.map((s) => (
               <li key={s.id} className="bl-row bl-row--usage" data-testid="usage-session">
                 <div>
                   <strong>{s.staff}</strong>
-                  <small>{formatDay(s.ended_at)}</small>
+                  <small>
+                    {formatDay(s.ended_at)} · {s.minutes} min
+                    {s.counted !== s.minutes && ` (counts as ${s.counted})`}
+                  </small>
                 </div>
-                {s.emergency ? (
-                  <span className="bl-badge bl-badge--overdue">
-                    <Siren size={12} aria-hidden="true" /> Emergency
-                  </span>
-                ) : (
-                  <span />
-                )}
-                <span className="bl-amount">{plural(s.minutes, 'min')}</span>
+                <span className="bl-badges">
+                  {s.emergency && (
+                    <span className="bl-badge bl-badge--overdue">
+                      <Siren size={12} aria-hidden="true" /> Emergency
+                    </span>
+                  )}
+                  {s.long_call && <span className="bl-badge bl-badge--issued">2 interpreters</span>}
+                  {s.trial && <span className="bl-badge bl-badge--active">Free trial call</span>}
+                </span>
+                <span className="bl-amount">{s.counted.toLocaleString('en-US')} min</span>
               </li>
             ))}
           </ul>
         </section>
       )}
     </>
-  );
-}
-
-// --- Extra minutes (batch 3) -------------------------------------------------------------------
-
-function TopUpDialog({
-  periodEnd,
-  onClose,
-  onBought,
-}: {
-  periodEnd: string;
-  onClose: () => void;
-  onBought: () => void;
-}) {
-  const [state, setState] = useState<{ data?: TopUps; error?: string }>({});
-  const [minutes, setMinutes] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    let cancelled = false;
-    getTopUps().then(
-      (data) => {
-        if (cancelled) return;
-        setState({ data });
-        setMinutes(data.packs[0]?.minutes ?? null);
-      },
-      (err) => !cancelled && setState({ error: describeError(err) }),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const buy = async () => {
-    if (minutes === null) return;
-    setBusy(true);
-    setError('');
-    try {
-      await buyTopUp(minutes);
-      onBought();
-    } catch (err) {
-      setError(describeError(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const data = state.data;
-  return (
-    <Modal title="Buy more minutes" onClose={busy ? undefined : onClose}>
-      <div className="bl-dialog">
-        <h2>Buy more minutes</h2>
-        {state.error ? (
-          <p className="bl-error" role="alert">
-            {state.error}
-          </p>
-        ) : !data ? (
-          <p className="bl-muted">Loading…</p>
-        ) : !data.available ? (
-          <p>{data.reason}</p>
-        ) : (
-          <>
-            <p>
-              The minutes are added straight away and can be used until {formatDay(periodEnd)}. An
-              invoice is issued now and is paid by bank transfer like the others.
-            </p>
-            <div className="bl-packs" role="radiogroup" aria-label="Minute packs">
-              {data.packs.map((pack) => (
-                <label key={pack.minutes} className="bl-pack">
-                  <input
-                    type="radio"
-                    name="topup-pack"
-                    checked={minutes === pack.minutes}
-                    onChange={() => setMinutes(pack.minutes)}
-                  />
-                  <span>
-                    <strong>+{pack.minutes.toLocaleString('en-US')} minutes</strong>
-                    <small>
-                      {ugx(pack.price)} + VAT ({data.vat_percent}%)
-                    </small>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </>
-        )}
-        {error && (
-          <p className="bl-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="bl-dialog__buttons">
-          <button type="button" className="bl-btn" onClick={onClose} disabled={busy}>
-            Back
-          </button>
-          {data?.available && (
-            <button
-              type="button"
-              className="bl-btn bl-btn--primary"
-              disabled={busy || minutes === null}
-              onClick={() => void buy()}
-            >
-              {busy ? 'Buying…' : 'Buy and get the invoice'}
-            </button>
-          )}
-        </div>
-      </div>
-    </Modal>
   );
 }
 
@@ -779,7 +713,11 @@ function InvoicesTab() {
         </p>
       )}
       {state.invoices.length === 0 ? (
-        <p className="bl-muted">No invoices yet.</p>
+        <p className="bl-muted" data-testid="no-invoices">
+          <strong>No invoices yet.</strong> SignConnect sends your invoices automatically at the end
+          of each month (and straight away when you move to a plan with a monthly fee). You get each
+          one by email and find it here. You never need to create or send an invoice.
+        </p>
       ) : (
         <ul className="bl-list">
           {state.invoices.map((invoice) => (
@@ -796,7 +734,14 @@ function InvoicesTab() {
                 </small>
               </div>
               <span className="bl-amount">{ugx(invoice.total)}</span>
-              <span className={`bl-badge bl-badge--${invoice.status}`}>{invoice.status_label}</span>
+              <span className="bl-badges">
+                <span className={`bl-badge bl-badge--${invoice.status}`}>
+                  {invoice.status_label}
+                </span>
+                {invoice.wht_certificate_due && (
+                  <span className="bl-badge bl-badge--overdue">Send WHT certificate</span>
+                )}
+              </span>
               <button
                 type="button"
                 className="bl-btn"

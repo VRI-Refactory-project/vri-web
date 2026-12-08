@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Modal } from '../../components/Modal';
 import { describeError } from '../../services/api';
 import {
+  addWhtCertificate,
   cancelInvoice,
   createPlan,
   downloadPdf,
@@ -79,7 +80,11 @@ export function AdminBillingPage() {
         ))}
       </div>
 
-      {tab === 'invoices' ? <InvoicesPanel /> : <PlansPanel />}
+      {tab === 'invoices' ? (
+        <InvoicesPanel whtPercent={company?.wht_percent ?? 6} />
+      ) : (
+        <PlansPanel />
+      )}
     </main>
   );
 }
@@ -92,17 +97,13 @@ const STATUS_FILTERS = [
   { value: 'overdue', label: 'Overdue' },
   { value: 'paid', label: 'Paid' },
   { value: 'cancelled', label: 'Cancelled' },
+  { value: 'wht_due', label: 'WHT certificate due' },
 ];
 
-type InvoiceAction = { kind: 'paid' | 'fdn' | 'cancel'; invoice: Invoice };
+type InvoiceAction = { kind: 'paid' | 'fdn' | 'cancel' | 'wht'; invoice: Invoice };
+type TextAction = { kind: 'fdn' | 'cancel' | 'wht'; invoice: Invoice };
 
 const ACTION_TEXT = {
-  paid: {
-    title: 'Mark invoice paid',
-    field: 'Bank reference',
-    hint: 'The reference on the bank statement for this payment.',
-    submit: 'Mark paid',
-  },
   fdn: {
     title: 'Record EFRIS number',
     field: 'EFRIS Fiscal Document Number (FDN)',
@@ -115,9 +116,18 @@ const ACTION_TEXT = {
     hint: 'Why it is cancelled. The invoice is kept, marked cancelled.',
     submit: 'Cancel invoice',
   },
+  wht: {
+    title: 'Add WHT certificate',
+    field: 'WHT certificate number',
+    hint: 'From the withholding tax certificate the institution sent.',
+    submit: 'Save',
+  },
 };
 
-function InvoicesPanel() {
+/** The withholding tax an institution may deduct, rounded to the shilling. */
+const whtFor = (total: number, percent: number) => Math.round((total * percent) / 100);
+
+function InvoicesPanel({ whtPercent }: { whtPercent: number }) {
   const [status, setStatus] = useState('');
   const [typed, setTyped] = useState('');
   const [search, setSearch] = useState('');
@@ -164,8 +174,8 @@ function InvoicesPanel() {
     setActionError('');
     try {
       const { kind, invoice } = action;
-      if (kind === 'paid') await markInvoicePaid(invoice.id, value);
-      else if (kind === 'fdn') await recordInvoiceFdn(invoice.id, value);
+      if (kind === 'fdn') await recordInvoiceFdn(invoice.id, value);
+      else if (kind === 'wht') await addWhtCertificate(invoice.id, value);
       else await cancelInvoice(invoice.id, value);
       setAction(null);
       setVersion((v) => v + 1);
@@ -223,21 +233,33 @@ function InvoicesPanel() {
                     {invoice.institution} · issued {formatDay(invoice.issued_at)} · due{' '}
                     {formatDay(invoice.due_date)}
                     {invoice.paid_reference && ` · paid, ref ${invoice.paid_reference}`}
+                    {invoice.wht_amount > 0 &&
+                      ` · WHT ${ugx(invoice.wht_amount)}${invoice.wht_certificate ? `, certificate ${invoice.wht_certificate}` : ''}`}
                     {invoice.efris_fdn && ` · FDN ${invoice.efris_fdn}`}
                   </small>
                 </div>
                 <span className="bl-amount">{ugx(invoice.total)}</span>
-                <span className={`bl-badge bl-badge--${invoice.status}`}>
-                  {invoice.status_label}
+                <span className="bl-badges">
+                  <span className={`bl-badge bl-badge--${invoice.status}`}>
+                    {invoice.status_label}
+                  </span>
+                  {invoice.wht_certificate_due && (
+                    <span className="bl-badge bl-badge--overdue">WHT certificate due</span>
+                  )}
                 </span>
                 <div className="bl-row__actions">
+                  {invoice.wht_certificate_due && (
+                    <button type="button" className="bl-btn" onClick={() => open('wht', invoice)}>
+                      Add WHT certificate
+                    </button>
+                  )}
                   {unpaid && (
                     <button
                       type="button"
                       className="bl-btn bl-btn--primary"
                       onClick={() => open('paid', invoice)}
                     >
-                      Mark paid
+                      Record payment
                     </button>
                   )}
                   {invoice.status !== 'cancelled' && (
@@ -273,12 +295,55 @@ function InvoicesPanel() {
         </ul>
       )}
 
+      {action?.kind === 'paid' && (
+        <RecordPaymentDialog
+          invoice={action.invoice}
+          whtPercent={whtPercent}
+          onClose={() => setAction(null)}
+          onRecorded={() => {
+            setAction(null);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
+
+      {action && action.kind !== 'paid' && (
+        <TextActionDialog
+          action={action as TextAction}
+          value={value}
+          busy={busy}
+          error={actionError}
+          onChange={setValue}
+          onClose={() => setAction(null)}
+          onSubmit={submit}
+        />
+      )}
+    </section>
+  );
+}
+
+function TextActionDialog({
+  action,
+  value,
+  busy,
+  error,
+  onChange,
+  onClose,
+  onSubmit,
+}: {
+  action: TextAction;
+  value: string;
+  busy: boolean;
+  error: string;
+  onChange: (value: string) => void;
+  onClose: () => void;
+  onSubmit: (event: FormEvent) => void;
+}) {
+  return (
+    <>
       {action && (
-        <Modal
-          title={ACTION_TEXT[action.kind].title}
-          onClose={busy ? undefined : () => setAction(null)}
-        >
-          <form className="bl-dialog" onSubmit={submit}>
+        <Modal title={ACTION_TEXT[action.kind].title} onClose={busy ? undefined : onClose}>
+          <form className="bl-dialog" onSubmit={onSubmit}>
             <h2>{ACTION_TEXT[action.kind].title}</h2>
             <p>
               {action.invoice.number} · {action.invoice.institution} · {ugx(action.invoice.total)}
@@ -288,18 +353,18 @@ function InvoicesPanel() {
               <input
                 required
                 value={value}
-                maxLength={action.kind === 'fdn' ? 40 : action.kind === 'paid' ? 100 : 200}
-                onChange={(e) => setValue(e.target.value)}
+                maxLength={action.kind === 'fdn' ? 40 : action.kind === 'wht' ? 60 : 200}
+                onChange={(e) => onChange(e.target.value)}
               />
               <small>{ACTION_TEXT[action.kind].hint}</small>
             </label>
-            {actionError && (
+            {error && (
               <p className="bl-error" role="alert">
-                {actionError}
+                {error}
               </p>
             )}
             <div className="bl-dialog__buttons">
-              <button type="button" className="bl-btn" onClick={() => setAction(null)}>
+              <button type="button" className="bl-btn" onClick={onClose}>
                 Back
               </button>
               <button
@@ -313,7 +378,179 @@ function InvoicesPanel() {
           </form>
         </Modal>
       )}
-    </section>
+    </>
+  );
+}
+
+const todayIso = () => {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+};
+
+/**
+ * Record payment (like QuickBooks / Xero / Zoho Books): the bank reference and date, and a "Tax withheld"
+ * checkbox. With it, 6% is taken off and the rest is the bank payment; "Edit amount" covers the rare case
+ * where an institution withheld a different amount. The summary must balance to zero.
+ */
+function RecordPaymentDialog({
+  invoice,
+  whtPercent,
+  onClose,
+  onRecorded,
+}: {
+  invoice: Invoice;
+  whtPercent: number;
+  onClose: () => void;
+  onRecorded: () => void;
+}) {
+  const [reference, setReference] = useState('');
+  const [paidOn, setPaidOn] = useState(todayIso);
+  const [withheld, setWithheld] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [tax, setTax] = useState(String(whtFor(invoice.total, whtPercent)));
+  const [certificate, setCertificate] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const taxAmount = withheld ? Math.max(0, Math.round(Number(tax) || 0)) : 0;
+  const received = Math.max(0, invoice.total - taxAmount);
+  const balance = invoice.total - taxAmount - received;
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await markInvoicePaid(invoice.id, reference.trim(), {
+        amount_received: received,
+        wht_amount: taxAmount,
+        wht_certificate: withheld ? certificate.trim() : '',
+        paid_on: paidOn,
+      });
+      onRecorded();
+    } catch (err) {
+      setError(describeError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal title="Record payment" onClose={busy ? undefined : onClose}>
+      <form className="bl-dialog bl-pay" onSubmit={(e) => void save(e)}>
+        <h2>Record payment</h2>
+        <p className="bl-muted">
+          {invoice.number} · {invoice.institution}
+        </p>
+
+        <div className="bl-pay__fields">
+          <label className="bl-form__field">
+            Bank reference
+            <input
+              required
+              maxLength={100}
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+            />
+          </label>
+          <label className="bl-form__field">
+            Payment date
+            <input
+              type="date"
+              required
+              max={todayIso()}
+              value={paidOn}
+              onChange={(e) => setPaidOn(e.target.value)}
+            />
+          </label>
+        </div>
+
+        <label className="bl-pay__check">
+          <input
+            type="checkbox"
+            checked={withheld}
+            onChange={(e) => {
+              setWithheld(e.target.checked);
+              setEditing(false);
+              setTax(String(whtFor(invoice.total, whtPercent)));
+            }}
+          />
+          Tax withheld ({whtPercent}%)
+        </label>
+
+        {withheld && (
+          <div className="bl-pay__fields">
+            <label className="bl-form__field">
+              WHT certificate no.
+              <input
+                maxLength={60}
+                placeholder="Optional"
+                value={certificate}
+                onChange={(e) => setCertificate(e.target.value)}
+              />
+            </label>
+            {editing && (
+              <label className="bl-form__field">
+                Tax withheld (UGX)
+                <input
+                  type="number"
+                  min={0}
+                  max={invoice.total}
+                  value={tax}
+                  onChange={(e) => setTax(e.target.value)}
+                />
+              </label>
+            )}
+          </div>
+        )}
+
+        <dl className="bl-pay__summary" aria-label="Payment summary">
+          <div>
+            <dt>Amount due</dt>
+            <dd>{ugx(invoice.total)}</dd>
+          </div>
+          {withheld && (
+            <div>
+              <dt>
+                Tax withheld ({whtPercent}%)
+                {!editing && (
+                  <button type="button" className="bl-pay__edit" onClick={() => setEditing(true)}>
+                    Edit amount
+                  </button>
+                )}
+              </dt>
+              <dd>− {ugx(taxAmount)}</dd>
+            </div>
+          )}
+          <div>
+            <dt>Received by bank</dt>
+            <dd>{ugx(received)}</dd>
+          </div>
+          <div className={`bl-pay__balance${balance ? ' bl-pay__balance--off' : ''}`}>
+            <dt>Balance</dt>
+            <dd>{ugx(balance)}</dd>
+          </div>
+        </dl>
+
+        {error && (
+          <p className="bl-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="bl-dialog__buttons">
+          <button type="button" className="bl-btn" onClick={onClose}>
+            Back
+          </button>
+          <button
+            type="submit"
+            className="bl-btn bl-btn--primary"
+            disabled={busy || !reference.trim() || balance !== 0 || taxAmount > invoice.total}
+          >
+            {busy ? 'Saving…' : 'Record payment'}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 
@@ -322,9 +559,10 @@ function InvoicesPanel() {
 const EMPTY_PLAN: Partial<Plan> = {
   name: '',
   description: '',
-  minutes_per_month: 300,
+  minutes_per_month: 0,
   monthly_price: 0,
-  annual_price: 0,
+  rate_per_minute: 400,
+  features: [],
   is_active: true,
 };
 
@@ -380,8 +618,9 @@ function PlansPanel() {
     <section className="bl-card" aria-label="Plans">
       <div className="bl-toolbar">
         <p className="bl-muted">
-          Prices are VAT-exclusive, in UGX. Changing a plan never changes what institutions already
-          signed up for.
+          Prices are in UGX (no VAT), billed monthly. Minutes beyond the included ones are charged
+          at the plan&rsquo;s price per minute; calls over 2 hours count double. Changing a plan
+          never changes what institutions already signed up for until they change plan.
         </p>
         <button
           type="button"
@@ -398,10 +637,14 @@ function PlansPanel() {
         {plans.map((plan) => (
           <li key={plan.id} className="bl-row" data-testid="admin-plan">
             <div>
-              <strong>{plan.name}</strong>
+              <strong>
+                {plan.name}
+                {plan.is_default && <span className="bl-kind"> Default plan</span>}
+              </strong>
               <small>
-                {plan.minutes_per_month.toLocaleString('en-US')} min/month ·{' '}
-                {ugx(plan.monthly_price)}/month · {ugx(plan.annual_price)}/year
+                {plan.monthly_price ? `${ugx(plan.monthly_price)}/month` : 'No monthly fee'} ·{' '}
+                {plan.minutes_per_month.toLocaleString('en-US')} min included ·{' '}
+                {ugx(plan.rate_per_minute)}/min after
               </small>
             </div>
             <span
@@ -446,17 +689,17 @@ function PlansPanel() {
               />
             </label>
             <label>
-              Minutes per month
+              Minutes included per month (0 for pay as you go)
               <input
                 type="number"
-                min={1}
+                min={0}
                 required
                 value={editing.minutes_per_month ?? 0}
                 onChange={number('minutes_per_month')}
               />
             </label>
             <label>
-              Monthly price (UGX, excl. VAT)
+              Monthly fee (UGX; 0 for no fee)
               <input
                 type="number"
                 min={0}
@@ -466,13 +709,21 @@ function PlansPanel() {
               />
             </label>
             <label>
-              Annual price (UGX, excl. VAT)
+              Price per minute after the included minutes (UGX)
               <input
                 type="number"
-                min={0}
+                min={1}
                 required
-                value={editing.annual_price ?? 0}
-                onChange={number('annual_price')}
+                value={editing.rate_per_minute ?? 0}
+                onChange={number('rate_per_minute')}
+              />
+            </label>
+            <label>
+              Features shown on the plan (one per line)
+              <textarea
+                rows={3}
+                value={(editing.features ?? []).join('\n')}
+                onChange={(e) => setEditing({ ...editing, features: e.target.value.split('\n') })}
               />
             </label>
             <label className="bl-check">
