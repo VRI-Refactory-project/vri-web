@@ -459,7 +459,7 @@ it('says Continue, because the interpreter still confirms their email and upload
 //   });
 // });
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../../features/auth/AuthProvider';
@@ -526,6 +526,18 @@ describe('CreateAccountPage', () => {
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
     expect(screen.getByLabelText('Confirm password')).toBeInTheDocument();
     expect(screen.queryByLabelText('Specialisation')).not.toBeInTheDocument();
+  });
+
+  it('shows the help video, and drops it with its promise when the file will not load', () => {
+    const { container } = renderPage();
+    expect(screen.getByText('Watch the video for help in sign language')).toBeInTheDocument();
+    expect(screen.getByText('Watch the video for help in sign language.')).toBeInTheDocument();
+
+    fireEvent.error(container.querySelector('video') as HTMLVideoElement);
+
+    expect(container.querySelector('video')).toBeNull();
+    expect(screen.queryByText(/Watch the video for help in sign language/)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /create your account/i })).toBeInTheDocument();
   });
 
   it('says Create account for a deaf user', () => {

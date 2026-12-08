@@ -11,6 +11,13 @@ import { ApiError } from '../../services/api';
 import { confirmRecovery, requestRecovery } from '../../services/auth';
 import './AuthPages.css';
 
+/** Codes always go by email. Say where, hiding most of the address: j***@gmail.com. */
+function emailDestination(identifier: string) {
+  const at = identifier.indexOf('@');
+  if (at < 1) return 'the email address on your account';
+  return `${identifier[0]}***${identifier.slice(at)}`;
+}
+
 export const Resetpassword = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -105,7 +112,7 @@ export const Resetpassword = () => {
       subtitle={
         isCodeVerified
           ? 'Choose a strong password to secure your account.'
-          : 'Enter the 6-digit code sent to your email.'
+          : `Enter the 6-digit code we emailed to ${emailDestination(identifier)}.`
       }
       backTo="/forgot-password"
     >

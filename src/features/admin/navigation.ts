@@ -12,6 +12,7 @@ import {
   LifeBuoy,
   MoreHorizontal,
   ReceiptText,
+  Wallet,
 } from 'lucide-react';
 import type { NavItem } from '../../components/dashboard/DashboardLayout';
 
@@ -44,6 +45,7 @@ export const adminNavItems: NavItem[] = [
   },
   { id: 'reports', label: 'Reports', to: '/dashboard/admin/reports', icon: BarChart3 },
   { id: 'billing', label: 'Billing', to: '/dashboard/admin/billing', icon: ReceiptText },
+  { id: 'payouts', label: 'Payouts', to: '/dashboard/admin/payouts', icon: Wallet },
   {
     id: 'more',
     label: 'More',

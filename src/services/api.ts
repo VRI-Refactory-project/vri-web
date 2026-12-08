@@ -38,10 +38,17 @@ function errorMessage(body: unknown): string | undefined {
 }
 
 /** A message safe to show the user for anything thrown by `api()`. */
-export const describeError = (err: unknown) =>
-  err instanceof ApiError
-    ? err.message
-    : 'We could not reach the server. Check your connection and try again.';
+export const describeError = (err: unknown) => {
+  if (!(err instanceof ApiError)) {
+    return 'We could not reach the server. Check your connection and try again.';
+  }
+  // The server's built-in wording ("No InterpreterProfile matches the given query.") is for developers.
+  if (err.status === 404 && /matches the given query/i.test(err.message)) {
+    return 'We could not find that. It may have been removed.';
+  }
+  if (err.status === 405) return 'That action is not available yet.';
+  return err.message;
+};
 
 let refreshHandler: (() => Promise<string | null>) | null = null;
 

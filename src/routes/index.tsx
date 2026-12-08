@@ -65,6 +65,7 @@ import { OfflineGate } from '../components/OfflineGate';
 import { InstitutionProfilePage } from '../pages/institution/InstitutionProfilePage';
 import { SessionsPage } from '../pages/admin/SessionsPage';
 import { AdminBillingPage } from '../pages/admin/AdminBillingPage';
+import { PayoutsPage } from '../pages/admin/PayoutsPage';
 import { InstitutionBillingPage } from '../pages/institution/InstitutionBillingPage';
 import { ReportsPage } from '../pages/admin/ReportsPage';
 import { InstitutionSettingsPage } from '../pages/institution/InstitutionSettingsPage';
@@ -291,6 +292,7 @@ const appRoutes: RouteObject[] = [
           { path: 'interpreter-performance', element: <InterpreterPerformancePage /> },
           { path: 'reports', element: <ReportsPage /> },
           { path: 'billing', element: <AdminBillingPage /> },
+          { path: 'payouts', element: <PayoutsPage /> },
           { path: 'audit-logs', element: <AuditLogsPage /> },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'support-requests', element: <SupportInboxPage /> },
