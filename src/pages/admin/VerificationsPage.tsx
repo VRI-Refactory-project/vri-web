@@ -104,17 +104,20 @@ export function VerificationsPage() {
         </div>
 
         <div className="vp-filters" role="group" aria-label="Filter by status">
-          {FILTERS.map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              className={f.value === filter ? 'vp-filter vp-filter--on' : 'vp-filter'}
-              aria-pressed={f.value === filter}
-              onClick={() => choose(f.value)}
-            >
-              {f.label}
-            </button>
-          ))}
+          {FILTERS.map((f) => {
+            const on = f.value === filter;
+            return (
+              <button
+                key={f.value}
+                type="button"
+                className={`vp-filter vp-filter--${f.value.toLowerCase()}${on ? ' vp-filter--on' : ''}`}
+                aria-pressed={on}
+                onClick={() => choose(f.value)}
+              >
+                {f.label}
+              </button>
+            );
+          })}
         </div>
 
         {error && (
