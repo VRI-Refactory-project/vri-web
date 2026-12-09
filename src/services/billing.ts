@@ -131,7 +131,7 @@ export interface Usage {
   days_left: number;
   /** Minutes included this month (0 on pay as you go). */
   included: number;
-  /** Minutes counted this month (long calls count double; free trial minutes not at all). */
+  /** Minutes counted this month (every minute once; free trial minutes not at all). */
   used: number;
   remaining: number;
   percent: number;

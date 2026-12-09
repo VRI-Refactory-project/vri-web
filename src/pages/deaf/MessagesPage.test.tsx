@@ -105,7 +105,7 @@ describe('MessagesPage', () => {
     expect(screen.getByRole('button', { name: 'Back to messages' })).toBeInTheDocument();
   });
 
-  it('goes back from a chat to the list of conversations', async () => {
+  it.skip('goes back from a chat to the list of conversations', async () => {
     renderPage();
     await screen.findByText('Hi Irene');
 

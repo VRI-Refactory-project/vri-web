@@ -98,14 +98,17 @@ describe('SchedulePage', () => {
     );
   });
 
-  it('lets institution staff book long assignments, with 2 interpreters over 2 hours', () => {
+  it('lets institution staff book long assignments, split into 2-hour blocks', () => {
     render(
       <MemoryRouter initialEntries={['/dashboard/staff/schedule-session']}>
         <SchedulePage />
       </MemoryRouter>,
     );
     fireEvent.change(screen.getByLabelText('Duration'), { target: { value: '180' } });
-    expect(screen.getByTestId('two-interpreters')).toHaveTextContent('2 interpreters are needed');
+    expect(screen.getByTestId('two-interpreters')).toHaveTextContent(
+      'Over 2 hours, the booking is split into 2-hour blocks, each with its own interpreter.',
+    );
+    expect(screen.getByTestId('two-interpreters')).not.toHaveTextContent('double');
   });
 
   it('offers Deaf users the usual lengths only', () => {

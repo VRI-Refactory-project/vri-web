@@ -124,6 +124,12 @@ export function InterpreterWalletPage() {
         />
         <StatCard icon={Coins} tone="violet" label="Total Earnings" value={amount(wallet?.total)} />
       </div>
+      {wallet && (
+        <p className="iw-stats-hint">
+          Earnings can be withdrawn {wallet.waitDays} days after the call. For institution calls,
+          the institution must also have paid its invoice.
+        </p>
+      )}
 
       <section className="iw-panel" aria-labelledby="iw-activity-title">
         <TransactionFilters

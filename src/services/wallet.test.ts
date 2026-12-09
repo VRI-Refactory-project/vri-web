@@ -85,6 +85,40 @@ describe('toLine', () => {
     });
   });
 
+  it('shows an earning an institution has not paid for yet as Pending, with its date', () => {
+    const line = toLine(
+      entry({
+        kind: 'session_earning',
+        status: 'pending',
+        description: 'Session earning: 20 min',
+        available_at: '2026-12-19T10:00:00Z',
+      }),
+    );
+    expect(line).toMatchObject({
+      status: 'Pending',
+      kind: 'pending',
+      detail: 'Session earning: 20 min · Available on 19 Dec 2026, once the institution pays',
+    });
+  });
+
+  it('shows an earning inside its wait as Pending, with the day, then as an earning', () => {
+    const earning = entry({
+      kind: 'session_earning',
+      description: 'Session earning: 20 min',
+      available_at: '2026-12-22T10:00:00Z',
+    });
+    expect(toLine(earning, Date.parse('2026-12-10T00:00:00Z'))).toMatchObject({
+      status: 'Pending',
+      kind: 'pending',
+      detail: 'Session earning: 20 min · Available on 22 Dec 2026',
+    });
+    expect(toLine(earning, Date.parse('2026-12-23T00:00:00Z'))).toMatchObject({
+      status: 'Completed',
+      kind: 'earning',
+      detail: 'Session earning: 20 min',
+    });
+  });
+
   it('shows a top-up waiting for the phone as Pending', () => {
     expect(toLine(entry({ status: 'pending' }))).toMatchObject({
       status: 'Pending',

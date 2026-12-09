@@ -1,4 +1,4 @@
-import { CalendarCheck, ChevronRight, Clock, History } from 'lucide-react';
+import { CalendarCheck, CalendarDays, ChevronRight, Clock, History } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import './SessionsPages.css';
@@ -23,6 +23,12 @@ const CARDS: Card[] = [
     text: 'Book a session for a later time.',
     icon: Clock,
     to: '/dashboard/deaf/schedule',
+  },
+  {
+    title: 'My booked sessions',
+    text: 'See the sessions you have booked, and join, move or cancel them.',
+    icon: CalendarDays,
+    to: '/dashboard/deaf/sessions/booked',
   },
   {
     title: 'Session history',

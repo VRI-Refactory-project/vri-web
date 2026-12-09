@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { DashboardPage } from './DHH_dashboard';
@@ -233,6 +233,56 @@ describe('DashboardPage (deaf)', () => {
     expect(screen.getByText('Dec')).toBeInTheDocument();
     expect(screen.getByText('1')).toBeInTheDocument();
     expect(screen.queryByText('No upcoming sessions yet.')).not.toBeInTheDocument();
+  });
+
+  describe('booked sessions on the home page', () => {
+    const soon = (id: number) => ({
+      id,
+      date: new Date(Date.now() + (id + 1) * 86_400_000).toISOString().slice(0, 10),
+      time: '10:00',
+      duration: 30,
+      session_type: 'medical',
+      status: 'PENDING',
+    });
+
+    function renderWithRoutes() {
+      return render(
+        <MemoryRouter initialEntries={['/']}>
+          <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/dashboard/deaf/sessions/booked" element={<p>All booked sessions</p>} />
+          </Routes>
+        </MemoryRouter>,
+      );
+    }
+
+    it('is titled Booked sessions', async () => {
+      respondWith([], [], [soon(1)]);
+      renderPage();
+      expect(await screen.findByRole('heading', { name: 'Booked sessions' })).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Upcoming sessions' })).not.toBeInTheDocument();
+    });
+
+    it('shows only four, and View all opens the full list', async () => {
+      respondWith([], [], [1, 2, 3, 4, 5, 6].map(soon));
+      renderWithRoutes();
+
+      await screen.findAllByText(/medical session/i);
+      expect(screen.getAllByText(/medical session/i)).toHaveLength(4);
+
+      const section = screen.getByRole('heading', { name: 'Booked sessions' }).closest('section')!;
+      await userEvent.click(within(section).getByRole('button', { name: /view all/i }));
+      expect(await screen.findByText('All booked sessions')).toBeInTheDocument();
+    });
+
+    it('has no View all when everything is already shown', async () => {
+      respondWith([], [], [1, 2, 3, 4].map(soon));
+      renderPage();
+
+      await screen.findAllByText(/medical session/i);
+      const section = screen.getByRole('heading', { name: 'Booked sessions' }).closest('section')!;
+      expect(within(section).queryByRole('button', { name: /view all/i })).not.toBeInTheDocument();
+    });
   });
 
   describe('booked sessions routing', () => {

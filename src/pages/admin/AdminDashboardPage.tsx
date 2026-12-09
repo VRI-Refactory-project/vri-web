@@ -392,16 +392,24 @@ export function AdminDashboardPage() {
   const yMax = Math.ceil(activityMax / 50) * 50 || 250;
 
   // Same rules as request routing, from the live availability endpoint
-  const totalInterps = availability?.total ?? 0;
-  const availableInterps = availability?.available ?? 0;
-  const busyInterps = 0;
-  const offlineInterps = availability?.unavailable ?? 0;
+  const summaryAvailability = summary?.interpreter_availability;
+  const liveHasCounts = (availability?.total ?? 0) > 0;
+  const totalInterps = liveHasCounts
+    ? (availability?.total ?? 0)
+    : (summaryAvailability?.total ?? availability?.total ?? 0);
+  const availableInterps = liveHasCounts
+    ? (availability?.available ?? 0)
+    : (summaryAvailability?.available ?? availability?.available ?? 0);
+  const busyInterps = liveHasCounts
+    ? (availability?.busy ?? 0)
+    : (summaryAvailability?.busy ?? availability?.busy ?? 0);
+  const offlineInterps = liveHasCounts
+    ? (availability?.offline ?? availability?.unavailable ?? 0)
+    : (summaryAvailability?.offline ?? availability?.offline ?? availability?.unavailable ?? 0);
 
   const availPct = totalInterps ? Math.round((availableInterps / totalInterps) * 100) : 0;
-
-  const busyPct = 0;
-
-  const offlinePct = totalInterps ? 100 - availPct : 0;
+  const busyPct = totalInterps ? Math.round((busyInterps / totalInterps) * 100) : 0;
+  const offlinePct = totalInterps ? Math.max(0, 100 - availPct - busyPct) : 0;
 
   const availabilityDonut = `conic-gradient(
     #4b34a0 0 ${availPct}%,

@@ -25,6 +25,7 @@ vi.mock('../../services/wallet', async (importOriginal) => ({
 const WALLET: InterpreterWallet = {
   available: 27000,
   pending: 17000,
+  waitDays: 14,
   total: 44000,
   payoutMethod: null,
   transactions: [],
@@ -90,7 +91,7 @@ describe('InterpreterWalletPage', () => {
     expect(screen.getByText('interpreter home')).toBeInTheDocument();
   });
 
-  it('shows the three totals', async () => {
+  it('shows the three totals, and when earnings can be withdrawn', async () => {
     vi.mocked(getInterpreterWallet).mockResolvedValue(WALLET);
     renderPage();
 
@@ -100,6 +101,11 @@ describe('InterpreterWalletPage', () => {
     expect(screen.getByText('Available Balance')).toBeInTheDocument();
     expect(screen.getByText('Pending Earnings')).toBeInTheDocument();
     expect(screen.getByText('Total Earnings')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Earnings can be withdrawn 14 days after the call. For institution calls, the institution must also have paid its invoice.',
+      ),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
