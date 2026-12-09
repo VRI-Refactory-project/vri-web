@@ -90,7 +90,9 @@ beforeEach(() => {
 describe('AdminBillingPage', () => {
   it('warns while the company details are placeholders', async () => {
     render(<AdminBillingPage />);
-    expect(await screen.findByText(/Set SignConnect’s TIN and bank details/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Set SignConnect’s TIN, bank and Airtel merchant details/),
+    ).toBeInTheDocument();
     expect(screen.getByText(/TIN, Bank/)).toBeInTheDocument();
   });
 
@@ -121,6 +123,31 @@ describe('AdminBillingPage', () => {
       expect.objectContaining({ amount_received: 55000, wht_amount: 0, wht_certificate: '' }),
     );
     await waitFor(() => expect(getAllInvoices).toHaveBeenCalledTimes(2));
+  });
+
+  it('records a payment made to the Airtel merchant account', async () => {
+    const user = userEvent.setup();
+    render(<AdminBillingPage />);
+
+    await user.click(
+      within(await screen.findByTestId('admin-invoice')).getByRole('button', {
+        name: 'Record payment',
+      }),
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByLabelText('Bank account')).toBeChecked(); // the default
+    await user.click(within(dialog).getByLabelText('Airtel merchant'));
+    await user.type(within(dialog).getByLabelText('Airtel transaction ID'), 'AM-55');
+    expect(within(dialog).getByLabelText('Payment summary')).toHaveTextContent(
+      /Received by Airtel Money\s*UGX 55,000/,
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+
+    expect(markInvoicePaid).toHaveBeenCalledWith(
+      expect.any(Number),
+      'AM-55',
+      expect.objectContaining({ paid_to: 'airtel_merchant', amount_received: 55000 }),
+    );
   });
 
   it('records a payment with 6% tax withheld and the certificate to come', async () => {

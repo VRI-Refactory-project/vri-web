@@ -727,6 +727,23 @@
   gap: 12px;
 }
 
+.bl-pay__to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bl-pay__to legend {
+  width: 100%;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5f6688;
+}
+
 .bl-pay__check {
   display: flex;
   align-items: center;

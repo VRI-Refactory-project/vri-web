@@ -34,6 +34,10 @@ export interface ApiWalletEntry {
   completed_at: string | null;
   /** A session earning can be withdrawn from then; null or missing: at once. */
   available_at?: string | null;
+  /** A payout to a bank account: where it goes. */
+  bank_details?: string;
+  /** A payout: what sending it cost (the person receives the amount less this). */
+  transfer_charge?: number;
 }
 
 export interface ApiWallet {
@@ -100,8 +104,14 @@ export function toLine(entry: ApiWalletEntry, now: number = Date.now()): WalletL
     entry.status === 'failed'
       ? entry.failure_reason || 'Not completed'
       : entry.description || account;
+  const charged =
+    entry.kind === 'payout' && entry.status === 'completed' && entry.transfer_charge
+      ? ` · UGX ${entry.transfer_charge.toLocaleString('en-US')} charge, UGX ${(
+          -entry.amount - entry.transfer_charge
+        ).toLocaleString('en-US')} received`
+      : '';
   const detail = !stage
-    ? base
+    ? base + charged
     : !entry.available_at
       ? `${base} · Once the institution pays`
       : `${base} · Available on ${DAY.format(new Date(entry.available_at))}` +
@@ -141,10 +151,36 @@ export interface MoneyRequest {
   network: Network;
   /** Leave empty to use the number on the person's account. */
   phone: string;
+  /** A payout: to mobile money (the default) or to the person's saved bank account. */
+  method?: 'mobile_money' | 'bank';
 }
 
-const body = ({ amount, network, phone }: MoneyRequest) =>
-  JSON.stringify({ amount, network, ...(phone.trim() ? { phone_number: phone.trim() } : {}) });
+const body = ({ amount, network, phone, method }: MoneyRequest) =>
+  JSON.stringify(
+    method === 'bank'
+      ? { amount, method }
+      : { amount, network, ...(phone.trim() ? { phone_number: phone.trim() } : {}) },
+  );
+
+/** Where payouts go when the person chooses a bank account. */
+export interface BankAccount {
+  bank_name: string;
+  account_name: string;
+  account_number: string;
+  branch: string;
+}
+
+/** "Stanbic, Kampala Road: Joy Nakato, 9030012345678" */
+export const bankSummary = (b: BankAccount) =>
+  `${b.bank_name}${b.branch ? `, ${b.branch}` : ''}: ${b.account_name}, ${b.account_number}`;
+
+export const getBankAccount = () => api<BankAccount | null>('/api/v1/wallet/bank-account/');
+
+export const saveBankAccount = (account: BankAccount) =>
+  api<BankAccount>('/api/v1/wallet/bank-account/', {
+    method: 'PUT',
+    body: JSON.stringify(account),
+  });
 
 /** Asks for earnings to be paid out. The money is held at once and an administrator sends it. */
 export async function requestPayout(request: MoneyRequest): Promise<WalletLine> {

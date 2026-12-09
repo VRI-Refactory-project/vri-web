@@ -83,8 +83,65 @@ describe('PayoutsPage', () => {
     await user.type(screen.getByLabelText(/Transaction reference/), 'MTN-778899');
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mark sent' }));
 
-    expect(markPayoutSent).toHaveBeenCalledWith(7, 'MTN-778899');
+    expect(markPayoutSent).toHaveBeenCalledWith(7, {
+      sent_from: 'airtel_merchant',
+      transfer_charge: 0,
+      provider_ref: 'MTN-778899',
+    });
     await waitFor(() => expect(getPayouts).toHaveBeenCalledTimes(2));
+  });
+
+  it('records the account it was sent from and the charge the interpreter bears', async () => {
+    vi.mocked(getPayouts).mockResolvedValue(
+      list([
+        payout({
+          method: 'bank',
+          bank_details: 'Stanbic, Kampala Road: Joy Nakato, 9030012345678',
+          network: '',
+          phone_number: '',
+          amount: 100000,
+        }),
+      ]),
+    );
+    const user = userEvent.setup();
+    render(<PayoutsPage />);
+
+    const row = await screen.findByTestId('payout');
+    expect(within(row).getByText(/Bank: Stanbic, Kampala Road: Joy Nakato/)).toBeInTheDocument();
+    await user.click(within(row).getByRole('button', { name: 'Mark sent' }));
+    expect(screen.getByLabelText('Bank account')).toBeChecked(); // a bank payout: from the bank
+    const charge = screen.getByLabelText(/Transfer charge/);
+    await user.clear(charge);
+    await user.type(charge, '1500');
+    expect(screen.getByTestId('payout-receives')).toHaveTextContent(
+      'The interpreter receives UGX 98,500.',
+    );
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mark sent' }));
+
+    expect(markPayoutSent).toHaveBeenCalledWith(7, {
+      sent_from: 'bank',
+      transfer_charge: 1500,
+      provider_ref: '',
+    });
+  });
+
+  it('says where a sent payout went from and what it cost', async () => {
+    vi.mocked(getPayouts).mockResolvedValue(
+      list([
+        payout({
+          status: 'completed',
+          settled_at: '2026-12-02T09:00:00Z',
+          sent_from: 'airtel_merchant',
+          transfer_charge: 500,
+          provider_ref: 'TX1',
+        }),
+      ]),
+    );
+    render(<PayoutsPage />);
+
+    expect(await screen.findByTestId('payout')).toHaveTextContent(
+      /sent .* from the airtel merchant, charge UGX 500, ref TX1/,
+    );
   });
 
   it('rejects a payout with a reason', async () => {

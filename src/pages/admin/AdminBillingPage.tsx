@@ -1,6 +1,8 @@
 import { AlertTriangle, Download, Search } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Modal } from '../../components/Modal';
+import { OverviewPanel } from '../../features/billing/OverviewPanel';
+import { PoolPanel } from '../../features/billing/PoolPanel';
 import { describeError } from '../../services/api';
 import {
   addWhtCertificate,
@@ -13,17 +15,26 @@ import {
   getCompanyDetails,
   invoicePdfPath,
   markInvoicePaid,
+  MONEY_ACCOUNTS,
   recordInvoiceFdn,
   ugx,
   updatePlan,
   type CompanyDetails,
   type Invoice,
+  type MoneyAccount,
   type Plan,
 } from '../../services/billing';
 import './AdminDashboardPage.css';
 import '../../features/billing/billing.css';
 
-type Tab = 'invoices' | 'plans';
+type Tab = 'invoices' | 'plans' | 'pool' | 'overview';
+
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'invoices', label: 'Invoices' },
+  { value: 'plans', label: 'Plans' },
+  { value: 'pool', label: 'Pool' },
+  { value: 'overview', label: 'Overview' },
+];
 
 /**
  * The SignConnect administrator's Billing page (institution billing, batch 1): every institution's
@@ -49,7 +60,7 @@ export function AdminBillingPage() {
     <main className="ad-page" style={{ width: '100%', maxWidth: '100%' }}>
       <header className="ad-title">
         <h1>Billing</h1>
-        <p>Institution invoices and price plans.</p>
+        <p>Institution invoices, price plans, the money SignConnect holds, and an overview.</p>
       </header>
 
       {company?.placeholder && (
@@ -57,7 +68,8 @@ export function AdminBillingPage() {
           <AlertTriangle size={18} aria-hidden="true" />
           <span>
             <strong>
-              Set SignConnect&rsquo;s TIN and bank details before sending real invoices.
+              Set SignConnect&rsquo;s TIN, bank and Airtel merchant details before sending real
+              invoices.
             </strong>{' '}
             Still placeholders: {company.missing.join(', ')}. Until then invoices show placeholder
             values for these.
@@ -66,7 +78,7 @@ export function AdminBillingPage() {
       )}
 
       <div className="bl-tabs" role="tablist" aria-label="Billing">
-        {(['invoices', 'plans'] as Tab[]).map((value) => (
+        {TABS.map(({ value, label }) => (
           <button
             key={value}
             type="button"
@@ -75,16 +87,15 @@ export function AdminBillingPage() {
             className="bl-tab"
             onClick={() => setTab(value)}
           >
-            {value === 'invoices' ? 'Invoices' : 'Plans'}
+            {label}
           </button>
         ))}
       </div>
 
-      {tab === 'invoices' ? (
-        <InvoicesPanel whtPercent={company?.wht_percent ?? 6} />
-      ) : (
-        <PlansPanel />
-      )}
+      {tab === 'invoices' && <InvoicesPanel whtPercent={company?.wht_percent ?? 6} />}
+      {tab === 'plans' && <PlansPanel />}
+      {tab === 'pool' && <PoolPanel />}
+      {tab === 'overview' && <OverviewPanel />}
     </main>
   );
 }
@@ -404,6 +415,7 @@ function RecordPaymentDialog({
   onRecorded: () => void;
 }) {
   const [reference, setReference] = useState('');
+  const [paidTo, setPaidTo] = useState<MoneyAccount>('bank');
   const [paidOn, setPaidOn] = useState(todayIso);
   const [withheld, setWithheld] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -426,6 +438,7 @@ function RecordPaymentDialog({
         wht_amount: taxAmount,
         wht_certificate: withheld ? certificate.trim() : '',
         paid_on: paidOn,
+        paid_to: paidTo,
       });
       onRecorded();
     } catch (err) {
@@ -443,9 +456,25 @@ function RecordPaymentDialog({
           {invoice.number} · {invoice.institution}
         </p>
 
+        <fieldset className="bl-pay__to">
+          <legend>Paid to</legend>
+          {MONEY_ACCOUNTS.map((account) => (
+            <label key={account.id} className="bl-pay__check">
+              <input
+                type="radio"
+                name="paid-to"
+                value={account.id}
+                checked={paidTo === account.id}
+                onChange={() => setPaidTo(account.id)}
+              />
+              {account.label}
+            </label>
+          ))}
+        </fieldset>
+
         <div className="bl-pay__fields">
           <label className="bl-form__field">
-            Bank reference
+            {paidTo === 'bank' ? 'Bank reference' : 'Airtel transaction ID'}
             <input
               required
               maxLength={100}
@@ -523,7 +552,7 @@ function RecordPaymentDialog({
             </div>
           )}
           <div>
-            <dt>Received by bank</dt>
+            <dt>{paidTo === 'bank' ? 'Received by bank' : 'Received by Airtel Money'}</dt>
             <dd>{ugx(received)}</dd>
           </div>
           <div className={`bl-pay__balance${balance ? ' bl-pay__balance--off' : ''}`}>
