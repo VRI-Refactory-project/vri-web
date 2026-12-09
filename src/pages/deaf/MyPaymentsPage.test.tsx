@@ -31,7 +31,9 @@ const row = (over: Partial<PaymentRow>): PaymentRow => ({
 
 const payments = (over: Partial<PaymentsData> = {}): PaymentsData => ({
   currency: 'UGX',
-  free_minutes: 5,
+  free_minutes: 10,
+  trial_calls_left: 3,
+  rate_per_minute: 400,
   summary: {
     total_spent: 40000,
     spent_this_month: 40000,
@@ -139,10 +141,27 @@ describe('My Payments page', () => {
     expect(screen.getByRole('img', { name: /Medical 63%, Legal 38%/ })).toBeTruthy();
   });
 
-  it('says how billing works, using the free minutes the server gives', async () => {
-    server(undefined, payments({ free_minutes: 3 }));
+  it('shows the price per minute and the free trial calls left', async () => {
+    server(undefined, payments({ free_minutes: 10, trial_calls_left: 3, rate_per_minute: 400 }));
     render(<MyPaymentsPage />);
-    expect(await screen.findByText('First 3 mins are free')).toBeTruthy();
+    expect(await screen.findByText('UGX 400')).toBeTruthy();
+    expect(screen.getByText('Price per minute')).toBeTruthy();
+    expect(screen.getByText('Free trial calls left')).toBeTruthy();
+    expect(screen.getByText('The first 10 minutes of each are free')).toBeTruthy();
+  });
+
+  it('says every minute is charged once the free trial calls are used up', async () => {
+    server(undefined, payments({ trial_calls_left: 0 }));
+    render(<MyPaymentsPage />);
+    expect(await screen.findByText('Every minute is charged at your rate')).toBeTruthy();
+  });
+
+  it('says how billing works, using the free minutes the server gives', async () => {
+    server(undefined, payments({ free_minutes: 10 }));
+    render(<MyPaymentsPage />);
+    expect(
+      await screen.findByText('Free trial calls cover the first 10 mins of each call'),
+    ).toBeTruthy();
   });
 
   it('lists the saved numbers with the selected one marked', async () => {
