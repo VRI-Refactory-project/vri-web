@@ -94,13 +94,20 @@ export function bookingLabel(booking: MyBooking) {
 /** The sessions the signed-in person booked, with opening the call and cancelling. */
 export function useMyBookings(onJoined: (requestId: number) => void) {
   const [bookings, setBookings] = useState<MyBooking[]>([]);
+  /** False until the first answer (or failure) has come back, so "none yet" is not shown early. */
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    const done = (list: MyBooking[]) => {
+      if (cancelled) return;
+      setBookings(list);
+      setLoaded(true);
+    };
     api<MyBooking[]>('/api/v1/interpreters/sessions/booked/').then(
-      (data) => !cancelled && setBookings(Array.isArray(data) ? data : []),
-      () => !cancelled && setBookings([]),
+      (data) => done(Array.isArray(data) ? data : []),
+      () => done([]),
     );
     return () => {
       cancelled = true;
@@ -128,5 +135,5 @@ export function useMyBookings(onJoined: (requestId: number) => void) {
     );
   }, []);
 
-  return { bookings, error, join, replace };
+  return { bookings, loaded, error, join, replace };
 }

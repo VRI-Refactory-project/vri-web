@@ -15,6 +15,9 @@ describe('SessionsHubPage', () => {
     expect(screen.getByRole('link', { name: /Start session/ }).getAttribute('href')).toBe(
       '/dashboard/deaf/sessions/new',
     );
+    expect(screen.getByRole('link', { name: /My booked sessions/ }).getAttribute('href')).toBe(
+      '/dashboard/deaf/sessions/booked',
+    );
     expect(screen.getByRole('link', { name: /Session history/ }).getAttribute('href')).toBe(
       '/dashboard/deaf/sessions/history',
     );
