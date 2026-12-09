@@ -1,6 +1,7 @@
 import { AlertTriangle, Download, Search } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Modal } from '../../components/Modal';
+import { OneOffPanel } from '../../features/billing/OneOffPanel';
 import { OverviewPanel } from '../../features/billing/OverviewPanel';
 import { PoolPanel } from '../../features/billing/PoolPanel';
 import { describeError } from '../../services/api';
@@ -27,10 +28,11 @@ import {
 import './AdminDashboardPage.css';
 import '../../features/billing/billing.css';
 
-type Tab = 'invoices' | 'plans' | 'pool' | 'overview';
+type Tab = 'invoices' | 'bookings' | 'plans' | 'pool' | 'overview';
 
 const TABS: { value: Tab; label: string }[] = [
   { value: 'invoices', label: 'Invoices' },
+  { value: 'bookings', label: 'Bookings' },
   { value: 'plans', label: 'Plans' },
   { value: 'pool', label: 'Pool' },
   { value: 'overview', label: 'Overview' },
@@ -93,6 +95,7 @@ export function AdminBillingPage() {
       </div>
 
       {tab === 'invoices' && <InvoicesPanel whtPercent={company?.wht_percent ?? 6} />}
+      {tab === 'bookings' && <OneOffPanel />}
       {tab === 'plans' && <PlansPanel />}
       {tab === 'pool' && <PoolPanel />}
       {tab === 'overview' && <OverviewPanel />}
