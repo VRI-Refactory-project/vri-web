@@ -12,6 +12,12 @@ export interface AdminDashboardSummary {
   unread_notifications?: number;
   available_interpreters?: number;
   offline_interpreters?: number;
+  interpreter_availability?: {
+    available: number;
+    busy: number;
+    offline: number;
+    total: number;
+  };
 }
 
 interface ApiAdminDashboard {
@@ -22,6 +28,12 @@ interface ApiAdminDashboard {
   unread_notifications?: number;
   available_interpreters?: number;
   offline_interpreters?: number;
+  interpreter_availability?: {
+    available: number;
+    busy: number;
+    offline: number;
+    total: number;
+  };
 }
 
 export async function fetchAdminSummary(): Promise<AdminDashboardSummary> {
@@ -37,6 +49,14 @@ export async function fetchAdminSummary(): Promise<AdminDashboardSummary> {
     unread_notifications: raw.unread_notifications ?? 0,
     available_interpreters: raw.available_interpreters ?? 0,
     offline_interpreters: raw.offline_interpreters ?? 0,
+    interpreter_availability: raw.interpreter_availability
+      ? {
+          available: raw.interpreter_availability.available ?? 0,
+          busy: raw.interpreter_availability.busy ?? 0,
+          offline: raw.interpreter_availability.offline ?? 0,
+          total: raw.interpreter_availability.total ?? 0,
+        }
+      : undefined,
   };
 }
 
@@ -430,7 +450,9 @@ export interface InterpreterAvailabilityRow {
 export interface InterpreterAvailabilityData {
   total: number;
   available: number;
-  unavailable: number;
+  busy?: number;
+  unavailable?: number;
+  offline?: number;
   interpreters: InterpreterAvailabilityRow[];
 }
 
