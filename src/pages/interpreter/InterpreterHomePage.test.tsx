@@ -99,7 +99,10 @@ function renderHome() {
       {
         path: '/dashboard/interpreter',
         element: <InterpreterLayout />,
-        children: [{ index: true, element: <InterpreterHomePage /> }],
+        children: [
+          { index: true, element: <InterpreterHomePage /> },
+          { path: 'sessions/booked', element: <p>Booked sessions page</p> },
+        ],
       },
     ],
     { initialEntries: ['/dashboard/interpreter'] },
@@ -307,6 +310,34 @@ describe('InterpreterHomePage', () => {
     const list = card('Booked sessions');
     await within(list).findByText('Person 4');
     expect(within(list).queryByText('Person 5')).not.toBeInTheDocument();
+  });
+
+  it('opens the full Booked sessions page from View all when over four are booked', async () => {
+    booked = reply(
+      true,
+      200,
+      Array.from({ length: 6 }, (_, index) => booking(index + 1, `Person ${index + 1}`)),
+    );
+    renderHome();
+
+    const list = card('Booked sessions');
+    await within(list).findByText('Person 4');
+    fireEvent.click(within(list).getByRole('link', { name: /view all/i }));
+
+    expect(await screen.findByText('Booked sessions page')).toBeInTheDocument();
+  });
+
+  it('has no View all when four or fewer sessions are booked', async () => {
+    booked = reply(
+      true,
+      200,
+      Array.from({ length: 4 }, (_, index) => booking(index + 1, `Person ${index + 1}`)),
+    );
+    renderHome();
+
+    const list = card('Booked sessions');
+    await within(list).findByText('Person 4');
+    expect(within(list).queryByRole('link', { name: /view all/i })).not.toBeInTheDocument();
   });
 
   it('replaces Recent activity with Recent sessions, newest first, with the length', async () => {
