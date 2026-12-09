@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Video, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
+import { User, Video, Lock, ArrowRight, ShieldCheck, CalendarPlus } from 'lucide-react';
 import interpreter from '../../assets/interpreter5.jpg';
 import interpreter2 from '../../assets/interpreter2.png';
 import logoIcon from '../../assets/logo-icon.png';
@@ -74,10 +74,17 @@ export function LandingPage() {
             ahead.SignConnect ensures everyone is heard.
           </p>
 
-          <button className="landing-cta" onClick={() => navigate('/get-started')}>
-            Get Started
-            <ArrowRight size={22} aria-hidden="true" />
-          </button>
+          <div className="landing-ctas">
+            <button className="landing-cta" onClick={() => navigate('/get-started')}>
+              Get Started
+              <ArrowRight size={22} aria-hidden="true" />
+            </button>
+            {/* Card G: organisations without an account book one session, paid first. */}
+            <Link to="/book-interpreter" className="landing-cta-secondary">
+              <CalendarPlus size={20} aria-hidden="true" />
+              Book an interpreter
+            </Link>
+          </div>
 
           <p className="landing-subtitle">Communication for Everyone</p>
 

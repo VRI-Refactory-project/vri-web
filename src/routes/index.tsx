@@ -84,6 +84,7 @@ import { HelpSupportPage } from '../features/support/HelpSupportPage';
 import { StaffProfilePage } from '../pages/institution/StaffProfilePage';
 import { SupportInboxPage } from '../features/support/SupportInboxPage';
 import { TermsPage, PrivacyPage } from '../components/LegalPage';
+import { BookInterpreterPage } from '../pages/landing/BookInterpreterPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 const appRoutes: RouteObject[] = [
@@ -110,6 +111,7 @@ const appRoutes: RouteObject[] = [
 
   { path: '/sign-in', element: <SignInPage /> },
   { path: '/terms', element: <TermsPage /> },
+  { path: '/book-interpreter', element: <BookInterpreterPage /> },
   { path: '/privacy', element: <PrivacyPage /> },
   { path: '/video/:roomName', element: <GuestVideoPage /> },
   { path: '/join/:token', element: <GuestSessionPage /> },
