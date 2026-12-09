@@ -1,6 +1,9 @@
 .vp {
-  padding: 32px 24px;
-  max-width: 1100px;
+  /* The dashboard layout already sets the side margins, so fill the width it gives. */
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0 32px;
   font-family: 'Manrope', system-ui, sans-serif;
   color: #1d1a30;
 }
@@ -199,7 +202,7 @@
 
 @media (max-width: 640px) {
   .vp {
-    padding: 20px 16px;
+    padding: 8px 0 24px;
   }
   .vp-header h1 {
     font-size: 24px;
