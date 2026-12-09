@@ -394,14 +394,12 @@ export function AdminDashboardPage() {
   // Same rules as request routing, from the live availability endpoint
   const totalInterps = availability?.total ?? 0;
   const availableInterps = availability?.available ?? 0;
-  const busyInterps = 0;
-  const offlineInterps = availability?.unavailable ?? 0;
+  const busyInterps = availability?.busy ?? 0;
+  const offlineInterps = availability?.offline ?? availability?.unavailable ?? 0;
 
   const availPct = totalInterps ? Math.round((availableInterps / totalInterps) * 100) : 0;
-
-  const busyPct = 0;
-
-  const offlinePct = totalInterps ? 100 - availPct : 0;
+  const busyPct = totalInterps ? Math.round((busyInterps / totalInterps) * 100) : 0;
+  const offlinePct = totalInterps ? Math.max(0, 100 - availPct - busyPct) : 0;
 
   const availabilityDonut = `conic-gradient(
     #4b34a0 0 ${availPct}%,
