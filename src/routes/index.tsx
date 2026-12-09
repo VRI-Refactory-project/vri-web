@@ -40,6 +40,7 @@ import { StaffHelpPage } from '../features/staff/StaffHelpPage';
 import { StaffManagementPage } from '../pages/institution/StaffManagementPage';
 import { ProfilePage as DeafProfilePage } from '../pages/deaf/ProfilePage';
 import { StartSessionPage } from '../pages/deaf/StartSessionPage';
+import { BookedSessionsPage } from '../pages/deaf/BookedSessionsPage';
 import { SessionsHubPage } from '../pages/deaf/SessionsHubPage';
 import { SessionHistoryPage } from '../pages/deaf/SessionHistoryPage';
 import { SessionDetailsPage } from '../pages/deaf/SessionDetailsPage';
@@ -170,6 +171,7 @@ const appRoutes: RouteObject[] = [
         children: [
           { index: true, element: <DashboardPage /> },
           { path: 'sessions', element: <SessionsHubPage /> },
+          { path: 'sessions/booked', element: <BookedSessionsPage /> },
           { path: 'sessions/history', element: <SessionHistoryPage /> },
           { path: 'sessions/new', element: <StartSessionPage /> },
           { path: 'sessions/:id', element: <SessionDetailsPage /> },
