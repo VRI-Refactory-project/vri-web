@@ -457,5 +457,16 @@ export interface InterpreterAvailabilityData {
 }
 
 export async function fetchInterpreterAvailability(): Promise<InterpreterAvailabilityData> {
-  return api<InterpreterAvailabilityData>('/api/v1/dashboard/admin/interpreter-availability/');
+  const raw = await api<InterpreterAvailabilityData>(
+    '/api/v1/dashboard/admin/interpreter-availability/',
+  );
+  return {
+    ...raw,
+    available: raw.available ?? 0,
+    busy: raw.busy ?? 0,
+    offline: raw.offline ?? raw.unavailable ?? 0,
+    unavailable: raw.unavailable ?? raw.offline ?? 0,
+    total: raw.total ?? 0,
+    interpreters: raw.interpreters ?? [],
+  };
 }
