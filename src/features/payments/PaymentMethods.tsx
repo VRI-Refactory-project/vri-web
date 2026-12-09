@@ -131,7 +131,7 @@ function MethodForm({ method, busy, error, onSubmit, onCancel, onRemove }: FormP
 }
 
 /** The numbers the person pays from. One is selected; the payment prompt goes to that one. */
-export function PaymentMethods() {
+export function PaymentMethods({ onChanged }: { onChanged?: () => void }) {
   // undefined while loading
   const [methods, setMethods] = useState<PaymentMethod[] | undefined>(undefined);
   const [loadError, setLoadError] = useState('');
@@ -179,6 +179,7 @@ export function PaymentMethods() {
       await change();
       done?.();
       await reload();
+      onChanged?.();
     } catch (err) {
       setFormError(describeError(err));
     } finally {
@@ -218,11 +219,15 @@ export function PaymentMethods() {
       {methods === undefined && <p className="pay-empty">Loading…</p>}
       {methods?.length === 0 && open !== 'new' && !loadError && (
         <p className="pay-empty">
-          No numbers saved yet. Add one to pay for sessions with Mobile Money.
+          No numbers saved yet. Add one to add money or withdraw with Mobile Money.
         </p>
       )}
 
-      <ul className="pay-method-list" role="radiogroup" aria-label="Payment method for sessions">
+      <ul
+        className="pay-method-list"
+        role="radiogroup"
+        aria-label="Number for wallet top-ups and withdrawals"
+      >
         {methods?.map((m) => (
           <li key={m.id} className="pay-method">
             <div className="pay-method-row">

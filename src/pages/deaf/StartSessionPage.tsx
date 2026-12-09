@@ -322,6 +322,11 @@ export function StartSessionPage({ pollMs }: Props) {
               <span>Only for a real emergency. It goes to the front of the queue.</span>
             </>
           )}
+          {billingBlock === 'wallet_too_low' && (
+            <Link to="/dashboard/deaf/payments" className="ss-btn ss-btn--outline">
+              Add money
+            </Link>
+          )}
           {paths.home === '/dashboard/staff' ? (
             <Link to="/dashboard/staff/help#message-administrator" className="ss-billing__link">
               Message your administrator

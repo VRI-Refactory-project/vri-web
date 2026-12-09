@@ -102,9 +102,45 @@
   cursor: pointer;
 }
 
+/* Each filter takes the colour of the status it shows; the chosen one fills in solid. */
+.vp-filter--inactive {
+  --vp-tone: #4b3a9e;
+  --vp-tint: #ebe8f7;
+}
+
+.vp-filter--approved {
+  --vp-tone: #14683a;
+  --vp-tint: #dcf5e4;
+}
+
+.vp-filter--rejected {
+  --vp-tone: #a8324a;
+  --vp-tint: #fbe4e8;
+}
+
+.vp-filter--deactivated {
+  --vp-tone: #8a5a00;
+  --vp-tint: #fdf0d5;
+}
+
+.vp-filter--all {
+  --vp-tone: #2f236b;
+  --vp-tint: #e4e0f5;
+}
+
+.vp-filter:not(.vp-filter--on) {
+  border-color: var(--vp-tint);
+  background: var(--vp-tint);
+  color: var(--vp-tone);
+}
+
+.vp-filter:not(.vp-filter--on):hover {
+  border-color: var(--vp-tone);
+}
+
 .vp-filter--on {
-  border-color: #4b3a9e;
-  background: #4b3a9e;
+  border-color: var(--vp-tone);
+  background: var(--vp-tone);
   color: #fff;
 }
 
