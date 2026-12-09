@@ -5,6 +5,7 @@ import { Bell, Calendar, CalendarCheck, ChevronLeft, ChevronRight, Clock, Sun } 
 import { useAuth } from '../../hooks/useAuth';
 import { INTERPRETER_BASE } from '../../features/interpreter/navigation';
 import { reasonText, useAvailability } from '../../features/interpreter/homeData';
+import { Avatar, BookedSessionsTable } from '../../features/interpreter/BookedSessionsTable';
 import {
   startBookedCall,
   upcomingBooking,
@@ -49,18 +50,8 @@ function greeting(date = new Date()) {
   return 'Good evening';
 }
 
-/** What the "Status" column says about a booked session, and which colour it gets. */
-function bookingStatus(booking: { offered: boolean; confirmed: boolean }) {
-  if (booking.offered) return { label: 'Pending', tone: 'offered' };
-  if (booking.confirmed) return { label: 'Confirmed', tone: 'confirmed' };
-  return { label: 'Pending', tone: 'offered' };
-}
-
-/** A person's photo, or their first letter on a coloured circle when they have none. */
-function Avatar({ name, photo }: { name: string; photo: string | null }) {
-  if (photo) return <img src={photo} alt={name} className="ih-avatar-md" />;
-  return <span className="ih-avatar-md ih-avatar-initial">{name.charAt(0).toUpperCase()}</span>;
-}
+/** The home page lists this many booked sessions; "View all" opens the rest. */
+const HOME_BOOKED_LIMIT = 4;
 
 export function InterpreterHomePage() {
   const { session } = useAuth();
@@ -280,9 +271,11 @@ export function InterpreterHomePage() {
               <h3>
                 <Calendar size={18} className="ih-section-icon" /> Booked sessions
               </h3>
-              <Link to={`${INTERPRETER_BASE}/sessions`} className="ih-section-link">
-                View all <ChevronRight size={14} />
-              </Link>
+              {bookings.length > HOME_BOOKED_LIMIT && (
+                <Link to={`${INTERPRETER_BASE}/sessions/booked`} className="ih-section-link">
+                  View all <ChevronRight size={14} />
+                </Link>
+              )}
             </div>
 
             {(bookingError || joinError) && (
@@ -300,112 +293,16 @@ export function InterpreterHomePage() {
               </p>
             )}
 
-            <div className="ih-booked-wrap mobile-data-cards">
-              <table className="ih-booked-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Deaf user</th>
-                    <th scope="col">Date</th>
-                    <th scope="col">Time</th>
-                    <th scope="col">Duration</th>
-                    <th scope="col">Session type</th>
-                    <th scope="col" className="ih-status-heading">
-                      Status
-                    </th>
-                    <th scope="col" className="ih-actions-heading">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loadError && bookings.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="ih-time-label ih-empty-note" role="alert">
-                        {loadError}{' '}
-                        <button type="button" onClick={reloadBookings}>
-                          Retry
-                        </button>
-                      </td>
-                    </tr>
-                  ) : bookingsLoading ? (
-                    <tr>
-                      <td colSpan={7} className="ih-time-label ih-empty-note">
-                        Loading sessions…
-                      </td>
-                    </tr>
-                  ) : bookings.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="ih-time-label ih-empty-note">
-                        No sessions have been booked yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    bookings.slice(0, 4).map((booking) => (
-                      <tr key={booking.id}>
-                        <td data-label="Deaf user" data-card-primary>
-                          <span className="ih-booked-person">
-                            <Avatar name={booking.withName} photo={booking.photo} />
-                            {booking.withName}
-                          </span>
-                        </td>
-                        <td data-label="Date">{dayLabel(booking.startsAt, today)}</td>
-                        <td data-label="Time">{timeOf(booking.startsAt)}</td>
-                        <td data-label="Duration">{formatDuration(booking.durationMinutes)}</td>
-                        <td data-label="Session type">{booking.typeLabel}</td>
-                        <td data-label="Status" className="ih-status-cell">
-                          <span className={`ih-status ih-status--${bookingStatus(booking).tone}`}>
-                            {bookingStatus(booking).label}
-                          </span>
-                        </td>
-                        <td data-label="Actions" data-card-actions className="ih-actions-cell">
-                          <div className="ih-booking-actions">
-                            {booking.offered ? (
-                              <>
-                                <button
-                                  type="button"
-                                  className="ih-btn-primary ih-btn-small"
-                                  disabled={busyId === booking.id}
-                                  onClick={() => answer(booking.id, 'accept')}
-                                >
-                                  Accept
-                                </button>
-                                <button
-                                  type="button"
-                                  className="ih-btn-secondary ih-btn-small"
-                                  disabled={busyId === booking.id}
-                                  onClick={() => answer(booking.id, 'decline')}
-                                >
-                                  Decline
-                                </button>
-                              </>
-                            ) : booking.confirmed ? (
-                              booking.canJoin ? (
-                                <button
-                                  type="button"
-                                  className="ih-btn-primary ih-btn-small"
-                                  onClick={() => join(booking.id)}
-                                >
-                                  Join call
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  className="ih-btn-secondary ih-btn-small"
-                                  disabled={busyId === booking.id}
-                                  onClick={() => answer(booking.id, 'release')}
-                                >
-                                  Give back
-                                </button>
-                              )
-                            ) : null}
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+            <BookedSessionsTable
+              bookings={bookings.slice(0, HOME_BOOKED_LIMIT)}
+              loading={bookingsLoading}
+              loadError={loadError}
+              busyId={busyId}
+              today={today}
+              onAnswer={answer}
+              onJoin={join}
+              onRetry={reloadBookings}
+            />
           </div>
         </section>
 

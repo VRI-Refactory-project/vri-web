@@ -53,6 +53,7 @@ import { LiveSessionPage } from '../pages/session/LiveSessionPage';
 import { InstitutionLiveSessionPage } from '../pages/session/InstitutionLiveSessionPage';
 import { ProfilePage as InterpreterProfilePage } from '../pages/interpreter/ProfilePage';
 import { InterpreterSessionsPage } from '../pages/interpreter/SessionsPage';
+import { InterpreterBookedSessionsPage } from '../pages/interpreter/InterpreterBookedSessionsPage';
 import { SettingsPage } from '../pages/admin/SettingsPage';
 import { AdminProfilePage } from '../pages/admin/AdminProfilePage';
 import { InterpreterPerformancePage } from '../pages/admin/InterpreterPerformancePage';
@@ -201,6 +202,7 @@ const appRoutes: RouteObject[] = [
               { index: true, element: <InterpreterHomePage /> },
               { path: 'requests', element: <RequestsPage /> },
               { path: 'sessions', element: <InterpreterSessionsPage /> },
+              { path: 'sessions/booked', element: <InterpreterBookedSessionsPage /> },
               { path: 'availability', element: <AvailabilityPage /> },
               { path: 'wallet', element: <InterpreterWalletPage /> },
               { path: 'profile', element: <InterpreterProfilePage /> },
