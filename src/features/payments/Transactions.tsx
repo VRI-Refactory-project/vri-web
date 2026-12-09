@@ -1,44 +1,41 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import {
-  FILTERS,
-  filterHistory,
-  pageList,
-  paginate,
-  PROVIDER_LABEL,
-  STATUS_LABEL,
-  type HistoryFilter,
-  type PaymentRow,
-} from '../../services/payments';
+import { pageList, paginate } from '../../services/payments';
 import { whole } from '../../services/wallet';
+import {
+  CHIP_LABEL,
+  filterMoney,
+  MONEY_FILTERS,
+  type MoneyFilter,
+  type MoneyRow,
+} from './transactions';
 
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-const duration = (minutes: number | null) =>
-  minutes === null ? '—' : `${minutes} ${minutes === 1 ? 'min' : 'mins'}`;
+const amountText = (n: number) =>
+  n === 0 ? 'UGX 0' : `${n > 0 ? '+' : '-'}${whole(Math.abs(n), 'UGX')}`;
 
-/** `rows` is undefined while loading. */
-export function PaymentHistory({ rows }: { rows: PaymentRow[] | undefined }) {
-  const [filter, setFilter] = useState<HistoryFilter>('all');
+/** Everything that moved money in the wallet. `rows` is undefined while loading. */
+export function Transactions({ rows }: { rows: MoneyRow[] | undefined }) {
+  const [filter, setFilter] = useState<MoneyFilter>('all');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const matching = useMemo(() => filterHistory(rows ?? [], filter, search), [rows, filter, search]);
+  const matching = useMemo(() => filterMoney(rows ?? [], filter, search), [rows, filter, search]);
   const { page: current, pages, start, items: shown } = paginate(matching, page);
-  const goTo = (n: number) => setPage(n);
 
   return (
-    <section className="pay-card pay-history" aria-labelledby="pay-history-title">
-      <h2 id="pay-history-title" className="pay-history-title">
-        PAYMENT HISTORY
+    <section className="pay-card pay-history" aria-labelledby="pay-tx-title">
+      <h2 id="pay-tx-title" className="pay-history-title">
+        TRANSACTIONS
       </h2>
 
       <div className="pay-history-tools">
-        <div className="pay-chips" role="group" aria-label="Filter payments">
-          {FILTERS.map((f) => (
+        <div className="pay-chips" role="group" aria-label="Filter transactions">
+          {MONEY_FILTERS.map((f) => (
             <button
               key={f.id}
               type="button"
-              className={`pay-chip pay-chip--${f.id}${filter === f.id ? ' pay-chip--on' : ''}`}
+              className={`pay-chip${filter === f.id ? ' pay-chip--on' : ''}`}
               aria-pressed={filter === f.id}
               onClick={() => {
                 setFilter(f.id);
@@ -51,10 +48,10 @@ export function PaymentHistory({ rows }: { rows: PaymentRow[] | undefined }) {
         </div>
         <label className="pay-search">
           <Search size={16} aria-hidden="true" />
-          <span className="pay-sr">Search payments</span>
+          <span className="pay-sr">Search transactions</span>
           <input
             type="search"
-            placeholder="Search sessions or providers…"
+            placeholder="Search payments…"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -67,49 +64,44 @@ export function PaymentHistory({ rows }: { rows: PaymentRow[] | undefined }) {
       {rows === undefined ? (
         <p className="pay-empty">Loading…</p>
       ) : rows.length === 0 ? (
-        <p className="pay-empty">
-          No sessions yet. Your completed sessions and what they cost will show here.
-        </p>
+        <p className="pay-empty">No payments yet. Add money to get started.</p>
       ) : matching.length === 0 ? (
         <p className="pay-empty">Nothing matches. Try another filter or search.</p>
       ) : (
         <>
-          <table className="pay-table">
+          <table className="pay-table pay-table--money">
             <thead>
               <tr>
-                <th scope="col">Description</th>
                 <th scope="col">Date</th>
-                <th scope="col">Duration</th>
-                <th scope="col">Provider</th>
+                <th scope="col">What happened</th>
                 <th scope="col">Amount</th>
                 <th scope="col">Status</th>
               </tr>
             </thead>
             <tbody>
-              {shown.map((row, i) => (
-                <tr key={row.id}>
-                  <td data-label="Description" className="pay-desc">
-                    <span className="pay-num" aria-hidden="true">
-                      {start + i + 1}.
-                    </span>
-                    {row.description}
-                  </td>
+              {shown.map((row) => (
+                <tr key={row.key}>
                   <td data-label="Date">{DATE.format(new Date(row.date))}</td>
-                  <td data-label="Duration">{duration(row.duration_minutes)}</td>
-                  <td data-label="Provider">{row.provider ? PROVIDER_LABEL[row.provider] : '—'}</td>
-                  <td data-label="Amount">
-                    {row.amount === null ? '—' : whole(row.amount, 'UGX')}
+                  <td data-label="What happened" className="pay-desc">
+                    {row.title}
+                    {row.detail && <span className="pay-note">{row.detail}</span>}
+                  </td>
+                  <td
+                    data-label="Amount"
+                    className={row.amount > 0 ? 'pay-in' : row.amount < 0 ? 'pay-out' : ''}
+                  >
+                    {amountText(row.amount)}
                   </td>
                   <td data-label="Status">
-                    <span className={`pay-badge pay-badge--${row.status}`}>
-                      {STATUS_LABEL[row.status]}
+                    <span className={`pay-badge pay-badge--tx-${row.chip}`}>
+                      {CHIP_LABEL[row.chip]}
                     </span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <nav className="pay-pager" aria-label="Payment history pages">
+          <nav className="pay-pager" aria-label="Transaction pages">
             <p className="pay-pager-count" aria-live="polite">
               Showing {start + 1}–{start + shown.length} of {matching.length}
             </p>
@@ -119,7 +111,7 @@ export function PaymentHistory({ rows }: { rows: PaymentRow[] | undefined }) {
                   type="button"
                   className="pay-page-btn"
                   disabled={current === 1}
-                  onClick={() => goTo(current - 1)}
+                  onClick={() => setPage(current - 1)}
                 >
                   <ChevronLeft size={16} aria-hidden="true" /> Previous
                 </button>
@@ -135,7 +127,7 @@ export function PaymentHistory({ rows }: { rows: PaymentRow[] | undefined }) {
                       className={`pay-page-btn pay-page-num${n === current ? ' pay-page-btn--on' : ''}`}
                       aria-label={`Page ${n}`}
                       aria-current={n === current ? 'page' : undefined}
-                      onClick={() => goTo(n)}
+                      onClick={() => setPage(n)}
                     >
                       {n}
                     </button>
@@ -145,7 +137,7 @@ export function PaymentHistory({ rows }: { rows: PaymentRow[] | undefined }) {
                   type="button"
                   className="pay-page-btn"
                   disabled={current === pages}
-                  onClick={() => goTo(current + 1)}
+                  onClick={() => setPage(current + 1)}
                 >
                   Next <ChevronRight size={16} aria-hidden="true" />
                 </button>
