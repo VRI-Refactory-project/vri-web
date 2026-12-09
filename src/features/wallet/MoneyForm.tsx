@@ -11,12 +11,18 @@ interface Props {
   busy: boolean;
   /** The server's reason for refusing, shown above the button. */
   error?: string;
+  /**
+   * Offer "Send to: Mobile money / Bank account" (payouts): the saved bank details in words, or null when
+   * none are saved yet. Left out: mobile money only.
+   */
+  bank?: string | null;
   onSubmit(request: MoneyRequest): void;
 }
 
-/** An amount, a mobile money network and, if it is not the person's own, a phone number. */
-export function MoneyForm({ submitLabel, hint, busy, error, onSubmit }: Props) {
+/** An amount, a mobile money network and, if it is not the person's own, a phone number (or a bank account). */
+export function MoneyForm({ submitLabel, hint, busy, error, bank, onSubmit }: Props) {
   const id = useId();
+  const [method, setMethod] = useState<'mobile_money' | 'bank'>('mobile_money');
   const [amount, setAmount] = useState('');
   const [network, setNetwork] = useState<Network>('MTN');
   const [phone, setPhone] = useState('');
@@ -30,11 +36,20 @@ export function MoneyForm({ submitLabel, hint, busy, error, onSubmit }: Props) {
       setProblem('Enter a whole number of shillings, for example 20000.');
       return;
     }
+    if (method === 'bank' && !bank) {
+      setProblem('Add your bank details first.');
+      return;
+    }
     setProblem('');
-    onSubmit({ amount: value, network, phone });
+    onSubmit(
+      bank === undefined
+        ? { amount: value, network, phone }
+        : { amount: value, network, phone, method },
+    );
   };
 
   const shown = problem || error;
+  const toBank = bank !== undefined && method === 'bank';
 
   return (
     <form className="mf" onSubmit={submit} noValidate>
@@ -48,30 +63,64 @@ export function MoneyForm({ submitLabel, hint, busy, error, onSubmit }: Props) {
         onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ''))}
       />
 
-      <label htmlFor={`${id}-network`}>Mobile money network</label>
-      <select
-        id={`${id}-network`}
-        value={network}
-        disabled={busy}
-        onChange={(e) => setNetwork(e.target.value as Network)}
-      >
-        {NETWORKS.map((n) => (
-          <option key={n.id} value={n.id}>
-            {n.label}
-          </option>
-        ))}
-      </select>
+      {bank !== undefined && (
+        <fieldset className="mf-method">
+          <legend>Send to</legend>
+          <label>
+            <input
+              type="radio"
+              name={`${id}-method`}
+              checked={method === 'mobile_money'}
+              disabled={busy}
+              onChange={() => setMethod('mobile_money')}
+            />
+            Mobile money
+          </label>
+          <label>
+            <input
+              type="radio"
+              name={`${id}-method`}
+              checked={method === 'bank'}
+              disabled={busy}
+              onChange={() => setMethod('bank')}
+            />
+            Bank account
+          </label>
+        </fieldset>
+      )}
 
-      <label htmlFor={`${id}-phone`}>Phone number (optional)</label>
-      <input
-        id={`${id}-phone`}
-        type="tel"
-        autoComplete="tel"
-        placeholder="Leave empty to use the number on your account"
-        value={phone}
-        disabled={busy}
-        onChange={(e) => setPhone(e.target.value)}
-      />
+      {toBank ? (
+        <p className="mf-hint" data-testid="mf-bank">
+          {bank ? `To ${bank}` : 'Add your bank details below first.'}
+        </p>
+      ) : (
+        <>
+          <label htmlFor={`${id}-network`}>Mobile money network</label>
+          <select
+            id={`${id}-network`}
+            value={network}
+            disabled={busy}
+            onChange={(e) => setNetwork(e.target.value as Network)}
+          >
+            {NETWORKS.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.label}
+              </option>
+            ))}
+          </select>
+
+          <label htmlFor={`${id}-phone`}>Phone number (optional)</label>
+          <input
+            id={`${id}-phone`}
+            type="tel"
+            autoComplete="tel"
+            placeholder="Leave empty to use the number on your account"
+            value={phone}
+            disabled={busy}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+        </>
+      )}
 
       {hint && <p className="mf-hint">{hint}</p>}
       {shown && (

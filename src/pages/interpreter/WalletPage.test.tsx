@@ -8,7 +8,7 @@ import {
   type InterpreterWallet,
 } from '../../services/interpreterWallet';
 import { ApiError } from '../../services/api';
-import { requestPayout } from '../../services/wallet';
+import { getBankAccount, requestPayout, saveBankAccount } from '../../services/wallet';
 import { InterpreterWalletPage } from './WalletPage';
 
 // Keep the real helpers (date formatting); only the data source is replaced.
@@ -20,7 +20,21 @@ vi.mock('../../services/interpreterWallet', async (importOriginal) => ({
 vi.mock('../../services/wallet', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/wallet')>()),
   requestPayout: vi.fn(),
+  getBankAccount: vi.fn(),
+  saveBankAccount: vi.fn(),
 }));
+
+const BANK = {
+  bank_name: 'Stanbic',
+  account_name: 'Joy Nakato',
+  account_number: '9030012345678',
+  branch: 'Kampala Road',
+};
+
+beforeEach(() => {
+  vi.mocked(getBankAccount).mockReset().mockResolvedValue(null);
+  vi.mocked(saveBankAccount).mockReset();
+});
 
 const WALLET: InterpreterWallet = {
   available: 27000,
@@ -186,15 +200,22 @@ describe('InterpreterWalletPage', () => {
     expect(screen.getByText('Verified')).toBeInTheDocument();
   });
 
-  it('keeps withdrawals off until payments are live, and says why', async () => {
-    vi.mocked(getInterpreterWallet).mockResolvedValue(WALLET);
+  it('keeps withdrawals off while there is no wallet, and says why', async () => {
+    vi.mocked(getInterpreterWallet).mockResolvedValue(null);
     renderPage();
 
     const withdraw = await screen.findByRole('button', { name: 'Withdraw funds' });
     const history = screen.getByRole('button', { name: 'View payout history' });
     expect(withdraw).toBeDisabled();
     expect(history).toBeDisabled();
-    expect(withdraw).toHaveAccessibleDescription('Withdrawals open once payments are live.');
+    expect(withdraw).toHaveAccessibleDescription('Withdrawals open once your wallet has loaded.');
+  });
+
+  it('lets interpreters withdraw before online payments are live (an administrator sends it)', async () => {
+    vi.mocked(getInterpreterWallet).mockResolvedValue({ ...WALLET, paymentsAvailable: false });
+    renderPage();
+
+    expect(await screen.findByRole('button', { name: 'Withdraw funds' })).toBeEnabled();
   });
 
   describe('with payments live', () => {
@@ -228,7 +249,12 @@ describe('InterpreterWalletPage', () => {
       await user.selectOptions(screen.getByLabelText('Mobile money network'), 'AIRTEL');
       await user.click(screen.getByRole('button', { name: 'Request payout' }));
 
-      expect(requestPayout).toHaveBeenCalledWith({ amount: 8000, network: 'AIRTEL', phone: '' });
+      expect(requestPayout).toHaveBeenCalledWith({
+        amount: 8000,
+        network: 'AIRTEL',
+        phone: '',
+        method: 'mobile_money',
+      });
       expect(await screen.findByText(/Payout requested/)).toBeInTheDocument();
       // The form closes and the wallet is read again, so the held money shows.
       expect(screen.queryByLabelText('Amount (UGX)')).not.toBeInTheDocument();
@@ -280,12 +306,59 @@ describe('InterpreterWalletPage', () => {
       expect(screen.getByText('Payout')).toBeInTheDocument();
     });
 
-    it('keeps withdrawals off when the server has payments switched off', async () => {
-      vi.mocked(getInterpreterWallet).mockResolvedValue({ ...LIVE, paymentsAvailable: false });
+    it('sends a payout to the saved bank account', async () => {
+      vi.mocked(getInterpreterWallet).mockResolvedValue(LIVE);
+      vi.mocked(getBankAccount).mockResolvedValue(BANK);
+      vi.mocked(requestPayout).mockResolvedValue({} as never);
       renderPage();
+      const user = userEvent.setup();
 
-      expect(await screen.findByRole('button', { name: 'Withdraw funds' })).toBeDisabled();
-      expect(screen.getByText('Withdrawals open once payments are live.')).toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'Withdraw funds' }));
+      await user.type(screen.getByLabelText('Amount (UGX)'), '20000');
+      await user.click(screen.getByLabelText('Bank account'));
+      expect(screen.queryByLabelText('Mobile money network')).not.toBeInTheDocument();
+      expect(screen.getByTestId('mf-bank')).toHaveTextContent(
+        'To Stanbic, Kampala Road: Joy Nakato, 9030012345678',
+      );
+      await user.click(screen.getByRole('button', { name: 'Request payout' }));
+
+      expect(requestPayout).toHaveBeenCalledWith(
+        expect.objectContaining({ amount: 20000, method: 'bank' }),
+      );
+    });
+
+    it('asks for bank details before a bank payout', async () => {
+      vi.mocked(getInterpreterWallet).mockResolvedValue(LIVE);
+      renderPage();
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: 'Withdraw funds' }));
+      await user.type(screen.getByLabelText('Amount (UGX)'), '20000');
+      await user.click(screen.getByLabelText('Bank account'));
+      await user.click(screen.getByRole('button', { name: 'Request payout' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Add your bank details first.');
+      expect(requestPayout).not.toHaveBeenCalled();
+    });
+
+    it('saves bank details for payouts', async () => {
+      vi.mocked(getInterpreterWallet).mockResolvedValue(LIVE);
+      vi.mocked(saveBankAccount).mockResolvedValue(BANK);
+      renderPage();
+      const user = userEvent.setup();
+
+      expect(await screen.findByTestId('iw-bank-summary')).toHaveTextContent('None yet');
+      await user.click(screen.getByRole('button', { name: 'Add bank details' }));
+      await user.type(screen.getByLabelText('Bank'), BANK.bank_name);
+      await user.type(screen.getByLabelText('Account name'), BANK.account_name);
+      await user.type(screen.getByLabelText('Account number'), BANK.account_number);
+      await user.type(screen.getByLabelText('Branch (optional)'), BANK.branch);
+      await user.click(screen.getByRole('button', { name: 'Save bank details' }));
+
+      expect(saveBankAccount).toHaveBeenCalledWith(BANK);
+      expect(await screen.findByTestId('iw-bank-summary')).toHaveTextContent(
+        'Stanbic, Kampala Road: Joy Nakato, 9030012345678',
+      );
     });
   });
 

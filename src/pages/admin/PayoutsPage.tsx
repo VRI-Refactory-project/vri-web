@@ -2,16 +2,15 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Modal } from '../../components/Modal';
 import { describeError } from '../../services/api';
 import {
-  displayNumber,
+  destination,
   getPayouts,
   markPayoutSent,
-  networkLabel,
   rejectPayout,
   type Payout,
   type PayoutList,
   type PayoutStatus,
 } from '../../services/adminPayouts';
-import { formatDay, ugx } from '../../services/billing';
+import { formatDay, MONEY_ACCOUNTS, ugx, type MoneyAccount } from '../../services/billing';
 import './AdminDashboardPage.css';
 import '../../features/billing/billing.css';
 
@@ -45,6 +44,8 @@ export function PayoutsPage() {
   );
   const [action, setAction] = useState<Action | null>(null);
   const [value, setValue] = useState('');
+  const [sentFrom, setSentFrom] = useState<MoneyAccount>('airtel_merchant');
+  const [charge, setCharge] = useState('0');
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState('');
   const key = `${filter}|${version}`;
@@ -60,12 +61,18 @@ export function PayoutsPage() {
     };
   }, [key, filter]);
 
+  const chargeAmount = Math.max(0, Math.round(Number(charge) || 0));
+  const accountLabel = (id?: string) => MONEY_ACCOUNTS.find((a) => a.id === id)?.label ?? '';
+
   const loaded = result?.key === key ? result : null;
   const summary = loaded?.data?.summary;
 
   const open = (kind: Action['kind'], payout: Payout) => {
     setAction({ kind, payout });
     setValue('');
+    // A bank payout usually goes from the bank; mobile money from the Airtel merchant account.
+    setSentFrom(payout.method === 'bank' ? 'bank' : 'airtel_merchant');
+    setCharge('0');
     setActionError('');
   };
 
@@ -75,7 +82,12 @@ export function PayoutsPage() {
     setBusy(true);
     setActionError('');
     try {
-      if (action.kind === 'sent') await markPayoutSent(action.payout.id, value.trim());
+      if (action.kind === 'sent')
+        await markPayoutSent(action.payout.id, {
+          sent_from: sentFrom,
+          transfer_charge: chargeAmount,
+          provider_ref: value.trim(),
+        });
       else await rejectPayout(action.payout.id, value.trim());
       setAction(null);
       setVersion((v) => v + 1);
@@ -91,8 +103,9 @@ export function PayoutsPage() {
       <header className="ad-title">
         <h1>Payouts</h1>
         <p>
-          Interpreters&rsquo; requests to take their earnings out. Send the money by mobile money,
-          then mark the request as sent.
+          Interpreters&rsquo; requests to take their earnings out. Send the money by mobile money or
+          bank transfer, then mark the request as sent, with the account it went from and any charge
+          (the interpreter bears the charge).
         </p>
       </header>
 
@@ -136,10 +149,14 @@ export function PayoutsPage() {
                 <div>
                   <strong>{payout.interpreter_name}</strong>
                   <small>
-                    {networkLabel(payout.network)} {displayNumber(payout.phone_number)} · asked{' '}
-                    {formatDay(payout.requested_at)}
+                    {destination(payout)} · asked {formatDay(payout.requested_at)}
                     {payout.status === 'completed' &&
-                      ` · sent ${formatDay(payout.settled_at)}${payout.provider_ref ? `, ref ${payout.provider_ref}` : ''}`}
+                      ` · sent ${formatDay(payout.settled_at)}` +
+                        (payout.sent_from
+                          ? ` from the ${accountLabel(payout.sent_from).toLowerCase()}`
+                          : '') +
+                        (payout.transfer_charge ? `, charge ${ugx(payout.transfer_charge)}` : '') +
+                        (payout.provider_ref ? `, ref ${payout.provider_ref}` : '')}
                     {payout.status === 'failed' &&
                       ` · rejected${payout.failure_reason ? `: ${payout.failure_reason}` : ''}`}
                   </small>
@@ -182,8 +199,41 @@ export function PayoutsPage() {
               <h2>{action.kind === 'sent' ? 'Mark payout sent' : 'Reject payout'}</h2>
               <p>
                 {action.payout.interpreter_name} · {ugx(action.payout.amount)} ·{' '}
-                {networkLabel(action.payout.network)} {displayNumber(action.payout.phone_number)}
+                {destination(action.payout)}
               </p>
+              {action.kind === 'sent' && (
+                <>
+                  <fieldset className="bl-pay__to">
+                    <legend>Sent from</legend>
+                    {MONEY_ACCOUNTS.map((account) => (
+                      <label key={account.id} className="bl-pay__check">
+                        <input
+                          type="radio"
+                          name="sent-from"
+                          value={account.id}
+                          checked={sentFrom === account.id}
+                          onChange={() => setSentFrom(account.id)}
+                        />
+                        {account.label}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <label className="bl-form__field">
+                    Transfer charge (UGX)
+                    <input
+                      type="number"
+                      min={0}
+                      max={action.payout.amount - 1}
+                      value={charge}
+                      onChange={(e) => setCharge(e.target.value)}
+                    />
+                    <small data-testid="payout-receives">
+                      The interpreter receives{' '}
+                      {ugx(Math.max(0, action.payout.amount - chargeAmount))}.
+                    </small>
+                  </label>
+                </>
+              )}
               <label className="bl-form__field">
                 {action.kind === 'sent' ? 'Transaction reference (optional)' : 'Reason (optional)'}
                 <input
@@ -193,7 +243,7 @@ export function PayoutsPage() {
                 />
                 <small>
                   {action.kind === 'sent'
-                    ? 'The mobile money transaction id, so the payment can be traced.'
+                    ? 'The mobile money or bank transaction id, so the payment can be traced.'
                     : 'The interpreter is told the money is back in their wallet.'}
                 </small>
               </label>

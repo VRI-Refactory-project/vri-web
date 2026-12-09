@@ -384,3 +384,51 @@
     flex-basis: 100%;
   }
 }
+
+/* --- Bank details for payouts --- */
+.iw-bank {
+  margin-top: 20px;
+}
+
+.iw-bank .iw-payout {
+  align-items: center;
+}
+
+.iw-bank-edit {
+  flex-shrink: 0;
+  width: auto;
+  padding: 8px 14px;
+}
+
+.iw-bank-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.iw-bank-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #211d42;
+}
+
+.iw-bank-form input {
+  padding: 10px 12px;
+  border: 1px solid #c9c9d6;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.iw-bank-buttons {
+  display: flex;
+  gap: 10px;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+.iw-bank-buttons .iw-button {
+  width: auto;
+}
