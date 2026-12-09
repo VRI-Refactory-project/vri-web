@@ -47,7 +47,8 @@ const TABS: { value: Tab; label: string }[] = [
   { value: 'details', label: 'Billing details' },
 ];
 
-/** Calls longer than this need two interpreters and count double (the server's setting). */
+/** Bookings longer than this are split into blocks this long, each with its own interpreter (the server's
+ * BOOKING_BLOCK_MINUTES). Every minute counts once. */
 const LONG_CALL_HOURS = 2;
 /** Withholding tax an institution may deduct (and pay to URA), then send SignConnect the certificate. */
 const WHT_PERCENT = 6;
@@ -216,8 +217,9 @@ function PlanTab() {
             ))}
           </div>
           <p className="bl-muted bl-small">
-            Calls over {LONG_CALL_HOURS} hours need 2 interpreters and count double, so book them in
-            advance. Invoices are sent at the end of each month and paid by bank transfer. If your
+            Sessions over {LONG_CALL_HOURS} hours are booked in advance and split into{' '}
+            {LONG_CALL_HOURS}-hour blocks, each with its own interpreter; every minute counts once.
+            Invoices are sent at the end of each month and paid by bank transfer. If your
             institution withholds tax, deduct {WHT_PERCENT}% and send us the WHT certificate. A
             proforma invoice helps your finance office raise a purchase order (LPO).
           </p>
@@ -389,8 +391,8 @@ function CurrentPlan({
         )}
         <li>
           <Users size={16} aria-hidden="true" />
-          Calls over {LONG_CALL_HOURS} hours need 2 interpreters and count double. Book them in
-          advance.
+          Sessions over {LONG_CALL_HOURS} hours are split into {LONG_CALL_HOURS}-hour blocks, each
+          with its own interpreter. Book them in advance.
         </li>
         <li>
           <ShieldCheck size={16} aria-hidden="true" />
@@ -608,9 +610,8 @@ function UsageTab() {
         <UsageMeterView usage={usage} />
         <p className="bl-muted bl-small">
           A call counts from when the interpreter joins to when it ends, to the nearest minute.
-          Calls over {LONG_CALL_HOURS} hours count double (2 interpreters). The first{' '}
-          {usage.trial.calls_total} calls are free trial calls: free for the first{' '}
-          {usage.trial.minutes_per_call} minutes ({usage.trial.calls_left} left).
+          Every minute counts once. The first {usage.trial.calls_total} calls are free trial calls:
+          free for the first {usage.trial.minutes_per_call} minutes ({usage.trial.calls_left} left).
         </p>
       </section>
 

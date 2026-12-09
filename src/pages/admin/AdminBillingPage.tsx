@@ -619,8 +619,9 @@ function PlansPanel() {
       <div className="bl-toolbar">
         <p className="bl-muted">
           Prices are in UGX (no VAT), billed monthly. Minutes beyond the included ones are charged
-          at the plan&rsquo;s price per minute; calls over 2 hours count double. Changing a plan
-          never changes what institutions already signed up for until they change plan.
+          at the plan&rsquo;s price per minute; every minute counts once (long bookings are split
+          into 2-hour blocks). Changing a plan never changes what institutions already signed up for
+          until they change plan.
         </p>
         <button
           type="button"
