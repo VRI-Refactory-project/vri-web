@@ -27,6 +27,8 @@ export interface PayoutMethod {
 export interface InterpreterWallet {
   available: number;
   pending: number;
+  /** Days after a call before its earning can be withdrawn. */
+  waitDays: number;
   total: number;
   payoutMethod: PayoutMethod | null;
   transactions: InterpreterTransaction[];
@@ -39,6 +41,7 @@ export interface InterpreterWallet {
 const SAMPLE: InterpreterWallet = {
   available: 27000,
   pending: 17000,
+  waitDays: 14,
   total: 44000,
   payoutMethod: { provider: 'Mobile Money (Airtel Money)', lastDigits: '4821', verified: true },
   transactions: [
@@ -117,6 +120,7 @@ export async function getInterpreterWallet(): Promise<InterpreterWallet | null> 
   return {
     available: raw.available,
     pending: raw.pending,
+    waitDays: raw.earning_wait_days ?? 14,
     total: raw.earned ?? raw.available + raw.pending,
     payoutMethod: payout
       ? {
@@ -126,7 +130,9 @@ export async function getInterpreterWallet(): Promise<InterpreterWallet | null> 
           verified: payout.status === 'completed',
         }
       : null,
-    transactions: raw.transactions.map(toLine).map((line) => ({ ...line, icon: iconFor(line) })),
+    transactions: raw.transactions
+      .map((entry) => toLine(entry))
+      .map((line) => ({ ...line, icon: iconFor(line) })),
     symbol: 'UGX',
     paymentsAvailable: raw.payments_available,
   };
