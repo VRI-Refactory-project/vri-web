@@ -8,7 +8,7 @@ import {
   MONEY_FILTERS,
   type MoneyFilter,
   type MoneyRow,
-} from './transactions';
+} from './walletRows';
 
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 

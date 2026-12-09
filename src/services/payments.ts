@@ -20,11 +20,18 @@ export interface PaymentRow {
   /** Whole UGX. Null while the session has not been billed. */
   amount: number | null;
   status: PaymentStatus;
+  /** Free trial minutes at the start of this call. */
+  free_minutes: number;
 }
 
 export interface PaymentsData {
   currency: string;
+  /** Free minutes at the start of each trial call. */
   free_minutes: number;
+  /** Trial calls the person has not used yet. */
+  trial_calls_left: number;
+  /** Whole UGX a minute after the free minutes. */
+  rate_per_minute: number;
   summary: {
     total_spent: number;
     spent_this_month: number;
@@ -72,50 +79,12 @@ export const selectMethod = (id: number) =>
 export const removeMethod = (id: number) =>
   api<void>(`/api/v1/wallet/methods/${id}/`, { method: 'DELETE' });
 
-/** How the networks are named in the page. */
-export const PROVIDER_LABEL: Record<Network, string> = {
-  MTN: 'MTN MoMo',
-  AIRTEL: 'Airtel Money',
-};
-
 export const METHOD_LABEL: Record<Network, string> = {
   MTN: 'MTN Mobile Money',
   AIRTEL: 'Airtel Money',
 };
 
-export const STATUS_LABEL: Record<PaymentStatus, string> = {
-  successful: 'Successful',
-  failed: 'Failed',
-  refunded: 'Refunded',
-  free: 'Free Session',
-  pending: 'Pending',
-  unbilled: 'Not billed yet',
-};
-
-export type HistoryFilter = 'all' | 'successful' | 'failed' | 'refunded' | 'free';
-
-export const FILTERS: { id: HistoryFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'successful', label: 'Successful' },
-  { id: 'failed', label: 'Failed' },
-  { id: 'refunded', label: 'Refunded' },
-  { id: 'free', label: 'Free' },
-];
-
-/** The rows for a filter chip and a search box. Search looks at the words shown in the row. */
-export function filterHistory(rows: PaymentRow[], filter: HistoryFilter, search: string) {
-  const needle = search.trim().toLowerCase();
-  return rows.filter((row) => {
-    if (filter !== 'all' && row.status !== filter) return false;
-    if (!needle) return true;
-    const provider = row.provider ? PROVIDER_LABEL[row.provider] : '';
-    return `${row.description} ${provider} ${STATUS_LABEL[row.status]}`
-      .toLowerCase()
-      .includes(needle);
-  });
-}
-
-/** Rows on one page of the history. */
+/** Rows on one page of the transactions. */
 export const PAGE_SIZE = 7;
 
 /** One page of a list. A page number that is too high or too low is brought back into range. */

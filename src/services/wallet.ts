@@ -41,6 +41,15 @@ export interface ApiWallet {
   pending: number;
   earned?: number;
   transactions: ApiWalletEntry[];
+  /** A Deaf user's call price, UGX a minute. */
+  rate_per_minute?: number;
+  /** The balance needed to start a call (15 minutes at the price). */
+  minimum_to_start?: number;
+  /** How many minutes of call the available balance pays for. */
+  minutes_available?: number;
+  trial_calls_left?: number;
+  /** Free minutes at the start of each free trial call. */
+  free_minutes?: number;
 }
 
 /** One line of the wallet as the pages show it, plus what the interpreter's page adds to it. */
@@ -120,6 +129,14 @@ export async function requestPayout(request: MoneyRequest): Promise<WalletLine> 
   });
   return toLine(raw);
 }
+
+/** Starts adding money: the person's phone is asked to approve it. Returns the pending top-up. */
+export const startTopUp = (request: MoneyRequest) =>
+  api<ApiWalletEntry>('/api/v1/wallet/topups/', { method: 'POST', body: body(request) });
+
+/** The top-up as it stands now (the server checks with the provider, so this settles it). */
+export const getTopUp = (reference: string) =>
+  api<ApiWalletEntry>(`/api/v1/wallet/topups/${encodeURIComponent(reference)}/`);
 
 /** An amount with a sign: "+ $120.00", or "- UGX 5,000" (shillings have no cents). */
 export const money = (n: number, symbol = '$') => {

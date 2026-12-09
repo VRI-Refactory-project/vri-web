@@ -152,6 +152,25 @@ describe('StartSessionPage', () => {
     expect(screen.getByRole('button', { name: 'Connect now' })).toBeEnabled();
   });
 
+  it('when the wallet is too low, says so and points to Add money', async () => {
+    const message =
+      'You need at least UGX 6,000 in your wallet (15 minutes) to start a call. Please add money on My Payments.';
+    vi.mocked(createSessionRequest).mockRejectedValue(
+      new ApiError(403, message, { detail: message, code: 'wallet_too_low' }),
+    );
+    renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Connect now' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('in your wallet');
+    expect(screen.getByRole('link', { name: 'Add money' })).toHaveAttribute(
+      'href',
+      '/dashboard/deaf/payments',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Make an emergency request instead' }),
+    ).toBeInTheDocument();
+  });
+
   it('still says something when the server fails without a message', async () => {
     // For example a 404 page: there is no JSON, so the API client has no text to pass on.
     vi.mocked(createSessionRequest).mockRejectedValue(new ApiError(404, ''));
