@@ -24,7 +24,12 @@ export interface PaymentRow {
 
 export interface PaymentsData {
   currency: string;
+  /** Minutes of each free trial call that cost nothing. */
   free_minutes: number;
+  /** Free trial calls the person still has. */
+  trial_calls_left: number;
+  /** What each paid minute costs, in whole UGX (the Starter price). */
+  rate_per_minute: number;
   summary: {
     total_spent: number;
     spent_this_month: number;
