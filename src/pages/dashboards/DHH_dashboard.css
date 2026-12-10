@@ -1038,6 +1038,30 @@ button.view-all:hover {
   cursor: default;
 }
 
+.session-wallet-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.session-wallet-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.session-wallet-note a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .session-join {
   border: none;
   border-radius: 8px;

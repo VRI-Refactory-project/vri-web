@@ -13,6 +13,11 @@ export interface MyBooking {
   interpreter_name?: string | null;
   /** True from 10 minutes before the start: the call can be opened. */
   can_join?: boolean;
+  /**
+   * Set when the booker's wallet is too low for the call (a confirmed booking that starts within 24
+   * hours). The call stays closed until they add money. Null or missing when the wallet is fine.
+   */
+  wallet_message?: string | null;
   /** Set when someone did not turn up: "interpreter", "booker" or "both". */
   no_show?: '' | 'interpreter' | 'booker' | 'both';
   /** V2-051: true while the booker can still cancel or move it (before change_deadline). */
