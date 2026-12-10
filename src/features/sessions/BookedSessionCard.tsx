@@ -1,6 +1,7 @@
-import { ChevronRight, Clock } from 'lucide-react';
+import { ChevronRight, Clock, Wallet } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { BookingChanges } from './BookingChanges';
-import { bookingLabel, hasStarted, type MyBooking } from './myBookings';
+import { bookingLabel, hasEnded, hasStarted, type MyBooking } from './myBookings';
 
 interface Props {
   booking: MyBooking;
@@ -17,6 +18,12 @@ interface Props {
  */
 export function BookedSessionCard({ booking, onJoin, onChanged }: Props) {
   const date = new Date(booking.date);
+  // Booking costs nothing; the money is needed when the call opens. Say so while it is still missing.
+  const needsMoney =
+    Boolean(booking.wallet_message) &&
+    booking.status !== 'CANCELLED' &&
+    !booking.no_show &&
+    !hasEnded(booking);
   return (
     <div className="session-card">
       <div className="session-card-top">
@@ -37,6 +44,15 @@ export function BookedSessionCard({ booking, onJoin, onChanged }: Props) {
           <Clock size={14} /> {booking.time} • {booking.duration} mins
         </p>
       </div>
+
+      {needsMoney && (
+        <p className="session-wallet-note" role="status">
+          <Wallet size={14} aria-hidden="true" />
+          <span>
+            {booking.wallet_message} <Link to="/dashboard/deaf/payments">Add money</Link>
+          </span>
+        </p>
+      )}
 
       <div className="session-card-footer">
         {booking.status === 'CANCELLED' ? (
