@@ -290,6 +290,16 @@ describe('InstitutionBillingPage (pricing v2)', () => {
     );
   });
 
+  it('says when SignConnect gave minutes back', async () => {
+    vi.mocked(getSubscription).mockResolvedValue({ subscription: onStandard(), trial: trial() });
+    vi.mocked(getUsage).mockResolvedValue({ usage: usage({ credited: 5 }) });
+    render(<InstitutionBillingPage />);
+
+    expect(await screen.findByTestId('usage-credited')).toHaveTextContent(
+      'Includes 5 minutes given back by SignConnect.',
+    );
+  });
+
   it('on Starter, shows the minutes this month and what they cost', async () => {
     vi.mocked(getSubscription).mockResolvedValue({ subscription: sub(), trial: trial() });
     vi.mocked(getUsage).mockResolvedValue({

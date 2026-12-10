@@ -1,0 +1,186 @@
+/* "Book an interpreter" (one-off booking): the landing page's purple, with a white form card. */
+.bi {
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: 24px 16px 56px;
+  color: #242044;
+  font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(180deg, #2d1060 0%, #3b1a85 38%, #4c27a6 70%, #6a3fd8 100%);
+}
+
+.bi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  /* Full width, like the landing page's header: the logo left, Back right. */
+  margin: 0 0 24px;
+  padding: 0 clamp(0px, 3.5vw, 3.7rem);
+}
+
+.bi-logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bi-logo-icon {
+  height: 56px;
+  width: auto;
+}
+
+.bi-logo-word {
+  height: 26px;
+  width: auto;
+}
+
+.bi-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bi-card {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 40px);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 20px 48px rgba(20, 5, 60, 0.3);
+  box-sizing: border-box;
+}
+
+.bi-card h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 800;
+}
+
+.bi-lead {
+  margin: 0 0 24px;
+  color: #5f6688;
+  line-height: 1.5;
+}
+
+.bi fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px 18px;
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+}
+
+.bi legend {
+  margin-bottom: 12px;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.bi label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bi label small {
+  color: #5f6688;
+  font-weight: 500;
+}
+
+.bi-wide {
+  grid-column: 1 / -1;
+}
+
+.bi input,
+.bi select,
+.bi textarea {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #c9c9d6;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #242044;
+  font: inherit;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.bi input:focus-visible,
+.bi select:focus-visible,
+.bi textarea:focus-visible,
+.bi-button:focus-visible {
+  outline: 2px solid #5b2fc9;
+  outline-offset: 2px;
+}
+
+.bi-price {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eeecff;
+  color: #2f236b;
+}
+
+.bi-error {
+  margin: 0 0 16px;
+  color: #b52e4b;
+  font-weight: 600;
+}
+
+.bi-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 12px;
+  background: #382c77;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bi-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.bi-small {
+  margin: 16px 0 0;
+  color: #5f6688;
+  font-size: 14px;
+}
+
+.bi-small a {
+  color: #382c77;
+  font-weight: 700;
+}
+
+.bi-done {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  color: #242044;
+}
+
+.bi-done svg {
+  color: #13836f;
+}
+
+.bi-done p {
+  margin: 0;
+  line-height: 1.5;
+}

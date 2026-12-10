@@ -1,0 +1,681 @@
+/* The Pool tab, as in the agreed mockup (Admin · Pool): Manrope-like weights, purple #382c77 / #2f236b,
+   ink #242044, muted #5f6688, borders #e4e7f2, teal #13836f for money in and interpreters, amber #f2b84b for
+   Deaf users, red #b52e4b for money out. Every colour sits beside its written amount. */
+.pv {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  color: #242044;
+}
+
+.pv h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #242044;
+}
+
+.pv p {
+  margin: 0;
+}
+
+.pv-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-strong {
+  font-weight: 700;
+}
+
+.pv-muted {
+  color: #5f6688;
+}
+
+.pv-small {
+  font-size: 13px;
+}
+
+.pv-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5f6688;
+}
+
+h2.pv-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #5f6688;
+}
+
+.pv-in {
+  color: #13836f;
+}
+
+.pv-out {
+  color: #b52e4b;
+}
+
+/* Header: updated time, month switch, export */
+.pv-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.pv-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pv-switch {
+  display: flex;
+  padding: 4px;
+  border: 1px solid #e4e7f2;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.pv-switch button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #5f6688;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pv-switch button[aria-pressed='true'] {
+  background: #382c77;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.pv-switch--soft {
+  border: 0;
+  background: #f5f5fc;
+}
+
+.pv-switch--soft button[aria-pressed='true'] {
+  background: #ffffff;
+  color: #242044;
+  box-shadow: 0 1px 2px rgba(36, 32, 68, 0.12);
+}
+
+.pv-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid #d6d3ee;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #382c77;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pv-button--small {
+  align-self: center;
+  min-height: 44px;
+}
+
+.pv-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Cards */
+.pv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.pv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #e4e7f2;
+  border-radius: 16px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.pv-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.pv-total {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.pv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+}
+
+.pv-grid--wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+}
+
+/* Held */
+.pv-held {
+  flex: 2 1 560px;
+  gap: 22px;
+  padding: 28px;
+}
+
+.pv-held__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.pv-big {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pv-accounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pv-account {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 14px;
+  border: 1px solid #e4e7f2;
+  border-radius: 12px;
+  color: #382c77;
+}
+
+.pv-account > div {
+  display: grid;
+  gap: 2px;
+  color: #242044;
+}
+
+.pv-account .pv-strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.pv-whose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  align-items: center;
+}
+
+.pv-whose__title {
+  flex-basis: 100%;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pv-donut {
+  position: relative;
+  flex: none;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+}
+
+.pv-donut__hole {
+  position: absolute;
+  inset: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.pv-donut__total {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.pv-legend {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-legend li {
+  display: flex;
+  gap: 10px;
+}
+
+.pv-legend li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.pv-legend__amount {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.pv-legend__amount .pv-muted {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pv-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+  border-radius: 3px;
+}
+
+/* Payouts due (dark card) */
+.pv-payout {
+  flex: 1 1 320px;
+  gap: 18px;
+  padding: 28px;
+  border: 0;
+  background: #2f236b;
+  color: #ffffff;
+}
+
+.pv-payout__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.pv .pv-payout h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #d9d5f5;
+}
+
+.pv-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pv-payout__big {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pv-payout__sub {
+  margin-top: 4px;
+  color: #d9d5f5;
+  font-size: 14px;
+}
+
+.pv-payout__link {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: auto;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pv-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.pv-note svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.pv-note--dark-good {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pv-note--dark-good svg {
+  color: #7fe0c6;
+}
+
+.pv-note--warn {
+  background: #fff4de;
+  color: #5c3a00;
+}
+
+.pv-note--warn svg {
+  color: #8a5300;
+}
+
+.pv-note--good {
+  background: #e8f6f1;
+  color: #0f6b5a;
+}
+
+.pv-note--small {
+  margin-top: auto;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+/* Lines with bars */
+.pv-line {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pv-line__text {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.pv-line__text strong {
+  font-weight: 600;
+}
+
+.pv-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #eef0f7;
+}
+
+.pv-bar > div {
+  height: 8px;
+  border-radius: 4px;
+}
+
+.pv-foot {
+  padding-top: 12px;
+  border-top: 1px solid #eef0f7;
+  color: #5f6688;
+  font-size: 13px;
+}
+
+.pv-foot strong {
+  color: #242044;
+}
+
+/* How the balance moved */
+.pv-moved {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 15px;
+}
+
+.pv-moved div {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #eef0f7;
+}
+
+.pv-moved dt {
+  color: #5f6688;
+}
+
+.pv-moved dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.pv-moved .pv-moved__rule {
+  border-bottom: 2px solid #242044;
+}
+
+.pv-moved .pv-moved__total {
+  padding: 12px 0 0;
+  border-bottom: 0;
+}
+
+.pv-moved__total dt {
+  color: #242044;
+  font-weight: 800;
+}
+
+.pv-moved__total dd {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* Tables */
+.pv-card--table {
+  gap: 0;
+  padding: 0;
+}
+
+.pv-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 24px 24px 16px;
+}
+
+.pv-table-head > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 720px;
+}
+
+.pv-table-head p {
+  font-size: 14px;
+}
+
+.pv-table-head strong {
+  color: #242044;
+}
+
+.pv-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.pv-stat {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.pv-pad {
+  padding: 0 24px 24px;
+}
+
+.pv-scroll {
+  overflow-x: auto;
+}
+
+.pv-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.pv-table th {
+  padding: 10px 16px;
+  border-bottom: 1px solid #e4e7f2;
+  background: #fafafe;
+  color: #5f6688;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.pv-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #eef0f7;
+  color: #242044;
+  vertical-align: middle;
+}
+
+.pv-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.pv-table .r {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pv-table tfoot td {
+  border-top: 1px solid #e4e7f2;
+  background: #fafafe;
+  font-weight: 800;
+}
+
+.pv-table td.pv-muted {
+  color: #5f6688;
+}
+
+.pv-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eeecff;
+  color: #3f3a7a;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pv-tag--overdue {
+  background: #fdecef;
+  color: #9b1c3a;
+}
+
+.pv-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pv-avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pv-avatar--0 {
+  background: #eeecff;
+  color: #382c77;
+}
+
+.pv-avatar--1 {
+  background: #e8f6f1;
+  color: #0f6b5a;
+}
+
+.pv-avatar--2 {
+  background: #fff4de;
+  color: #8a5300;
+}
+
+.pv-inline {
+  grid-column: auto;
+  font-size: 14px;
+}
+
+/* Recent movements */
+.pv-moves {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pv-moves li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #eef0f7;
+  font-size: 14px;
+}
+
+.pv-moves li:last-child {
+  border-bottom: 0;
+}
+
+.pv-moves li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.pv-moves__date {
+  flex: none;
+  width: 52px;
+  color: #5f6688;
+  font-size: 13px;
+}
+
+@media (max-width: 560px) {
+  .pv-big {
+    font-size: 32px;
+  }
+
+  .pv-donut {
+    width: 180px;
+    height: 180px;
+  }
+
+  .pv-donut__hole {
+    inset: 36px;
+  }
+}

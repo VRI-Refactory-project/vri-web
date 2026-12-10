@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Banknote, Clock, Coins, CreditCard, History } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { BankDetailsCard } from '../../components/interpreter/wallet/BankDetailsCard';
 import { PayoutMethodCard } from '../../components/interpreter/wallet/PayoutMethodCard';
 import { StatCard } from '../../components/interpreter/wallet/StatCard';
 import { TransactionFilters } from '../../components/interpreter/wallet/TransactionFilters';
@@ -10,9 +11,12 @@ import { MoneyForm } from '../../features/wallet/MoneyForm';
 import { describeError } from '../../services/api';
 import { getInterpreterWallet, type InterpreterWallet } from '../../services/interpreterWallet';
 import {
+  bankSummary,
   filterTransactions,
+  getBankAccount,
   requestPayout,
   whole,
+  type BankAccount,
   type MoneyRequest,
   type TxFilter,
 } from '../../services/wallet';
@@ -60,9 +64,23 @@ export function InterpreterWalletPage() {
     };
   }, []);
 
+  // undefined while loading, null when none are saved yet
+  const [bank, setBank] = useState<BankAccount | null | undefined>(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    getBankAccount().then(
+      (account) => !cancelled && setBank(account),
+      () => !cancelled && setBank(null),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const symbol = wallet?.symbol;
   const amount = (n: number | undefined) => (n === undefined ? '—' : whole(n, symbol));
-  const canWithdraw = wallet?.paymentsAvailable === true;
+  // An administrator sends payouts by hand, so withdrawing does not wait for online payments.
+  const canWithdraw = Boolean(wallet);
 
   const withdraw = async (request: MoneyRequest) => {
     if (inFlight.current) return;
@@ -153,7 +171,7 @@ export function InterpreterWalletPage() {
 
         <div className="iw-footer">
           <PayoutMethodCard method={wallet?.payoutMethod ?? null} />
-          {/* Both actions stay off, with the reason, until the server has payments switched on. */}
+          {/* Both actions stay off, with the reason, until the wallet has loaded. */}
           <div className="iw-actions">
             <button
               type="button"
@@ -185,7 +203,7 @@ export function InterpreterWalletPage() {
             </button>
             {!canWithdraw && (
               <p className="iw-actions-hint" id="iw-actions-hint">
-                Withdrawals open once payments are live.
+                Withdrawals open once your wallet has loaded.
               </p>
             )}
           </div>
@@ -193,19 +211,20 @@ export function InterpreterWalletPage() {
 
         {requested && (
           <p className="iw-actions-hint" role="status">
-            Payout requested. The money is set aside and an administrator will send it to your
-            phone.
+            Payout requested. The money is set aside and an administrator will send it to you.
           </p>
         )}
         {withdrawing && canWithdraw && (
           <MoneyForm
             submitLabel="Request payout"
-            hint="The money is taken from your balance straight away. An administrator sends it to this number."
+            hint="The money is taken from your balance straight away. An administrator sends it; any transfer charge is taken from the amount."
+            bank={bank ? bankSummary(bank) : null}
             busy={sending}
             error={payoutError}
             onSubmit={(request) => void withdraw(request)}
           />
         )}
+        <BankDetailsCard account={bank} onSaved={setBank} />
       </section>
     </div>
   );

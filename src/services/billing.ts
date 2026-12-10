@@ -87,6 +87,8 @@ export interface Invoice {
   bill_to_name: string;
   paid_at: string | null;
   paid_reference: string;
+  /** Which of SignConnect's accounts the payment arrived in ('' before it was paid). */
+  paid_to?: MoneyAccount | '';
   /** How it was paid: by bank transfer, plus withholding tax the institution paid to URA. */
   amount_received: number;
   wht_amount: number;
@@ -108,6 +110,13 @@ export interface BillingDetails {
   institution_name?: string;
 }
 
+/** SignConnect's accounts that hold the money (the pool). */
+export type MoneyAccount = 'bank' | 'airtel_merchant';
+export const MONEY_ACCOUNTS: { id: MoneyAccount; label: string }[] = [
+  { id: 'bank', label: 'Bank account' },
+  { id: 'airtel_merchant', label: 'Airtel merchant' },
+];
+
 export interface CompanyDetails {
   name: string;
   tin: string;
@@ -115,6 +124,8 @@ export interface CompanyDetails {
   wht_percent: number;
   payment_terms_days: number;
   bank: { label: string; value: string }[];
+  /** The Airtel merchant account institutions can also pay to. */
+  airtel?: { label: string; value: string }[];
   /** True while the TIN, bank or contact details are still placeholders on invoices. */
   placeholder: boolean;
   missing: string[];
@@ -134,6 +145,8 @@ export interface Usage {
   /** Minutes counted this month (every minute once; free trial minutes not at all). */
   used: number;
   remaining: number;
+  /** Minutes SignConnect gave back this month (they come off the minutes charged). */
+  credited?: number;
   percent: number;
   /** Minutes beyond the included ones, and what they cost. */
   extra: number;
@@ -208,6 +221,8 @@ export const markInvoicePaid = (
     wht_certificate?: string;
     /** The day the money arrived (YYYY-MM-DD); default today. */
     paid_on?: string;
+    /** Which account it arrived in; default the bank. */
+    paid_to?: MoneyAccount;
   } = {},
 ) => post<Invoice>(`/api/v1/billing/admin/invoices/${id}/mark-paid/`, { reference, ...payment });
 /** Add the WHT certificate number of an invoice paid with withholding tax. */

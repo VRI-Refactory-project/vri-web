@@ -119,6 +119,19 @@ describe('toLine', () => {
     });
   });
 
+  it('shows what a sent payout cost and what arrived', () => {
+    expect(
+      toLine(
+        entry({
+          kind: 'payout',
+          amount: -100000,
+          description: 'Payout to bank account',
+          transfer_charge: 1500,
+        }),
+      ).detail,
+    ).toBe('Payout to bank account · UGX 1,500 charge, UGX 98,500 received');
+  });
+
   it('shows a top-up waiting for the phone as Pending', () => {
     expect(toLine(entry({ status: 'pending' }))).toMatchObject({
       status: 'Pending',

@@ -81,7 +81,7 @@ const minutesText = (included: number, rate: number) =>
 
 /**
  * The institution administrator's Billing page (pricing v2): the plan (every institution starts on the
- * default, pay-as-you-go plan and can move up), this month's minutes, invoices (paid by bank transfer)
+ * default, pay-as-you-go plan and can move up), this month's minutes, invoices (paid by bank transfer or Airtel Money)
  * and the billing details. Staff never see this page: they use the service and never see prices.
  */
 export function InstitutionBillingPage() {
@@ -219,8 +219,8 @@ function PlanTab() {
           <p className="bl-muted bl-small">
             Sessions over {LONG_CALL_HOURS} hours are booked in advance and split into{' '}
             {LONG_CALL_HOURS}-hour blocks, each with its own interpreter; every minute counts once.
-            Invoices are sent at the end of each month and paid by bank transfer. If your
-            institution withholds tax, deduct {WHT_PERCENT}% and send us the WHT certificate. A
+            Invoices are sent at the end of each month and paid by bank transfer or Airtel Money. If
+            your institution withholds tax, deduct {WHT_PERCENT}% and send us the WHT certificate. A
             proforma invoice helps your finance office raise a purchase order (LPO).
           </p>
         </section>
@@ -385,8 +385,9 @@ function CurrentPlan({
         )}
         {current.status === 'past_due' && (
           <li className="bl-warn">
-            An invoice is overdue. Please pay it by bank transfer (see Invoices). If it is still
-            unpaid 14 days after its due date, your staff&rsquo;s calls are paused until it is paid.
+            An invoice is overdue. Please pay it by bank transfer or Airtel Money (see Invoices). If
+            it is still unpaid 14 days after its due date, your staff&rsquo;s calls are paused until
+            it is paid.
           </li>
         )}
         <li>
@@ -567,6 +568,12 @@ function UsageMeterView({ usage }: { usage: Usage }) {
           </span>
         </div>
       )}
+      {(usage.credited ?? 0) > 0 && (
+        <p className="bl-muted bl-meter__note" data-testid="usage-credited">
+          Includes {usage.credited} minute{usage.credited === 1 ? '' : 's'} given back by
+          SignConnect.
+        </p>
+      )}
       {usage.long_calls > 0 && (
         <p className="bl-muted bl-meter__note">
           Includes {usage.long_calls} call{usage.long_calls === 1 ? '' : 's'} over {LONG_CALL_HOURS}{' '}
@@ -705,8 +712,9 @@ function InvoicesTab() {
   return (
     <section className="bl-card" aria-label="Invoices">
       <p className="bl-note">
-        <FileText size={16} aria-hidden="true" /> Pay each invoice by <strong>bank transfer</strong>
-        , quoting the invoice number as the payment reference. The bank details are on the invoice.
+        <FileText size={16} aria-hidden="true" /> Pay each invoice by <strong>bank transfer</strong>{' '}
+        or to our <strong>Airtel Money merchant account</strong>, quoting the invoice number as the
+        payment reference. The bank details and merchant code are on the invoice.
       </p>
       {downloadError && (
         <p className="bl-error" role="alert">
