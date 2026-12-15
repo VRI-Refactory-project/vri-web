@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { Pencil, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { describeError } from '../../services/api';
 import {
   addMethod,
@@ -196,7 +196,12 @@ export function PaymentMethods({ onChanged }: { onChanged?: () => void }) {
   return (
     <section className="pay-card pay-methods" aria-labelledby="pay-methods-title">
       <div className="pay-card-head">
-        <h2 id="pay-methods-title">My Payment Methods</h2>
+        <div>
+          <h2 id="pay-methods-title" className="pay-card-title">
+            Payment Methods
+          </h2>
+          <p className="pay-card-sub">Default payment method</p>
+        </div>
         {open !== 'new' && (
           <button
             type="button"
@@ -206,7 +211,7 @@ export function PaymentMethods({ onChanged }: { onChanged?: () => void }) {
               setFormError('');
             }}
           >
-            <Plus size={16} aria-hidden="true" /> Add number
+            <Plus size={16} aria-hidden="true" /> Add Method
           </button>
         )}
       </div>
@@ -245,12 +250,18 @@ export function PaymentMethods({ onChanged }: { onChanged?: () => void }) {
                 disabled={busy}
                 onClick={() => !m.is_selected && void run(() => selectMethod(m.id))}
               >
-                <span className="pay-pill-dot" aria-hidden="true" />
-                {m.is_selected ? 'Selected' : 'Unselected'}
+                {m.is_selected ? (
+                  'Default'
+                ) : (
+                  <>
+                    <span className="pay-pill-dot" aria-hidden="true" />
+                    <span className="pay-sr">Make default</span>
+                  </>
+                )}
               </button>
               <button
                 type="button"
-                className="pay-link"
+                className="pay-edit"
                 aria-label={`Edit ${METHOD_LABEL[m.network]} ${m.phone_masked}`}
                 aria-expanded={open === m.id}
                 onClick={() => {
@@ -258,7 +269,7 @@ export function PaymentMethods({ onChanged }: { onChanged?: () => void }) {
                   setFormError('');
                 }}
               >
-                <Pencil size={16} aria-hidden="true" /> Edit
+                Edit
               </button>
             </div>
             {open === m.id && (

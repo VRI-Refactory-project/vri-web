@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, CreditCard } from 'lucide-react';
+import { CheckCircle2, CircleHelp, Info } from 'lucide-react';
+import { HowItWorksDialog, PricingDialog } from '../../features/payments/InfoDialogs';
 import { AddMoneyDialog, WithdrawDialog } from '../../features/payments/MoneyDialogs';
 import { PaymentMethods } from '../../features/payments/PaymentMethods';
-import { SpendingOverview } from '../../features/payments/SpendingOverview';
+import { TotalSpentCard } from '../../features/payments/TotalSpentCard';
 import { Transactions } from '../../features/payments/Transactions';
-import { moneyRows } from '../../features/payments/walletRows';
+import { moneyRows, spendByDay } from '../../features/payments/walletRows';
 import { WalletCard } from '../../features/payments/WalletCard';
 import { describeError } from '../../services/api';
 import { getPayments, type PaymentsData } from '../../services/payments';
-import { getApiWallet, getTopUp, whole, type ApiWallet } from '../../services/wallet';
+import { getApiWallet, type ApiWallet } from '../../services/wallet';
 import '../../features/payments/payments.css';
 
 /** Shown while loading; the real numbers come from the server. */
@@ -21,7 +22,7 @@ export function MyPaymentsPage() {
   // undefined while loading, null when payments are not switched on yet
   const [wallet, setWallet] = useState<ApiWallet | null | undefined>(undefined);
   const [error, setError] = useState('');
-  const [dialog, setDialog] = useState<'add' | 'withdraw' | null>(null);
+  const [dialog, setDialog] = useState<'add' | 'withdraw' | 'how' | 'pricing' | null>(null);
 
   /** Load the page's figures again (after money was added or a withdrawal was asked for). */
   const refresh = useCallback(async () => {
@@ -37,11 +38,7 @@ export function MyPaymentsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    // Back from the payment page: have the server check that top-up before we read the wallet.
-    const returned = new URLSearchParams(window.location.search).get('OrderMerchantReference');
-    const checked = returned ? getTopUp(returned).catch(() => null) : Promise.resolve(null);
-    const load = checked.then(() => Promise.all([getPayments(), getApiWallet()]));
-    load.then(
+    Promise.all([getPayments(), getApiWallet()]).then(
       ([payments, mine]) => {
         if (cancelled) return;
         setData(payments);
@@ -64,14 +61,30 @@ export function MyPaymentsPage() {
     [data, wallet],
   );
 
+  const days = useMemo(() => spendByDay(wallet?.transactions ?? []), [wallet]);
+
   const { free_minutes, trial_calls_left, rate_per_minute } = data ?? DEFAULTS;
   const minimum = wallet?.minimum_to_start ?? 0;
 
   return (
     <div className="pay-page">
       <header className="pay-header">
-        <h1>My Payments</h1>
-        <p>Add money to your wallet, pay for calls, and see where your money went.</p>
+        <div>
+          <h1>My Payments</h1>
+          <p>Manage your wallet, add money, track calls, and view your transaction history.</p>
+        </div>
+        <div className="pay-header-actions">
+          <button type="button" className="pay-btn pay-btn--small" onClick={() => setDialog('how')}>
+            <Info size={16} aria-hidden="true" /> How It Works
+          </button>
+          <button
+            type="button"
+            className="pay-btn pay-btn--small"
+            onClick={() => setDialog('pricing')}
+          >
+            <CircleHelp size={16} aria-hidden="true" /> Pricing &amp; Rules
+          </button>
+        </div>
       </header>
 
       {error && (
@@ -87,59 +100,46 @@ export function MyPaymentsPage() {
       />
 
       <div className="pay-stats">
-        <div className="pay-card pay-stat">
-          <span className="pay-stat-icon">
-            <CreditCard size={22} aria-hidden="true" />
-          </span>
-          <div>
-            <span className="pay-stat-label">Total Spent</span>
-            <strong className="pay-stat-value">
-              {data ? whole(data.summary.total_spent, 'UGX') : '—'}
-            </strong>
+        <TotalSpentCard summary={data?.summary} rate={rate_per_minute} days={days} />
+
+        <section className="pay-card pay-sessions" aria-labelledby="pay-sessions-title">
+          <div className="pay-card-head">
+            <h2 id="pay-sessions-title" className="pay-card-title">
+              Completed Sessions
+            </h2>
+            <CheckCircle2 size={20} className="pay-sessions-icon" aria-hidden="true" />
           </div>
-        </div>
-
-        <SpendingOverview summary={data?.summary} />
-
-        <div className="pay-card pay-stat">
-          <span className="pay-stat-icon pay-stat-icon--soft">
-            <CheckCircle2 size={22} aria-hidden="true" />
-          </span>
-          <div>
-            <span className="pay-stat-label">Completed Sessions</span>
-            <strong className="pay-stat-value">
-              {data ? data.summary.completed_sessions : '—'}
-            </strong>
-          </div>
-        </div>
-      </div>
-
-      <div className="pay-middle">
-        <PaymentMethods onChanged={() => void refresh()} />
-
-        <section className="pay-card pay-billing" aria-labelledby="pay-billing-title">
-          <h2 id="pay-billing-title">How It Works</h2>
-          <ul>
-            <li>Add money to your wallet with MTN or Airtel</li>
-            <li>
-              Calls cost {whole(rate_per_minute, 'UGX')} a minute, rounded up to the next minute
-            </li>
-            <li>
-              {trial_calls_left > 0
-                ? `You have ${trial_calls_left} free trial ${trial_calls_left === 1 ? 'call' : 'calls'} left, each starting with ${free_minutes} free minutes`
-                : 'Your free trial calls are used up'}
-            </li>
-            <li>
-              You need {whole(minimum || 15 * rate_per_minute, 'UGX')} in your wallet to start a
-              call. The call ends if the money runs out, so top up during a call to keep talking
-            </li>
-            <li>Unused money can be withdrawn</li>
-          </ul>
+          <strong className="pay-big">{data ? data.summary.completed_sessions : '—'}</strong>
+          <p className="pay-card-sub">All-time calls &amp; video sessions</p>
         </section>
+
+        <PaymentMethods onChanged={() => void refresh()} />
       </div>
 
       <Transactions rows={rows} />
 
+      {dialog === 'how' && (
+        <HowItWorksDialog
+          terms={{
+            rate: rate_per_minute,
+            minimum,
+            freeMinutes: free_minutes,
+            trialCallsLeft: trial_calls_left,
+          }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog === 'pricing' && (
+        <PricingDialog
+          terms={{
+            rate: rate_per_minute,
+            minimum,
+            freeMinutes: free_minutes,
+            trialCallsLeft: trial_calls_left,
+          }}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog === 'add' && wallet && (
         <AddMoneyDialog
           wallet={wallet}
