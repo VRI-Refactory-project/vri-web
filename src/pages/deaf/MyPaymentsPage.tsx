@@ -8,7 +8,7 @@ import { moneyRows } from '../../features/payments/walletRows';
 import { WalletCard } from '../../features/payments/WalletCard';
 import { describeError } from '../../services/api';
 import { getPayments, type PaymentsData } from '../../services/payments';
-import { getApiWallet, whole, type ApiWallet } from '../../services/wallet';
+import { getApiWallet, getTopUp, whole, type ApiWallet } from '../../services/wallet';
 import '../../features/payments/payments.css';
 
 /** Shown while loading; the real numbers come from the server. */
@@ -37,7 +37,11 @@ export function MyPaymentsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getPayments(), getApiWallet()]).then(
+    // Back from the payment page: have the server check that top-up before we read the wallet.
+    const returned = new URLSearchParams(window.location.search).get('OrderMerchantReference');
+    const checked = returned ? getTopUp(returned).catch(() => null) : Promise.resolve(null);
+    const load = checked.then(() => Promise.all([getPayments(), getApiWallet()]));
+    load.then(
       ([payments, mine]) => {
         if (cancelled) return;
         setData(payments);
