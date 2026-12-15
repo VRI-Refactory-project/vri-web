@@ -372,7 +372,7 @@ export function UsersPage() {
       </section>
 
       <section className="ad-table-card">
-        <div className="users-table-scroll">
+        <div className="users-table-scroll mobile-data-cards">
           <table className="users-table">
             <thead>
               <tr>

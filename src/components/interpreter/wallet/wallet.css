@@ -196,9 +196,26 @@
   color: #a19cb5;
 }
 
+/* Phones: the text gets the whole line, and the status and amount sit under it */
 @media (max-width: 600px) {
   .iw-tx {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+  }
+
+  .iw-tx-icon {
+    grid-row: span 2;
+  }
+
+  .iw-tx-text {
+    grid-column: 2 / -1;
+  }
+
+  .iw-tx .iw-badge {
+    grid-column: 2;
+    justify-self: start;
   }
 
   .iw-tx-chevron {

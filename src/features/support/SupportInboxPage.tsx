@@ -229,7 +229,7 @@ export function SupportInboxPage() {
             <p className="si-muted">There are no requests in this view.</p>
           )}
           {!!data?.results.length && (
-            <div className="si-table-scroll">
+            <div className="si-table-scroll mobile-data-cards">
               <table className="si-table">
                 <thead>
                   <tr>
@@ -256,17 +256,17 @@ export function SupportInboxPage() {
                         }
                       }}
                     >
-                      <td>
+                      <td data-card-primary>
                         <span className="si-row-primary">{item.requester.name}</span>
                       </td>
-                      <td>
+                      <td data-label="Inquiry">
                         <span className="si-row-primary si-request-subject">{item.subject}</span>
                       </td>
-                      <td>{formatAdminRole(item.requester.role)}</td>
-                      <td>
+                      <td data-label="User type">{formatAdminRole(item.requester.role)}</td>
+                      <td data-label="Status">
                         <StatusBadge status={item.status} />
                       </td>
-                      <td>
+                      <td data-label="Received">
                         <time dateTime={item.created_at}>{formatAdminDate(item.created_at)}</time>
                       </td>
                     </tr>

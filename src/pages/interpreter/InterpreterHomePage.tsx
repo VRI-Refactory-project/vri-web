@@ -192,7 +192,15 @@ export function InterpreterHomePage() {
                     </Link>
                   </div>
 
-                  {recent.length === 0 && <p className="ih-time-label">No sessions yet.</p>}
+                  {recent.length === 0 && (
+                    <>
+                      <p className="ih-time-label">No sessions yet.</p>
+                      <p className="ih-time-label">
+                        Calls you take appear here. Bookings and cancelled sessions are under View
+                        all.
+                      </p>
+                    </>
+                  )}
 
                   {recent.slice(0, 4).map((session) => (
                     <div className="ih-recent-item" key={session.id}>
@@ -257,7 +265,17 @@ export function InterpreterHomePage() {
                       </div>
                     </div>
                   ) : (
-                    <p className="ih-time-label ih-empty-note">No upcoming sessions booked.</p>
+                    <>
+                      <p className="ih-time-label ih-empty-note">No upcoming sessions booked.</p>
+                      {toAnswer > 0 && (
+                        <p className="ih-time-label ih-empty-note">
+                          {toAnswer === 1
+                            ? '1 request is waiting for your answer'
+                            : `${toAnswer} requests are waiting for your answer`}{' '}
+                          under Booked sessions below.
+                        </p>
+                      )}
+                    </>
                   )}
                 </div>
               </section>

@@ -144,7 +144,7 @@ export function InterpreterPerformancePage() {
             {metrics.interpreters.length === 0 ? (
               <p>No interpreter performance data yet.</p>
             ) : (
-              <div className="ipm-table-wrap">
+              <div className="ipm-table-wrap mobile-data-cards">
                 <table className="ipm-table">
                   <thead>
                     <tr>
@@ -172,12 +172,14 @@ export function InterpreterPerformancePage() {
                           }
                         }}
                       >
-                        <td>{row.interpreterName}</td>
-                        <td>{row.specialisation}</td>
-                        <td>{row.averageRating == null ? '—' : row.averageRating.toFixed(2)}</td>
-                        <td>{row.ratingCount}</td>
-                        <td>{row.completedSessions}</td>
-                        <td>
+                        <td data-card-primary>{row.interpreterName}</td>
+                        <td data-label="Specialisation">{row.specialisation}</td>
+                        <td data-label="Average rating">
+                          {row.averageRating == null ? '—' : row.averageRating.toFixed(2)}
+                        </td>
+                        <td data-label="Ratings">{row.ratingCount}</td>
+                        <td data-label="Completed sessions">{row.completedSessions}</td>
+                        <td data-label="Low ratings">
                           <span className={row.lowRatingCount > 0 ? 'ipm-low' : ''}>
                             {row.lowRatingCount}
                           </span>

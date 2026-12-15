@@ -253,6 +253,19 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 
+  /* A solid bar behind the button, so the page does not scroll into it */
+  .dl-shell::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: calc(72px + env(safe-area-inset-top));
+    z-index: 990;
+    background: rgb(255 255 255 / 96%);
+    border-bottom: 1px solid #ece9f7;
+  }
+
   /* 2. Slide the sidebar in from the left */
   .dl-sidebar {
     position: fixed !important;

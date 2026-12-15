@@ -24,7 +24,7 @@ export function GuestJoin({ roomName, error, onJoin }: GuestJoinProps) {
         alignItems: 'center',
         minHeight: '100vh',
         backgroundColor: '#f4f6f8',
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontFamily: 'var(--font-main)',
       }}
     >
       <div
