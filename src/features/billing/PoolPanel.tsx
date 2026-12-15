@@ -116,9 +116,10 @@ function Note({ tone, children }: { tone: 'good' | 'warn' | 'dark-good'; childre
 /**
  * The Pool tab (the agreed mockup): what SignConnect's accounts hold and whose money it is, the interpreter
  * payouts due, the month's money in and out and how the balance moved, unpaid invoices, what each
- * interpreter is owed, where SignConnect's share comes from, and the latest movements. Interpreters
- * withdraw when they choose (each earning 14 days after the call; institution calls once paid), and an
- * administrator sends each payout from the Payouts page.
+ * interpreter is owed, where SignConnect's share comes from, and the latest movements. Interpreters are
+ * paid after every session (each earning is available as soon as the session ends, also before an
+ * institution has paid), withdraw when they choose, and an administrator sends each payout from the
+ * Payouts page.
  */
 export function PoolPanel() {
   const [month, setMonth] = useState<string | undefined>(undefined);
@@ -128,7 +129,6 @@ export function PoolPanel() {
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [allInterpreters, setAllInterpreters] = useState(false);
-  const [onlyPending, setOnlyPending] = useState(false);
   const [allMovements, setAllMovements] = useState(false);
   const [exporting, setExporting] = useState(false);
 
@@ -183,11 +183,10 @@ export function PoolPanel() {
   const outMax = Math.max(m.interpreter_payouts.amount, m.refunds.amount, m.charges.amount);
   const share = pool.share_sources;
   const shareMax = Math.max(share.plan_fees, share.institution_minutes, share.deaf_calls, 0);
-  const interpreters = pool.interpreters.filter((r) => !onlyPending || r.pending > 0);
+  const interpreters = pool.interpreters;
   const listed = allInterpreters ? interpreters : interpreters.slice(0, 5);
   const rest = interpreters.slice(listed.length);
-  const total = (rows: typeof interpreters, key: 'available' | 'pending') =>
-    rows.reduce((sum, r) => sum + r[key], 0);
+  const total = (rows: typeof interpreters) => rows.reduce((sum, r) => sum + r.available, 0);
   const airtel = pool.accounts.find((a) => a.account === 'airtel_merchant');
   const moves = allMovements ? (movements ?? []) : (movements ?? []).slice(0, 5);
 
@@ -356,16 +355,15 @@ export function PoolPanel() {
         <section className="pv-card pv-payout" aria-labelledby="pv-payout-h">
           <div className="pv-payout__top">
             <h2 id="pv-payout-h">Interpreter payouts due</h2>
-            <span className="pv-pill">next 14 days</span>
+            <span className="pv-pill">asked for</span>
           </div>
           <div>
             <div className="pv-num pv-payout__big" data-testid="pool-due">
               UGX {n(p.due)}
             </div>
             <div className="pv-payout__sub">
-              {n(p.waiting_amount)} asked for ({p.waiting_count} payout
-              {p.waiting_count === 1 ? '' : 's'}) + {n(p.withdrawable_within_14_days)} that can be
-              withdrawn in the next 14 days
+              {p.waiting_count} withdrawal{p.waiting_count === 1 ? '' : 's'} waiting to be sent.
+              Interpreters can ask for the rest of what they are owed at any time.
             </div>
           </div>
           {p.keeps_after >= 0 ? (
@@ -449,8 +447,8 @@ export function PoolPanel() {
             color="#b52e4b"
           />
           <div className="pv-foot">
-            Interpreters withdraw when they choose: each earning 14 days after the call (institution
-            calls once the invoice is paid). Transfer charges on payouts are theirs.
+            Interpreters are paid after every session and withdraw when they choose. Transfer
+            charges on payouts are theirs.
           </div>
         </section>
 
@@ -487,9 +485,8 @@ export function PoolPanel() {
           <div>
             <h2 id="pv-due-h">Still to come in · unpaid institution invoices</h2>
             <p className="pv-muted">
-              Not in the accounts yet. The interpreters&rsquo; share of these stays{' '}
-              <strong>Pending</strong> until the invoice is paid, then can be withdrawn 14 days
-              after each call.
+              Not in the accounts yet. The interpreters were already paid for these calls, so
+              SignConnect is covering their share until each invoice is paid.
             </p>
           </div>
           <div className="pv-stats">
@@ -498,7 +495,7 @@ export function PoolPanel() {
               <div className="pv-num pv-stat">{n(pool.coming_in.unpaid_invoices)}</div>
             </div>
             <div>
-              <div className="pv-label">Interpreters waiting on it</div>
+              <div className="pv-label">Already paid to interpreters</div>
               <div className="pv-num pv-stat pv-in">{n(pool.coming_in.interpreters_share)}</div>
             </div>
           </div>
@@ -518,7 +515,7 @@ export function PoolPanel() {
                     Amount
                   </th>
                   <th scope="col" className="r">
-                    Interpreters&rsquo; share
+                    Paid to interpreters
                   </th>
                 </tr>
               </thead>
@@ -564,18 +561,9 @@ export function PoolPanel() {
           <div>
             <h2 id="pv-int-h">What each interpreter is owed</h2>
             <p className="pv-muted">
-              <strong>Available</strong>: can be withdrawn now. <strong>Pending</strong>: inside its
-              14 days, or waiting for an institution to pay its invoice. Interpreters cash out to
-              mobile money or a bank account; the transfer charge is theirs.
+              Everything they have earned and not yet withdrawn. They can withdraw it at any time,
+              to mobile money or a bank account; the transfer charge is theirs.
             </p>
-          </div>
-          <div className="pv-switch pv-switch--soft" role="group" aria-label="Show">
-            <button type="button" aria-pressed={!onlyPending} onClick={() => setOnlyPending(false)}>
-              All {pool.interpreters.length}
-            </button>
-            <button type="button" aria-pressed={onlyPending} onClick={() => setOnlyPending(true)}>
-              With pending
-            </button>
           </div>
         </div>
         {interpreters.length === 0 ? (
@@ -591,9 +579,6 @@ export function PoolPanel() {
                   </th>
                   <th scope="col" className="r">
                     Available now
-                  </th>
-                  <th scope="col" className="r">
-                    Pending
                   </th>
                   <th scope="col">Paid to</th>
                 </tr>
@@ -611,7 +596,6 @@ export function PoolPanel() {
                     </td>
                     <td className="r">{r.calls}</td>
                     <td className="r pv-strong">{n(r.available)}</td>
-                    <td className="r pv-muted">{n(r.pending)}</td>
                     <td>{r.paid_to || <span className="pv-muted">Not set yet</span>}</td>
                   </tr>
                 ))}
@@ -626,8 +610,7 @@ export function PoolPanel() {
                         {rest.length} more interpreter{rest.length === 1 ? '' : 's'}
                       </button>
                     </td>
-                    <td className="r pv-strong">{n(total(rest, 'available'))}</td>
-                    <td className="r pv-muted">{n(total(rest, 'pending'))}</td>
+                    <td className="r pv-strong">{n(total(rest))}</td>
                     <td />
                   </tr>
                 )}
@@ -637,8 +620,7 @@ export function PoolPanel() {
                   <td colSpan={2}>
                     Total · {interpreters.length} interpreter{interpreters.length === 1 ? '' : 's'}
                   </td>
-                  <td className="r">{n(total(interpreters, 'available'))}</td>
-                  <td className="r">{n(total(interpreters, 'pending'))}</td>
+                  <td className="r">{n(total(interpreters))}</td>
                   <td />
                 </tr>
               </tfoot>

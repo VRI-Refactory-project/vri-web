@@ -32,8 +32,6 @@ export interface ApiWalletEntry {
   phone_ending: string;
   created_at: string;
   completed_at: string | null;
-  /** A session earning can be withdrawn from then; null or missing: at once. */
-  available_at?: string | null;
   /** A payout to a bank account: where it goes. */
   bank_details?: string;
   /** A payout: what sending it cost (the person receives the amount less this). */
@@ -47,8 +45,6 @@ export interface ApiWallet {
   payments_available: boolean;
   available: number;
   pending: number;
-  /** Days after a call before its earning can be withdrawn. */
-  earning_wait_days?: number;
   earned?: number;
   transactions: ApiWalletEntry[];
   /** A Deaf user's call price, UGX a minute. */
@@ -86,22 +82,11 @@ const STATUS: Record<ApiWalletEntry['status'], (kind: string) => Transaction['st
   pending: (kind) => (kind === 'payout' ? 'Processing' : 'Pending'),
 };
 
-const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-/** Where a session earning is on its way to being withdrawable, or null for any other entry. */
-function earningStage(entry: ApiWalletEntry, now: number): 'waiting' | 'soon' | null {
-  if (entry.kind !== 'session_earning') return null;
-  if (entry.status === 'pending') return 'waiting';
-  if (entry.status === 'completed' && entry.available_at && Date.parse(entry.available_at) > now)
-    return 'soon';
-  return null;
-}
-
-export function toLine(entry: ApiWalletEntry, now: number = Date.now()): WalletLine {
+/** One wallet entry as a row. An interpreter's session earning is available as soon as the session ends. */
+export function toLine(entry: ApiWalletEntry): WalletLine {
   const account = entry.phone_ending
     ? `${networkLabel(entry.network)} •••• ${entry.phone_ending}`
     : '';
-  const stage = earningStage(entry, now);
   const base =
     entry.status === 'failed'
       ? entry.failure_reason || 'Not completed'
@@ -112,21 +97,14 @@ export function toLine(entry: ApiWalletEntry, now: number = Date.now()): WalletL
           -entry.amount - entry.transfer_charge
         ).toLocaleString('en-US')} received`
       : '';
-  const detail = !stage
-    ? base + charged
-    : !entry.available_at
-      ? `${base} · Once the institution pays`
-      : `${base} · Available on ${DAY.format(new Date(entry.available_at))}` +
-        (stage === 'waiting' ? ', once the institution pays' : '');
+  const detail = base + charged;
   return {
     id: String(entry.id),
     title: TITLES[entry.kind] ?? 'Transaction',
     detail,
     amount: entry.amount,
-    kind:
-      entry.status === 'pending' || stage ? 'pending' : entry.amount < 0 ? 'withdrawal' : 'earning',
-    // An earning still on its way is Pending; the detail says what it waits for.
-    status: stage ? 'Pending' : STATUS[entry.status](entry.kind),
+    kind: entry.status === 'pending' ? 'pending' : entry.amount < 0 ? 'withdrawal' : 'earning',
+    status: STATUS[entry.status](entry.kind),
     date: entry.created_at.slice(0, 10),
     entryKind: entry.kind,
   };

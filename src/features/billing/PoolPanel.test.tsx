@@ -53,7 +53,6 @@ const POOL: Pool = {
     waiting_count: 3,
     waiting_people: 3,
     waiting_amount: 1060000,
-    withdrawable_within_14_days: 2000000,
     due: 3060000,
     keeps_after: 2440000,
     move_to_airtel: 1710000,
@@ -233,7 +232,7 @@ describe('PoolPanel', () => {
     expect(unpaid).toHaveTextContent('700,000');
   });
 
-  it('lists what each interpreter is owed, five at a time, and filters to those with pending', async () => {
+  it('lists what each interpreter is owed, five at a time, with no pending column', async () => {
     const user = userEvent.setup();
     show();
 
@@ -241,12 +240,17 @@ describe('PoolPanel', () => {
     expect(within(table).getByText('Grace Namubiru')).toBeInTheDocument();
     expect(within(table).queryByText('Musa Kato')).not.toBeInTheDocument();
     expect(within(table).getByText('Not set yet')).toBeInTheDocument();
+    expect(within(table).queryByRole('columnheader', { name: 'Pending' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'With pending' })).not.toBeInTheDocument();
     await user.click(within(table).getByRole('button', { name: '1 more interpreter' }));
     expect(within(table).getByText('Musa Kato')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'With pending' }));
-    expect(
-      within(screen.getByTestId('pool-interpreters')).queryByText('Daniel Okello'),
-    ).not.toBeInTheDocument();
+  });
+
+  it('says the interpreters were already paid for calls on unpaid invoices', async () => {
+    show();
+    expect(await screen.findByText('Already paid to interpreters')).toBeInTheDocument();
+    expect(screen.getByText(/SignConnect is covering their share/)).toBeInTheDocument();
+    expect(screen.queryByText(/14 days/)).not.toBeInTheDocument();
   });
 
   it('switches month and exports the month for the accountant', async () => {

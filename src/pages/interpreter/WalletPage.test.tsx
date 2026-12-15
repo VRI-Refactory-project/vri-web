@@ -38,8 +38,7 @@ beforeEach(() => {
 
 const WALLET: InterpreterWallet = {
   available: 27000,
-  pending: 17000,
-  waitDays: 14,
+  pending: 0,
   total: 44000,
   payoutMethod: null,
   transactions: [],
@@ -105,21 +104,16 @@ describe('InterpreterWalletPage', () => {
     expect(screen.getByText('interpreter home')).toBeInTheDocument();
   });
 
-  it('shows the three totals, and when earnings can be withdrawn', async () => {
+  it('shows two totals, available and total earnings, with no waiting period', async () => {
     vi.mocked(getInterpreterWallet).mockResolvedValue(WALLET);
     renderPage();
 
     expect(await screen.findByText('$ 27,000')).toBeInTheDocument();
-    expect(screen.getByText('$ 17,000')).toBeInTheDocument();
     expect(screen.getByText('$ 44,000')).toBeInTheDocument();
     expect(screen.getByText('Available Balance')).toBeInTheDocument();
-    expect(screen.getByText('Pending Earnings')).toBeInTheDocument();
     expect(screen.getByText('Total Earnings')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Earnings can be withdrawn 14 days after the call. For institution calls, the institution must also have paid its invoice.',
-      ),
-    ).toBeInTheDocument();
+    expect(screen.queryByText('Pending Earnings')).not.toBeInTheDocument();
+    expect(screen.queryByText(/days after the call/)).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
@@ -185,8 +179,8 @@ describe('InterpreterWalletPage', () => {
     vi.mocked(getInterpreterWallet).mockResolvedValue(null);
     renderPage();
 
-    // We removed the banner, so we just check that the 3 stat cards show dashes
-    expect(await screen.findAllByText('—')).toHaveLength(3);
+    // Both stat cards show dashes
+    expect(await screen.findAllByText('—')).toHaveLength(2);
   });
 
   it('shows the payout method', async () => {
