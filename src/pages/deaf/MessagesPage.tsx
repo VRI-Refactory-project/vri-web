@@ -283,18 +283,17 @@ export function MessagesPage() {
     }
   };
 
-  // Inside someone's chat you see only that chat: no list of other conversations, no search.
+  // On a computer the list stays beside the open chat. On a phone there is room for one at a time: inside a
+  // chat you see only that chat, and Back returns to the list (DeafExtras.css hides the rest).
   const inChat = active !== null;
 
   return (
-    <div className="dx-page dx-page--chat">
-      {!inChat && (
-        <header className="dx-header">
-          <h1>Messages</h1>
-          <p>Chat with the Deaf people you are connected with.</p>
-          <CommunityTabs />
-        </header>
-      )}
+    <div className={`dx-page dx-page--chat${inChat ? ' dx-page--in-chat' : ''}`}>
+      <header className="dx-header">
+        <h1>Messages</h1>
+        <p>Chat with the Deaf people you are connected with.</p>
+        <CommunityTabs />
+      </header>
 
       {loadError && (
         <p className="dx-notice" role="alert">
@@ -303,51 +302,49 @@ export function MessagesPage() {
       )}
 
       <div className={`dx-chat${inChat ? ' dx-chat--open' : ''}`}>
-        {!inChat && (
-          <aside className="dx-chat-list" aria-label="Conversations">
-            <label className="dx-search">
-              <Search size={16} aria-hidden />
-              <input
-                type="search"
-                aria-label="Search conversations"
-                placeholder="Search conversations"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </label>
-            {conversations !== null && conversations.length === 0 ? (
-              <p className="cm-note">
-                No conversations yet. <Link to={COMMUNITY_PATH}>Find people in Community</Link> and
-                connect to start chatting.
-              </p>
-            ) : (
-              <ul className="dx-list">
-                {shown.map((c) => (
-                  <li key={c.id}>
-                    <button
-                      type="button"
-                      className={`dx-convo${c.id === activeId ? ' dx-convo--on' : ''}`}
-                      aria-current={c.id === activeId ? 'true' : undefined}
-                      onClick={() => setParams({ c: String(c.id) })}
-                    >
-                      <Avatar name={c.person.name} photoUrl={c.person.photoUrl} />
-                      <span className="dx-tx-text">
-                        <strong>{c.person.name}</strong>
-                        <small>{c.lastMessage ? previewOf(c.lastMessage) : 'Say hello'}</small>
+        <aside className="dx-chat-list" aria-label="Conversations">
+          <label className="dx-search">
+            <Search size={16} aria-hidden />
+            <input
+              type="search"
+              aria-label="Search conversations"
+              placeholder="Search conversations"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </label>
+          {conversations !== null && conversations.length === 0 ? (
+            <p className="cm-note">
+              No conversations yet. <Link to={COMMUNITY_PATH}>Find people in Community</Link> and
+              connect to start chatting.
+            </p>
+          ) : (
+            <ul className="dx-list">
+              {shown.map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    className={`dx-convo${c.id === activeId ? ' dx-convo--on' : ''}`}
+                    aria-current={c.id === activeId ? 'true' : undefined}
+                    onClick={() => setParams({ c: String(c.id) })}
+                  >
+                    <Avatar name={c.person.name} photoUrl={c.person.photoUrl} />
+                    <span className="dx-tx-text">
+                      <strong>{c.person.name}</strong>
+                      <small>{c.lastMessage ? previewOf(c.lastMessage) : 'Say hello'}</small>
+                    </span>
+                    {c.lastMessage && <small>{formatWhen(c.lastMessage.createdAt)}</small>}
+                    {c.unread > 0 && (
+                      <span className="cm-badge" aria-label={`${c.unread} unread`}>
+                        {c.unread}
                       </span>
-                      {c.lastMessage && <small>{formatWhen(c.lastMessage.createdAt)}</small>}
-                      {c.unread > 0 && (
-                        <span className="cm-badge" aria-label={`${c.unread} unread`}>
-                          {c.unread}
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </aside>
-        )}
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
 
         <section className="dx-thread" aria-label="Conversation">
           {active ? (

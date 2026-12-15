@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { ProfilePhotoCropper } from '../dashboards/ProfilePhotoCropper'; // Adjust path if needed
 import {
   Camera,
@@ -14,7 +13,6 @@ import {
   Eye,
   Pencil,
   Save,
-  ArrowLeft,
   Heart,
   RefreshCw,
   AlertCircle,
@@ -62,7 +60,6 @@ const COMMON_LANGUAGES = [
 ];
 
 export function ProfilePage() {
-  const navigate = useNavigate();
   const { session, updateUser } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -238,15 +235,40 @@ export function ProfilePage() {
   const fullName = `${profile.firstName} ${profile.lastName}`.trim();
 
   return (
-    <div className={`pr-page${editing ? ' pr-page--editing' : ''}`}>
+    <div className={`pr-page pr-page--deaf${editing ? ' pr-page--editing' : ''}`}>
       <div className="pr-header">
         <div>
           <h1>{editing ? 'Edit Profile' : 'Profile'}</h1>
-          <p>Manage your personal information and preferences.</p>
+          <p>
+            Manage your personal information, sign language preferences and communication settings.
+          </p>
         </div>
-        <button className="pr-back" onClick={() => navigate('/dashboard/deaf')}>
-          <ArrowLeft size={15} /> Back
-        </button>
+        {/* Edit Profile (Cancel and Save while editing) and Sign out, at the top as in the redesign */}
+        <div className="pr-header-actions">
+          {editing ? (
+            <>
+              <button className="pr-btn pr-btn--ghost" onClick={handleCancel} disabled={saving}>
+                Cancel
+              </button>
+              <button
+                className="pr-btn pr-btn--primary"
+                onClick={() => void handleSave()}
+                disabled={saving}
+              >
+                <Save size={15} /> {saving ? 'Saving…' : 'Save changes'}
+              </button>
+            </>
+          ) : (
+            <button
+              className="pr-btn pr-btn--primary"
+              onClick={() => setEditing(true)}
+              disabled={loading}
+            >
+              <Pencil size={15} /> Edit Profile
+            </button>
+          )}
+          <SignOutButton />
+        </div>
       </div>
 
       {banner && (
@@ -262,6 +284,7 @@ export function ProfilePage() {
         {/* LEFT */}
         <div className="pr-left">
           <div className="pr-card">
+            <h2>Personal Information</h2>
             <div className="pr-photo">
               {profile.photoUrl ? (
                 <img className="pr-avatar-img" src={profile.photoUrl} alt={fullName} />
@@ -294,10 +317,7 @@ export function ProfilePage() {
                 )}
               </div>
             </div>
-          </div>
 
-          <div className="pr-card">
-            <h2>Profile details</h2>
             <div className="pr-grid">
               <div className="pr-field">
                 <label>Full name</label>
@@ -368,7 +388,39 @@ export function ProfilePage() {
           </div>
 
           <div className="pr-card">
-            <h2>Sign language preference</h2>
+            <h2>
+              <Heart size={15} className="pr-heart" /> Emergency Contact
+            </h2>
+            <div className="pr-grid">
+              <div className="pr-field">
+                <label>Name</label>
+                <input
+                  className={errors.emergencyName ? 'pr-invalid' : ''}
+                  value={profile.emergencyName}
+                  disabled={loading || !editing}
+                  onChange={(e) => set('emergencyName', e.target.value)}
+                />
+                {errors.emergencyName && <span className="pr-msg">{errors.emergencyName}</span>}
+              </div>
+              <div className="pr-field">
+                <label>Phone</label>
+                <input
+                  className={errors.emergencyPhone ? 'pr-invalid' : ''}
+                  value={profile.emergencyPhone}
+                  disabled={loading || !editing}
+                  onChange={(e) => set('emergencyPhone', e.target.value)}
+                />
+                {errors.emergencyPhone && <span className="pr-msg">{errors.emergencyPhone}</span>}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT */}
+        <div className="pr-right">
+          <div className="pr-card">
+            <h2>Sign Language &amp; Communication</h2>
+            <p className="pr-label">Sign language</p>
             <div className="pr-chips">
               {profile.languages.length === 0 && !editing && (
                 <span className="pr-hint">No languages added yet.</span>
@@ -447,43 +499,10 @@ export function ProfilePage() {
                 </div>
               )}
             </div>
-          </div>
-
-          <div className="pr-card">
-            <h2>
-              <Heart size={15} /> Emergency contact
-            </h2>
-            <div className="pr-grid">
-              <div className="pr-field">
-                <label>Name</label>
-                <input
-                  className={errors.emergencyName ? 'pr-invalid' : ''}
-                  value={profile.emergencyName}
-                  disabled={loading || !editing}
-                  onChange={(e) => set('emergencyName', e.target.value)}
-                />
-                {errors.emergencyName && <span className="pr-msg">{errors.emergencyName}</span>}
-              </div>
-              <div className="pr-field">
-                <label>Phone</label>
-                <input
-                  className={errors.emergencyPhone ? 'pr-invalid' : ''}
-                  value={profile.emergencyPhone}
-                  disabled={loading || !editing}
-                  onChange={(e) => set('emergencyPhone', e.target.value)}
-                />
-                {errors.emergencyPhone && <span className="pr-msg">{errors.emergencyPhone}</span>}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* RIGHT */}
-        <div className="pr-right">
-          <div className="pr-card">
-            <h2>
+            <p className="pr-label">Communication preferences</p>
+            <h3 className="pr-subhead">
               <Sparkles size={15} /> How I communicate
-            </h2>
+            </h3>
             <ul className="pr-list">
               {profile.languages.length === 0 ? (
                 <li>No preferences set yet.</li>
@@ -499,9 +518,7 @@ export function ProfilePage() {
           </div>
 
           <div className="pr-card">
-            <h2>
-              <Bell size={15} /> Preferences
-            </h2>
+            <h2>Preferences &amp; Privacy</h2>
             <div className="pr-prefs">
               {(
                 [
@@ -525,33 +542,6 @@ export function ProfilePage() {
               ))}
             </div>
           </div>
-
-          {/* Actions moved here — inside the right column, below Preferences */}
-          <div className="pr-actions pr-actions--inline">
-            {editing ? (
-              <>
-                <button className="pr-btn pr-btn--ghost" onClick={handleCancel} disabled={saving}>
-                  Cancel
-                </button>
-                <button
-                  className="pr-btn pr-btn--primary"
-                  onClick={() => void handleSave()}
-                  disabled={saving}
-                >
-                  <Save size={15} /> {saving ? 'Saving…' : 'Save changes'}
-                </button>
-              </>
-            ) : (
-              <button
-                className="pr-btn pr-btn--primary"
-                onClick={() => setEditing(true)}
-                disabled={loading}
-              >
-                <Pencil size={15} /> Edit profile
-              </button>
-            )}
-          </div>
-          <SignOutButton />
         </div>
       </div>
       {showCropper && selectedImage && (

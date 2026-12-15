@@ -793,3 +793,237 @@
   border-radius: 8px;
   background: #fff;
 }
+
+/* ================================================================ */
+/* ── DEAF PROFILE REDESIGN (2026-12) ─────────────────────────────── */
+/* Scoped to .pr-page--deaf: the interpreter, institution and staff     */
+/* profiles share this file and keep their look.                        */
+/* ================================================================ */
+
+.pr-page--deaf {
+  --pr-ink: #1b1240;
+  --pr-muted: #6b6785;
+  --pr-line: #ece9f7;
+  --pr-brand: #4f46e5;
+  --pr-brand-dark: #382c77;
+}
+
+.pr-page--deaf .pr-header {
+  align-items: center;
+}
+
+.pr-page--deaf .pr-header h1 {
+  font-size: 26px;
+  color: var(--pr-ink);
+}
+
+/* Edit Profile (or Cancel / Save) and Sign out, side by side at the top */
+.pr-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pr-page--deaf .pr-header-actions .pr-btn {
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.pr-page--deaf .pr-btn--primary {
+  background: var(--pr-brand);
+}
+
+.pr-page--deaf .pr-header-actions .signout-row {
+  margin: 0;
+}
+
+.pr-page--deaf .pr-header-actions .signout-btn {
+  padding: 8px 14px;
+  border-color: var(--pr-line);
+  color: var(--pr-ink);
+  font-size: 13px;
+}
+
+.pr-page--deaf .pr-columns {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+/* Cards: the title on a line of its own, divided from the content */
+.pr-page--deaf .pr-card {
+  padding: 0 24px 24px;
+  border-color: var(--pr-line);
+  border-radius: 14px;
+  gap: 16px;
+}
+
+.pr-page--deaf .pr-card > h2 {
+  margin: 0 -24px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--pr-line);
+  font-size: 16px;
+  color: var(--pr-ink);
+}
+
+.pr-page--deaf .pr-heart {
+  color: #e11d48;
+}
+
+/* Personal information: a large round photo, then the details under a line */
+.pr-page--deaf .pr-photo {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--pr-line);
+  gap: 20px;
+}
+
+.pr-page--deaf .pr-avatar,
+.pr-page--deaf .pr-avatar-img {
+  width: 96px;
+  height: 96px;
+  font-size: 30px;
+}
+
+.pr-page--deaf .pr-photo-actions button {
+  border-color: var(--pr-line);
+  border-radius: 8px;
+}
+
+.pr-page--deaf .pr-grid {
+  gap: 20px 24px;
+}
+
+.pr-page--deaf .pr-field label,
+.pr-page--deaf .pr-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pr-muted);
+}
+
+.pr-page--deaf .pr-label {
+  margin: 0;
+}
+
+.pr-page--deaf:not(.pr-page--editing) .pr-field > input,
+.pr-page--deaf:not(.pr-page--editing) .pr-input input {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Sign language & communication */
+.pr-page--deaf .pr-chip {
+  padding: 7px 14px;
+  border: 1px solid #c7c2f7;
+  border-radius: 10px;
+  background: #f1effd;
+  color: var(--pr-brand-dark);
+  font-size: 13px;
+}
+
+.pr-page--deaf .pr-chip--add {
+  border-style: solid;
+  border-color: var(--pr-line);
+  background: #fff;
+  color: var(--pr-ink);
+}
+
+.pr-page--deaf .pr-subhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 0;
+  color: var(--pr-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pr-page--deaf .pr-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pr-page--deaf .pr-list li {
+  padding: 7px 14px;
+  border: 1px solid var(--pr-line);
+  border-radius: 10px;
+  color: var(--pr-ink);
+  font-weight: 500;
+}
+
+.pr-page--deaf .pr-list .pr-tag {
+  margin-left: 4px;
+}
+
+.pr-page--deaf .pr-hint {
+  margin: -6px 0 0;
+}
+
+/* Preferences & privacy: one setting per row, divided by lines */
+.pr-page--deaf .pr-prefs {
+  gap: 0;
+}
+
+.pr-page--deaf .pr-pref {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--pr-line);
+  color: var(--pr-ink);
+  font-size: 14px;
+}
+
+.pr-page--deaf .pr-pref:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.pr-page--deaf .pr-pref > span:first-child svg {
+  display: none; /* the reference lists the settings as words only */
+}
+
+.pr-page--deaf .pr-switch {
+  width: 40px;
+  height: 22px;
+}
+
+.pr-page--deaf .pr-switch::after {
+  width: 18px;
+  height: 18px;
+}
+
+.pr-page--deaf .pr-switch--on {
+  background: var(--pr-brand);
+}
+
+.pr-page--deaf .pr-switch--on::after {
+  transform: translateX(18px);
+}
+
+@media (max-width: 900px) {
+  .pr-page--deaf .pr-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .pr-page--deaf .pr-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pr-header-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .pr-page--deaf .pr-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pr-page--deaf .pr-photo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

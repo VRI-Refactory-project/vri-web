@@ -1,19 +1,24 @@
+/* Messages · Community: a segmented pill group (Deaf redesign, 2026-12) */
 .cm-tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 4px;
+  border: 1px solid #ece9f7;
+  border-radius: 12px;
+  background: #fff;
 }
 .cm-tabs a {
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: #f1edfb;
-  color: #3b2579;
+  padding: 7px 16px;
+  border-radius: 9px;
+  background: transparent;
+  color: #1b1240;
   font-weight: 600;
   font-size: 14px;
   text-decoration: none;
 }
 .cm-tabs a.active {
-  background: #3b2579;
+  background: #382c77;
   color: #fff;
 }
 .cm-avatar {
@@ -423,10 +428,8 @@
   font-weight: 600;
 }
 
-/* Inside a chat the conversation fills the page; the back button returns to the list. */
-.dx-chat.dx-chat--open {
-  grid-template-columns: minmax(0, 1fr);
-}
+/* On a phone, inside a chat the conversation fills the page; the back button returns to the list
+   (DeafExtras.css, Messages redesign). On a computer the list stays beside it. */
 
 .cm-back {
   display: inline-flex;

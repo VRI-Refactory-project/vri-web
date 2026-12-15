@@ -185,100 +185,118 @@ export function DashboardPage() {
   };
 
   return (
-    <>
-      {/* Header */}
+    <div className="dh-home">
+      {/* Header: greeting, then Schedule Session, Accessibility Setup and the bell */}
       <header className="dashboard-header">
         <div>
           <h1 className="greeting">{[greeting(), firstName].filter(Boolean).join(', ')}</h1>
           <p className="sub-greeting">How can we help you communicate today?</p>
         </div>
 
-        {/* Notification Bell & Dropdown */}
-        <div style={{ position: 'relative' }}>
+        <div className="dh-header-actions">
           <button
-            className="icon-btn notification-btn"
-            onClick={() => setShowNotifications(!showNotifications)}
-            aria-label="Toggle notifications"
+            type="button"
+            className="dh-header-btn"
+            onClick={() => navigate('/dashboard/deaf/schedule')}
           >
-            <Bell size={20} />
-            {/* The red dot ONLY shows if there is an unread notification */}
-            {hasUnread && <span className="notification-dot"></span>}
+            <Calendar size={16} /> Schedule Session
+          </button>
+          <button
+            type="button"
+            className="dh-header-btn"
+            onClick={() => navigate('/dashboard/deaf/accessibility')}
+          >
+            <Settings size={16} /> Accessibility Setup
           </button>
 
-          {showNotifications && (
-            <div
-              style={{
-                position: 'absolute',
-                top: '100%',
-                right: 0,
-                marginTop: '8px',
-                width: '320px',
-                backgroundColor: 'white',
-                borderRadius: '12px',
-                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-                border: '1px solid #e5e7eb',
-                zIndex: 50,
-                overflow: 'hidden',
-              }}
+          {/* Notification Bell & Dropdown */}
+          <div style={{ position: 'relative' }}>
+            <button
+              className="icon-btn notification-btn"
+              onClick={() => setShowNotifications(!showNotifications)}
+              aria-label="Toggle notifications"
             >
+              <Bell size={20} />
+              {/* The red dot ONLY shows if there is an unread notification */}
+              {hasUnread && <span className="notification-dot"></span>}
+            </button>
+
+            {showNotifications && (
               <div
                 style={{
-                  padding: '12px 16px',
-                  borderBottom: '1px solid #e5e7eb',
-                  fontWeight: 600,
-                  color: '#111827',
+                  position: 'absolute',
+                  top: '100%',
+                  right: 0,
+                  marginTop: '8px',
+                  width: '320px',
+                  backgroundColor: 'white',
+                  borderRadius: '12px',
+                  boxShadow:
+                    '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                  border: '1px solid #e5e7eb',
+                  zIndex: 50,
+                  overflow: 'hidden',
                 }}
               >
-                Notifications
-              </div>
+                <div
+                  style={{
+                    padding: '12px 16px',
+                    borderBottom: '1px solid #e5e7eb',
+                    fontWeight: 600,
+                    color: '#111827',
+                  }}
+                >
+                  Notifications
+                </div>
 
-              <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
-                {notifications.length === 0 ? (
-                  <div
-                    style={{
-                      padding: '24px 16px',
-                      textAlign: 'center',
-                      color: '#6b7280',
-                      fontSize: '14px',
-                    }}
-                  >
-                    You have no notifications.
-                  </div>
-                ) : (
-                  notifications.map((notif) => {
-                    const isUnread = notif.read_at === null;
+                <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                  {notifications.length === 0 ? (
+                    <div
+                      style={{
+                        padding: '24px 16px',
+                        textAlign: 'center',
+                        color: '#6b7280',
+                        fontSize: '14px',
+                      }}
+                    >
+                      You have no notifications.
+                    </div>
+                  ) : (
+                    notifications.map((notif) => {
+                      const isUnread = notif.read_at === null;
 
-                    return (
-                      <div
-                        key={notif.id}
-                        onClick={() => handleNotificationClick(notif)}
-                        style={{
-                          padding: '12px 16px',
-                          borderBottom: '1px solid #f3f4f6',
-                          cursor: isUnread ? 'pointer' : 'default',
-                          backgroundColor: isUnread ? '#f8fafc' : 'white',
-                        }}
-                      >
-                        <p
+                      return (
+                        <div
+                          key={notif.id}
+                          onClick={() => handleNotificationClick(notif)}
                           style={{
-                            margin: 0,
-                            fontSize: '14px',
-                            color: '#111827',
-                            fontWeight: isUnread ? 600 : 400,
+                            padding: '12px 16px',
+                            borderBottom: '1px solid #f3f4f6',
+                            cursor: isUnread ? 'pointer' : 'default',
+                            backgroundColor: isUnread ? '#f8fafc' : 'white',
                           }}
                         >
-                          {notif.title || 'New notification'}
-                        </p>
-                        <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#6b7280' }}>
-                          {notif.body}
-                        </p>
-                      </div>
-                    );
-                  })
-                )}
+                          <p
+                            style={{
+                              margin: 0,
+                              fontSize: '14px',
+                              color: '#111827',
+                              fontWeight: isUnread ? 600 : 400,
+                            }}
+                          >
+                            {notif.title || 'New notification'}
+                          </p>
+                          <p style={{ margin: '4px 0 0 0', fontSize: '12px', color: '#6b7280' }}>
+                            {notif.body}
+                          </p>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </header>
 
@@ -311,99 +329,82 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* Quick Actions */}
-      <section className="quick-actions">
-        <button className="action-card" onClick={() => navigate('/dashboard/deaf/schedule')}>
-          <div className="action-icon">
-            <Calendar size={20} />
-          </div>
-          <div className="action-text">
-            <strong>Schedule Session</strong>
-            <span>Book for later</span>
-          </div>
-          <ChevronRight size={18} className="action-arrow" />
-        </button>
-        <button className="action-card" onClick={() => navigate('/dashboard/deaf/accessibility')}>
-          <div className="action-icon">
-            <Settings size={20} />
-          </div>
-          <div className="action-text">
-            <strong>Accessibility Setup</strong>
-            <span>Communication preferences</span>
-          </div>
-          <ChevronRight size={18} className="action-arrow" />
-        </button>
-      </section>
+      {/* Booked sessions (the first four; "View all" opens the full list), with the stats beside them */}
+      <div className="dh-row">
+        <section className="dashboard-section dh-booked">
+          <div className="section-header">
+            <h3>Booked sessions</h3>
 
-      {/* Stats Grid */}
-      <section className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-header">
-            <span className="stat-label">Upcoming</span>
-            <Calendar size={20} className="stat-icon" />
+            {upcomingSessions.length > HOME_BOOKED_LIMIT && (
+              <button
+                className="view-all"
+                onClick={() => navigate('/dashboard/deaf/sessions/booked')}
+              >
+                View all <ChevronRight size={16} />
+              </button>
+            )}
           </div>
-          <span className="stat-value">
-            {sessionCount} {sessionCount === 1 ? 'session' : 'sessions'}
-          </span>
-          <span className="stat-sub">
-            {sessionCount === 0 ? 'Nothing booked yet' : 'Scheduled with an interpreter'}
-          </span>
-        </div>
 
-        <div className="stat-card">
-          <div className="stat-header">
-            <span className="stat-label">This month</span>
-            <Clock size={20} className="stat-icon" />
-          </div>
-          <span className="stat-value">
-            {monthlySessionsCount} {monthlySessionsCount === 1 ? 'session' : 'sessions'}
-          </span>
-          <span className="stat-sub">{formatTime(monthlyMinutesCount)} interpreted</span>
-        </div>
-      </section>
-
-      {/* Booked sessions: the first four; "View all" opens the full list */}
-      <section className="dashboard-section">
-        <div className="section-header">
-          <h3>Booked sessions</h3>
-
-          {upcomingSessions.length > HOME_BOOKED_LIMIT && (
-            <button
-              className="view-all"
-              onClick={() => navigate('/dashboard/deaf/sessions/booked')}
-            >
-              View all <ChevronRight size={16} />
-            </button>
+          {bookingError && (
+            <p className="text-muted" role="alert">
+              {bookingError}
+            </p>
           )}
-        </div>
+          <div className="session-grid">
+            {upcomingSessions.length === 0 ? (
+              <p className="text-muted">No upcoming sessions yet.</p>
+            ) : (
+              upcomingSessions
+                .slice(0, HOME_BOOKED_LIMIT)
+                .map((session) => (
+                  <BookedSessionCard
+                    key={session.id}
+                    booking={session}
+                    onJoin={joinBooking}
+                    onChanged={replaceBooking}
+                  />
+                ))
+            )}
+          </div>
+        </section>
 
-        {bookingError && (
-          <p className="text-muted" role="alert">
-            {bookingError}
-          </p>
-        )}
-        <div className="session-grid">
-          {upcomingSessions.length === 0 ? (
-            <p className="text-muted">No upcoming sessions yet.</p>
-          ) : (
-            upcomingSessions
-              .slice(0, HOME_BOOKED_LIMIT)
-              .map((session) => (
-                <BookedSessionCard
-                  key={session.id}
-                  booking={session}
-                  onJoin={joinBooking}
-                  onChanged={replaceBooking}
-                />
-              ))
-          )}
-        </div>
-      </section>
+        {/* Stats */}
+        <aside className="stats-grid" aria-label="Your sessions">
+          <div className="stat-card">
+            <div className="stat-header">
+              <span className="stat-label">Upcoming</span>
+              <Calendar size={20} className="stat-icon" />
+            </div>
+            <span className="stat-value">
+              {sessionCount} {sessionCount === 1 ? 'session' : 'sessions'}
+            </span>
+            <span className="stat-sub">
+              {sessionCount === 0 ? 'Nothing booked yet' : 'Scheduled with an interpreter'}
+            </span>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-header">
+              <span className="stat-label">This month</span>
+              <Clock size={20} className="stat-icon" />
+            </div>
+            <span className="stat-value">
+              {monthlySessionsCount} {monthlySessionsCount === 1 ? 'session' : 'sessions'}
+            </span>
+            <span className="stat-sub">{formatTime(monthlyMinutesCount)} interpreted</span>
+          </div>
+        </aside>
+      </div>
 
       {/* Available Interpreters */}
       <section className="dashboard-section">
         <div className="section-header">
-          <h3>Available interpreters</h3>
+          <div>
+            <h3>Available interpreters</h3>
+            <p className="dh-section-sub">
+              Verified sign language interpreters available right now
+            </p>
+          </div>
 
           <button className="view-all" onClick={() => setShowAllInterpreters(!showAllInterpreters)}>
             {showAllInterpreters ? 'Show less' : 'View all'} <ChevronRight size={16} />
@@ -466,6 +467,6 @@ export function DashboardPage() {
           onClose={() => setOpenProfileId(null)}
         />
       )}
-    </>
+    </div>
   );
 }
