@@ -210,6 +210,11 @@ export function AddMoneyDialog({ wallet, onClose, onChanged, pollMs = POLL_MS }:
     setError('');
     try {
       const entry = await startTopUp({ amount, network: state.network, phone: state.phone });
+      if (entry.redirect_url) {
+        // Pesapal: the person pays on its page, then comes back to My Payments.
+        window.location.assign(entry.redirect_url);
+        return;
+      }
       setReference(entry.reference);
       if (entry.status === 'failed') {
         setReason(entry.failure_reason);

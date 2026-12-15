@@ -36,6 +36,8 @@ export interface ApiWalletEntry {
   bank_details?: string;
   /** A payout: what sending it cost (the person receives the amount less this). */
   transfer_charge?: number;
+  /** A new top-up: the payment page to open, if the provider has one. */
+  redirect_url?: string;
 }
 
 export interface ApiWallet {

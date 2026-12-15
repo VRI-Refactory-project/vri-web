@@ -12,6 +12,13 @@ vi.mock('../../services/oneOff', async (importOriginal) => ({
   requestOneOff: vi.fn(),
 }));
 
+// The form refuses any date before tomorrow, so the date typed here must move with the clock.
+const nextWeek = () => {
+  const day = new Date();
+  day.setDate(day.getDate() + 7);
+  return day.toLocaleDateString('en-CA');
+};
+
 const show = () =>
   render(
     <MemoryRouter>
@@ -55,12 +62,13 @@ describe('BookInterpreterPage', () => {
     const user = userEvent.setup();
     show();
 
+    const date = nextWeek();
     await screen.findByTestId('bi-price');
     await user.type(screen.getByLabelText('Organisation name'), 'Kampala Legal Aid');
     await user.type(screen.getByLabelText('Contact person'), 'Ruth Nambi');
     await user.type(screen.getByLabelText('Email'), 'ruth@legalaid.test');
     await user.type(screen.getByLabelText('Phone number'), '0772555111');
-    await user.type(screen.getByLabelText('Date'), '2026-12-15');
+    await user.type(screen.getByLabelText('Date'), date);
     await user.selectOptions(screen.getByLabelText(/Length/), '180');
     await user.selectOptions(screen.getByLabelText('Type of session'), 'legal');
     await user.click(screen.getByRole('button', { name: 'Send request' }));
@@ -69,7 +77,7 @@ describe('BookInterpreterPage', () => {
       expect.objectContaining({
         organisation_name: 'Kampala Legal Aid',
         email: 'ruth@legalaid.test',
-        date: '2026-12-15',
+        date,
         time: '10:00',
         duration: 180,
         session_type: 'legal',
@@ -92,7 +100,7 @@ describe('BookInterpreterPage', () => {
     await user.type(screen.getByLabelText('Contact person'), 'Y');
     await user.type(screen.getByLabelText('Email'), 'y@x.test');
     await user.type(screen.getByLabelText('Phone number'), '0772555111');
-    await user.type(screen.getByLabelText('Date'), '2026-12-15');
+    await user.type(screen.getByLabelText('Date'), nextWeek());
     await user.selectOptions(screen.getByLabelText('Type of session'), 'legal');
     await user.click(screen.getByRole('button', { name: 'Send request' }));
 
