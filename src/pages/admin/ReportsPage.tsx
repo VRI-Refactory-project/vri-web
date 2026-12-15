@@ -76,27 +76,103 @@ function BarList({ rows }: { rows: { label: string; value: number }[] }) {
   );
 }
 
-/** One vertical column per item (a day or an hour), scaled to the tallest. */
+interface ColumnItem {
+  /** Unique name of the column. */
+  key: string;
+  /** Short text under the column. */
+  axis: string;
+  value: number;
+  /** The full sentence shown when the column is tapped. */
+  title: string;
+}
+
+/**
+ * One vertical column per item (a day or an hour), scaled to the tallest. The tallest is coloured
+ * differently, each column shows its number, and tapping one reads it out (phones have no hover).
+ */
 function Columns({
   items,
   caption,
+  summary,
+  axisTitle,
+  labelEvery,
 }: {
-  items: { label: string; value: number; title: string }[];
+  items: ColumnItem[];
   caption: string;
+  summary: string;
+  axisTitle: string;
+  labelEvery: number;
 }) {
-  const max = Math.max(1, ...items.map((item) => item.value));
+  const [picked, setPicked] = useState<string | null>(null);
+  const max = Math.max(0, ...items.map((item) => item.value));
+  const pickedItem = items.find((item) => item.key === picked);
+  const crowded = items.length > 31;
+
   return (
-    <div className="reports-columns" role="img" aria-label={caption}>
-      {items.map((item) => (
-        <span key={item.label} className="reports-columns__item" title={item.title}>
-          <span
-            className="reports-columns__bar"
-            style={{ height: `${Math.max(2, (item.value / max) * 100)}%` }}
-          />
-        </span>
-      ))}
+    <div className={`reports-chart${crowded ? ' reports-chart--crowded' : ''}`}>
+      <p className="reports-chart__readout" aria-live="polite">
+        {pickedItem ? pickedItem.title : summary}
+      </p>
+      <div className="reports-columns" role="group" aria-label={caption}>
+        {items.map((item, index) => {
+          const peak = max > 0 && item.value === max;
+          return (
+            <button
+              type="button"
+              key={item.key}
+              className={`reports-columns__item${peak ? ' reports-columns__item--peak' : ''}`}
+              title={item.title}
+              aria-label={item.title}
+              aria-pressed={picked === item.key}
+              onClick={() => setPicked(picked === item.key ? null : item.key)}
+            >
+              {!crowded && item.value > 0 && (
+                <span className="reports-columns__value">{item.value}</span>
+              )}
+              <span
+                className="reports-columns__bar"
+                style={{
+                  height: `${max === 0 ? 1 : Math.max(1, (item.value / max) * 85)}%`,
+                  animationDelay: `${index * (crowded ? 8 : 30)}ms`,
+                }}
+              />
+            </button>
+          );
+        })}
+      </div>
+      <div className="reports-columns__axis" aria-hidden="true">
+        {items.map((item, index) => (
+          <span key={item.key}>{index % labelEvery === 0 ? <em>{item.axis}</em> : null}</span>
+        ))}
+      </div>
+      <p className="reports-columns__axis-title" aria-hidden="true">
+        {axisTitle}
+      </p>
     </div>
   );
+}
+
+const clock = (hour: number) => `${String(hour % 24).padStart(2, '0')}:00`;
+
+/** "Busiest: 09:00–10:00 with 9 requests. Next: …" */
+function busiestHours(rows: ResponseTimesReport['peakHours']): string {
+  const top = rows
+    .filter((row) => row.requests > 0)
+    .sort((a, b) => b.requests - a.requests || a.hour - b.hour)
+    .slice(0, 3);
+  if (top.length === 0) return 'No requests in this period.';
+  const span = (hour: number) => `${clock(hour)}–${clock(hour + 1)}`;
+  const count = (n: number) => `${n} ${n === 1 ? 'request' : 'requests'}`;
+  const [first, ...rest] = top;
+  const next = rest.map((row) => `${span(row.hour)} (${row.requests})`).join(', ');
+  return `Busiest: ${span(first.hour)} with ${count(first.requests)}.${next ? ` Next: ${next}.` : ''}`;
+}
+
+/** The day with the most requests, in words. */
+function busiestDay(rows: UsageReport['byDay']): string {
+  const top = [...rows].sort((a, b) => b.requests - a.requests)[0];
+  if (!top || top.requests === 0) return 'No requests in this period.';
+  return `Busiest day: ${formatDay(top.date)} with ${top.requests} requests.`;
 }
 
 /** The big numbers at the top of a report, like the headline strip on a finance dashboard. */
@@ -212,12 +288,16 @@ function UsageView({ report }: { report: UsageReport }) {
       <section className="reports-panel">
         <header className="reports-panel__head">
           <h2>Requests per day</h2>
-          <p>Last {report.rangeDays} days. Hover a column to see the day.</p>
+          <p>Last {report.rangeDays} days. Tap a column to see that day.</p>
         </header>
         <Columns
           caption={`Requests per day over the last ${report.rangeDays} days`}
+          summary={busiestDay(report.byDay)}
+          axisTitle="Date · number of requests above each column"
+          labelEvery={Math.max(1, Math.ceil(report.byDay.length / 5))}
           items={report.byDay.map((row) => ({
-            label: row.date,
+            key: row.date,
+            axis: formatDay(row.date).replace(/ \d{4}$/, ''),
             value: row.requests,
             title: `${row.date}: ${row.requests} requests, ${row.sessions} sessions`,
           }))}
@@ -303,14 +383,18 @@ function ResponseTimesView({ report }: { report: ResponseTimesReport }) {
       <section className="reports-panel">
         <header className="reports-panel__head">
           <h2>Busiest hours</h2>
-          <p>Requests by hour of the day (Kampala time). Hover a column to see the hour.</p>
+          <p>Requests by hour of the day. Tap a column to see that hour.</p>
         </header>
         <Columns
           caption="Requests by hour of the day"
+          summary={busiestHours(report.peakHours)}
+          axisTitle="Hour of the day (Kampala time) · number of requests above each column"
+          labelEvery={3}
           items={report.peakHours.map((row) => ({
-            label: String(row.hour),
+            key: String(row.hour),
+            axis: clock(row.hour),
             value: row.requests,
-            title: `${String(row.hour).padStart(2, '0')}:00: ${row.requests} requests`,
+            title: `${clock(row.hour)}–${clock(row.hour + 1)}: ${row.requests} requests`,
           }))}
         />
       </section>

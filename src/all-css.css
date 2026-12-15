@@ -27,6 +27,15 @@ body {
   width: 100%;
 }
 
+/* Browsers give form controls their own font (usually Arial) unless told otherwise. */
+button,
+input,
+select,
+textarea,
+optgroup {
+  font-family: inherit;
+}
+
 /* --- Shared Form Styles --- */
 .form-group {
   margin-bottom: 20px;

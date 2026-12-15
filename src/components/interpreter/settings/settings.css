@@ -417,3 +417,20 @@
   cursor: not-allowed;
   opacity: 0.5;
 }
+
+/* A row with a pill: the pill and switch go under the text, so they never cover it on a phone */
+@media (max-width: 560px) {
+  .is-page .is-row:has(.is-pill) {
+    flex-wrap: wrap !important;
+  }
+
+  .is-page .is-row:has(.is-pill) .is-row-controls {
+    width: 100%;
+    max-width: none;
+    justify-content: space-between;
+  }
+
+  .is-page .is-row .is-pill {
+    white-space: normal;
+  }
+}
