@@ -80,6 +80,7 @@ import { InterpreterWalletPage } from '../pages/interpreter/WalletPage';
 import { MyPaymentsPage } from '../pages/deaf/MyPaymentsPage';
 import { GuestVideoPage } from '../features/video/GuestVideoPage';
 import { GuestSessionPage } from '../features/guest/GuestSessionPage';
+import { BookedSessionPage } from '../features/booking/BookedSessionPage';
 import { HelpSupportPage } from '../features/support/HelpSupportPage';
 import { StaffProfilePage } from '../pages/institution/StaffProfilePage';
 import { SupportInboxPage } from '../features/support/SupportInboxPage';
@@ -115,6 +116,8 @@ const appRoutes: RouteObject[] = [
   { path: '/privacy', element: <PrivacyPage /> },
   { path: '/video/:roomName', element: <GuestVideoPage /> },
   { path: '/join/:token', element: <GuestSessionPage /> },
+  // One-off bookings: the organisation's own page, from its emailed link (no account).
+  { path: '/booking/:code', element: <BookedSessionPage /> },
   { path: '/verify-email', element: <VerifyEmailPage /> },
   { path: '/change-password', element: <ChangeTemporaryPasswordPage /> },
   { path: '/staff/accept-invitation', element: <AcceptStaffInvitationPage /> },

@@ -12,8 +12,8 @@ import {
 
 const FILTERS: { value: OneOffStatus | ''; label: string }[] = [
   { value: 'requested', label: 'To review' },
-  { value: 'accepted', label: 'Invoice sent' },
-  { value: 'confirmed', label: 'Booked' },
+  { value: 'accepted', label: 'Waiting for payment' },
+  { value: 'confirmed', label: 'Paid' },
   { value: 'declined', label: 'Declined' },
   { value: '', label: 'All' },
 ];
@@ -29,8 +29,9 @@ type Action = { kind: 'accept' | 'decline'; booking: OneOffBooking };
 
 /**
  * One-off bookings (Card G): requests from the landing page by organisations without an account. Accepting
- * one makes the organisation a simple account (Starter, no free trial calls) and emails it the invoice;
- * once the invoice is paid (Invoices → Record payment) the session is booked and offered to interpreters.
+ * one books the session (offered to interpreters at once) and emails the organisation the invoice PDF and its
+ * booking link. They never sign in: the link shows the booking and opens the call, once the invoice is paid
+ * (Invoices → Record payment).
  */
 export function OneOffPanel() {
   const [filter, setFilter] = useState<OneOffStatus | ''>('requested');
@@ -41,6 +42,16 @@ export function OneOffPanel() {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [copied, setCopied] = useState<number | null>(null);
+
+  const copyLink = async (booking: OneOffBooking) => {
+    try {
+      await navigator.clipboard.writeText(booking.link);
+      setCopied(booking.id);
+    } catch {
+      window.prompt('Copy the booking link:', booking.link);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -79,8 +90,9 @@ export function OneOffPanel() {
       <div className="bl-toolbar">
         <p className="bl-muted">
           Requests from organisations without an account (&ldquo;Book an interpreter&rdquo; on the
-          website). Accept to email them an account and the invoice; the session is booked once you
-          record the payment on the Invoices tab.
+          website). Accepting books the session and emails them the invoice and their booking link.
+          They never sign in: the link opens the call once you record the payment on the Invoices
+          tab.
         </p>
         <div className="bl-switch" role="group" aria-label="Status">
           {FILTERS.map((option) => (
@@ -155,6 +167,11 @@ export function OneOffPanel() {
                     </button>
                   </>
                 )}
+                {b.link && (
+                  <button type="button" className="bl-btn" onClick={() => void copyLink(b)}>
+                    {copied === b.id ? 'Link copied' : 'Copy link'}
+                  </button>
+                )}
               </div>
             </li>
           ))}
@@ -174,9 +191,9 @@ export function OneOffPanel() {
             </p>
             {action.kind === 'accept' ? (
               <p className="bl-muted">
-                This makes {action.booking.organisation_name} a SignConnect account (Starter, no
-                free trial calls) and emails {action.booking.email} a sign-in and the invoice. The
-                session is booked and offered to interpreters once you record the payment.
+                This books the session and offers it to interpreters now. {action.booking.email}{' '}
+                gets one email with the confirmation, the invoice PDF and their booking link (no
+                account). The video call opens once you record the payment.
               </p>
             ) : (
               <label className="bl-form__field">
@@ -206,7 +223,7 @@ export function OneOffPanel() {
                 {busy
                   ? 'Saving…'
                   : action.kind === 'accept'
-                    ? 'Accept and send invoice'
+                    ? 'Accept and send'
                     : 'Decline request'}
               </button>
             </div>

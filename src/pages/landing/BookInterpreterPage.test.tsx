@@ -85,7 +85,7 @@ describe('BookInterpreterPage', () => {
     );
     expect(await screen.findByRole('status')).toHaveTextContent('Request received');
     expect(screen.getByRole('status')).toHaveTextContent('UGX 72,000');
-    expect(screen.getByRole('status')).toHaveTextContent('email you the invoice');
+    expect(screen.getByRole('status')).toHaveTextContent('a link to your booking');
   });
 
   it('shows the server’s reason when the request is refused', async () => {
