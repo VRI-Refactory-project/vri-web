@@ -449,3 +449,44 @@
   outline: 2px solid #5b2fc9;
   outline-offset: 2px;
 }
+
+/* Phones: the message box and Send get their own row, so Send can never be pushed off the screen. */
+@media (max-width: 600px) {
+  .dx-compose {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dx-compose input:not([type='file']) {
+    order: -2;
+    flex: 1 1 calc(100% - 56px);
+    min-width: 0;
+  }
+  .dx-compose .dx-send {
+    order: -1;
+    min-height: 48px;
+  }
+
+  /* An open chat is exactly as tall as the space under the menu button; only the messages scroll. */
+  .dx-page--chat .dx-chat.dx-chat--open {
+    height: calc(100dvh - 116px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    min-height: 20rem;
+  }
+  /* Before a chat is picked, the list is enough. */
+  .dx-chat:not(.dx-chat--open) {
+    min-height: 0;
+  }
+  .dx-chat:not(.dx-chat--open) .dx-thread {
+    display: none;
+  }
+
+  .dx-chat-list,
+  .dx-thread {
+    padding: 12px;
+  }
+  .dx-msg {
+    max-width: 85%;
+  }
+  .dx-msg p {
+    overflow-wrap: anywhere;
+  }
+}
