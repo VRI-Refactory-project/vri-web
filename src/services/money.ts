@@ -62,7 +62,6 @@ export interface Pool {
     waiting_count: number;
     waiting_people: number;
     waiting_amount: number;
-    withdrawable_within_14_days: number;
     /** waiting + withdrawable within 14 days */
     due: number;
     /** What the accounts keep after paying everything due (negative: not covered). */
