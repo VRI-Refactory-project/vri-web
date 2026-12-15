@@ -2,7 +2,8 @@
 
 .isn-page,
 .isn-next,
-.isn-panel {
+.isn-panel,
+.isn-details {
   --isn-purple: #3b2579;
   --isn-purple-soft: #ede8fb;
   --isn-green: #15803d;
@@ -11,7 +12,48 @@
   --isn-border: #ece9f7;
 }
 
-/* --- "Up next" card --- */
+/* --- Buttons: white with a grey border, purple for the main action --- */
+.isn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #dcd8ea;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--isn-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.isn-btn:hover {
+  background: #f6f5fa;
+}
+
+.isn-btn--primary {
+  border-color: var(--isn-purple);
+  background: var(--isn-purple);
+  color: #fff;
+}
+
+.isn-btn--primary:hover {
+  background: #2e1c63;
+}
+
+.isn-btn:focus-visible,
+.isn-tab:focus-visible,
+.isn-page-btn:focus-visible {
+  outline: 2px solid var(--isn-purple);
+  outline-offset: 2px;
+}
+
+/* --- "Next upcoming session" card --- */
 .isn-next {
   display: flex;
   flex-wrap: wrap;
@@ -33,8 +75,8 @@
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: var(--isn-purple);
-  color: #fff;
+  background: var(--isn-purple-soft);
+  color: var(--isn-purple);
 }
 
 .isn-next-text {
@@ -46,13 +88,21 @@
   min-width: 0;
 }
 
+.isn-next-label {
+  color: var(--isn-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .isn-next-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  background: #f1f0f6;
+  background: #e6f6f4;
   font-size: 12px;
   font-weight: 600;
 }
@@ -71,14 +121,41 @@
 }
 
 .isn-next-when {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   color: var(--isn-muted);
   font-size: 13px;
 }
 
-/* --- The white panel holding the sessions table --- */
+.isn-next-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--isn-border);
+  border-radius: 999px;
+  background: #f6f5fa;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.isn-next-error {
+  color: #b42318;
+  font-size: 13px;
+}
+
+.isn-next-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.isn-next-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* --- The white panel holding the tabs and the sessions table --- */
 .isn-panel {
   overflow: hidden;
   border: 1px solid var(--isn-border);
@@ -88,12 +165,6 @@
   color: var(--isn-text);
 }
 
-.isn-panel-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-}
-
 .isn-empty {
   margin: 0;
   padding: 8px 24px 24px;
@@ -101,45 +172,97 @@
   font-size: 14px;
 }
 
-/* The count on the left, search and Filter on the right. */
 .isn-panel-top {
+  padding: 18px 24px 16px;
+}
+
+.isn-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 22px 24px 16px;
 }
 
-.isn-toolbar {
+/* Status tabs with a count beside each name */
+.isn-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--isn-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.isn-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--isn-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.isn-tab--on {
+  background: var(--isn-purple);
+  color: #fff;
+}
+
+.isn-tab-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f1f0f6;
+  color: var(--isn-text);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.isn-tab--on .isn-tab-count {
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+}
+
+.isn-controls {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
 .isn-search,
-.isn-filter {
+.isn-select {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: #f6f5fa;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #dcd8ea;
+  border-radius: 8px;
+  background: #fff;
   color: var(--isn-muted);
   font-size: 13px;
 }
 
 .isn-search {
-  width: 220px;
+  width: 240px;
 }
 
 .isn-search:focus-within,
-.isn-filter:focus-within {
+.isn-select:focus-within {
   outline: 2px solid var(--isn-purple);
 }
 
 .isn-search input,
-.isn-filter select {
+.isn-select select {
   min-width: 0;
   border: none;
   outline: none;
@@ -152,31 +275,53 @@
   flex: 1;
 }
 
-.isn-filter label {
-  color: var(--isn-text);
-  font-weight: 600;
+.isn-select label {
+  color: var(--isn-muted);
 }
 
-.isn-filter select {
-  font-weight: 600;
+.isn-select select {
+  max-width: 150px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-@media (max-width: 600px) {
-  .isn-toolbar,
+@media (max-width: 700px) {
+  .isn-panel-top {
+    padding: 14px 14px 12px;
+  }
+
+  .isn-controls,
   .isn-search {
     flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .isn-select {
+    flex: 1 1 140px;
+  }
+
+  .isn-next {
+    padding: 18px 16px;
+  }
+
+  .isn-next-actions {
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .isn-next-buttons .isn-btn {
+    flex: 1;
   }
 }
 
-/* Lets the table scroll sideways on a phone instead of squashing. */
+/* Lets the table scroll sideways on a wide-but-short screen instead of squashing. */
 .isn-table-wrap {
   overflow-x: auto;
 }
 
 .isn-table {
   width: 100%;
-  min-width: 560px;
+  min-width: 760px;
   border-collapse: collapse;
 }
 
@@ -194,13 +339,8 @@
 .isn-table td {
   padding: 12px 24px;
   border-top: 1px solid var(--isn-border);
+  font-size: 13px;
   vertical-align: middle;
-}
-
-/* Type and status sit in the middle and on the right, as in the design. */
-.isn-table th:nth-child(3),
-.isn-table td:nth-child(3) {
-  text-align: center;
 }
 
 .isn-table th:last-child,
@@ -209,6 +349,12 @@
 }
 
 /* --- One session --- */
+.isn-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .isn-date {
   display: inline-flex;
   flex-direction: column;
@@ -232,21 +378,39 @@
   font-weight: 800;
 }
 
-.isn-with {
-  display: block;
+.isn-time {
   font-size: 14px;
+  font-weight: 500;
 }
 
-.isn-detail {
-  display: block;
-  margin-top: 2px;
-  color: var(--isn-muted);
-  font-size: 12px;
+.isn-client {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.isn-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--isn-purple-soft);
+  color: var(--isn-purple);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.isn-with {
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .isn-type {
   display: inline-block;
-  padding: 5px 12px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: #f1f0f6;
   font-size: 12px;
@@ -254,10 +418,34 @@
   white-space: nowrap;
 }
 
-.isn-status-cell {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+.isn-type--blue {
+  background: #e4edfc;
+  color: #1e40af;
+}
+
+.isn-type--orange {
+  background: #fdebd3;
+  color: #9a4b07;
+}
+
+.isn-type--teal {
+  background: #dcf3ef;
+  color: #0f6b62;
+}
+
+.isn-type--green {
+  background: #e3f6ec;
+  color: var(--isn-green);
+}
+
+.isn-type--pink {
+  background: #fbe4ef;
+  color: #a1245f;
+}
+
+.isn-type--grey {
+  background: #f1f0f6;
+  color: #4a4663;
 }
 
 .isn-badge {
@@ -272,11 +460,154 @@
 }
 
 .isn-badge--upcoming {
-  background: #4f46e5;
-  color: #fff;
+  background: #e4e7fb;
+  color: #3730a3;
 }
 
 .isn-badge--completed {
   background: #e3f6ec;
   color: var(--isn-green);
+}
+
+.isn-badge--cancelled {
+  background: #f1f0f6;
+  color: #4a4663;
+}
+
+.isn-badge--failed {
+  background: #fde8e8;
+  color: #a4161a;
+}
+
+.isn-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* --- Page numbers under the table --- */
+.isn-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--isn-border);
+}
+
+.isn-pager-count {
+  color: var(--isn-muted);
+  font-size: 13px;
+}
+
+.isn-pager-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.isn-page-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #dcd8ea;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--isn-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.isn-page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.isn-page-btn--on {
+  border-color: var(--isn-purple);
+  background: var(--isn-purple-soft);
+  color: var(--isn-purple);
+}
+
+.isn-page-gap {
+  color: var(--isn-muted);
+}
+
+@media (max-width: 700px) {
+  .isn-pager {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 14px;
+  }
+
+  .isn-pager-buttons {
+    justify-content: space-between;
+  }
+
+  .isn-page-num:not(.isn-page-btn--on) {
+    display: none;
+  }
+}
+
+/* --- Details pop-up --- */
+.isn-details {
+  min-width: min(380px, 80vw);
+  text-align: left;
+  font-family: 'Manrope', system-ui, sans-serif;
+  color: var(--isn-text);
+}
+
+.isn-details-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.isn-details-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.isn-details-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f0f6;
+  color: var(--isn-text);
+  cursor: pointer;
+}
+
+.isn-details dl {
+  margin: 0;
+}
+
+.isn-details dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--isn-border);
+  font-size: 14px;
+}
+
+.isn-details dt {
+  color: var(--isn-muted);
+}
+
+.isn-details dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
 }

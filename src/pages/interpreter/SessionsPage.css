@@ -29,28 +29,10 @@
   color: var(--isn-muted);
 }
 
-.isn-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 4px;
-  border: none;
-  background: none;
-  color: var(--isn-text);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.isn-back:hover {
-  color: var(--isn-purple);
-}
-
-.isn-back:focus-visible {
-  outline: 2px solid var(--isn-purple);
-  outline-offset: 2px;
-  border-radius: 6px;
+.isn-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 /* --- "Not live yet" message --- */
@@ -74,6 +56,12 @@
   }
   .isn-header h1 {
     font-size: 22px;
+  }
+  .isn-header-actions {
+    width: 100%;
+  }
+  .isn-header-actions .isn-btn {
+    flex: 1;
   }
 }
 

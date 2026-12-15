@@ -89,7 +89,7 @@ describe('MessagesPage', () => {
     expect(screen.getByLabelText('Read')).toBeInTheDocument();
   });
 
-  it('lists the conversations until one is picked, then shows only that chat', async () => {
+  it('lists the conversations and opens the one that is picked beside the list', async () => {
     renderPage('/dashboard/deaf/messages');
     expect(await screen.findByText('Say hello')).toBeInTheDocument();
     expect(screen.getByLabelText('Search conversations')).toBeInTheDocument();
@@ -98,10 +98,9 @@ describe('MessagesPage', () => {
     await userEvent.click(screen.getByRole('button', { name: /Sarah Nsubuga/ }));
 
     expect(await screen.findByText('Hi Irene')).toBeInTheDocument();
-    // No other conversations, no search, and no Community tabs to find other people.
-    expect(screen.queryByLabelText('Search conversations')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Daniel Ochieng/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Messages' })).not.toBeInTheDocument();
+    // The list stays beside the chat on a big screen; on a phone the styles hide it.
+    expect(screen.getByLabelText('Search conversations')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Daniel Ochieng/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back to messages' })).toBeInTheDocument();
   });
 

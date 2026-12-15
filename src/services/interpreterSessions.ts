@@ -21,6 +21,10 @@ export interface InterpreterSession {
   start: string;
   durationMinutes: number;
   status: SessionStatus;
+  /** A booking that can be joined now: its id, for starting the call. */
+  joinId?: number;
+  /** A booking still waiting for this interpreter to accept or decline it. */
+  offered?: boolean;
 }
 
 interface ApiInterpreterSession {
@@ -45,6 +49,8 @@ interface ApiBookedSession {
   time: string;
   duration: number;
   session_type_label: string;
+  my_state?: 'offered' | 'confirmed';
+  can_join?: boolean;
 }
 
 interface ApiBookedSessionResponse {
@@ -146,6 +152,8 @@ export async function getInterpreterSessions(): Promise<InterpreterSession[] | n
           start: `${booking.date}T${booking.time}`,
           durationMinutes: booking.duration,
           status: 'upcoming',
+          offered: booking.my_state === 'offered',
+          joinId: booking.can_join ? booking.id : undefined,
         })),
     ];
   } catch (error) {
@@ -181,18 +189,57 @@ export function orderSessions(sessions: InterpreterSession[]): InterpreterSessio
   return [...upcoming, ...past];
 }
 
-/** Keep sessions matching the selected status and search name. */
+/** Keep sessions matching the selected status, session type and the search (client name or type). */
 export function filterSessions(
   sessions: InterpreterSession[],
   filter: SessionFilter,
   search: string,
+  type = 'all',
 ): InterpreterSession[] {
   const q = search.trim().toLowerCase();
 
   return sessions.filter(
-    (s) => (filter === 'all' || s.status === filter) && s.withName.toLowerCase().includes(q),
+    (s) =>
+      (filter === 'all' || s.status === filter) &&
+      (type === 'all' || s.type === type) &&
+      (s.withName.toLowerCase().includes(q) || s.type.toLowerCase().includes(q)),
   );
 }
+
+export type SessionSort = 'upcoming' | 'newest' | 'oldest';
+
+export const SORT_LABEL: Record<SessionSort, string> = {
+  upcoming: 'Upcoming first',
+  newest: 'Newest first',
+  oldest: 'Oldest first',
+};
+
+/** "upcoming" keeps the order from orderSessions; the others go purely by date. */
+export function sortSessions(sessions: InterpreterSession[], sort: SessionSort) {
+  if (sort === 'upcoming') return sessions;
+  const sorted = [...sessions].sort((a, b) => a.start.localeCompare(b.start));
+  return sort === 'newest' ? sorted.reverse() : sorted;
+}
+
+/** How many sessions each tab holds. */
+export function tabCounts(sessions: InterpreterSession[]) {
+  const count = (status: SessionStatus) => sessions.filter((s) => s.status === status).length;
+  return {
+    all: sessions.length,
+    upcoming: count('upcoming'),
+    completed: count('completed'),
+    cancelled: count('cancelled'),
+  };
+}
+
+/** "Wed, Dec 29 · 3:20 PM" for the details pop-up. */
+export function fullWhen(iso: string): string {
+  const d = new Date(iso);
+  return `${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} · ${time(d)}`;
+}
+
+/** "3:20 PM" */
+export const clock = (iso: string) => time(new Date(iso));
 
 /** "Today", "Tomorrow" or "Oct 13". */
 export function dayLabel(iso: string, now = new Date()): string {
@@ -291,4 +338,14 @@ export function countLabel(sessions: InterpreterSession[]): string {
   ];
 
   return parts.filter(Boolean).join(' · ') || 'No sessions';
+}
+
+/** A few soft colours for the session type pills; the same type always gets the same one. */
+const TYPE_COLOURS = ['blue', 'orange', 'teal', 'grey', 'green', 'pink'] as const;
+
+export function typeColour(type: string): (typeof TYPE_COLOURS)[number] {
+  if (/general/i.test(type)) return 'grey';
+  let sum = 0;
+  for (const ch of type) sum += ch.charCodeAt(0);
+  return TYPE_COLOURS[sum % (TYPE_COLOURS.length - 1)];
 }
