@@ -35,9 +35,9 @@ const EMPTY: OneOffRequest = {
 const ugx = (n: number) => `UGX ${n.toLocaleString('en-US')}`;
 
 /**
- * "Book an interpreter" (Card G): for an organisation without a SignConnect account. It is paid first:
- * SignConnect reviews the request and emails an invoice (and a sign-in), and the session is booked once the
- * invoice is paid.
+ * "Book an interpreter" (Card G): for an organisation without a SignConnect account, which it never needs.
+ * SignConnect reviews the request and emails the confirmation, the invoice and a booking link; the link opens
+ * the video call once the invoice is paid.
  */
 export function BookInterpreterPage() {
   const [choices, setChoices] = useState<OneOffChoices | null>(null);
@@ -98,7 +98,8 @@ export function BookInterpreterPage() {
               <strong>{ugx(sent.price)}</strong>.
             </p>
             <p>
-              SignConnect will review it and email you the invoice. Your session is booked once the
+              SignConnect will review it and email you the confirmation, the invoice and a link to
+              your booking. You do not need an account: the link opens the video call once the
               invoice is paid.
             </p>
             <Link to="/landing" className="bi-button">
@@ -110,8 +111,8 @@ export function BookInterpreterPage() {
             <h1>Book an interpreter</h1>
             <p className="bi-lead">
               For organisations without a SignConnect account. Tell us when you need a sign language
-              interpreter. We review your request and email you an invoice; your session is booked
-              once it is paid.
+              interpreter. We review your request and email you the invoice and a link to join the
+              session; the call opens once the invoice is paid.
             </p>
 
             <fieldset>

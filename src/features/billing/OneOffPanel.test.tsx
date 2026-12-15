@@ -36,6 +36,7 @@ const BOOKING: OneOffBooking = {
   decline_reason: '',
   invoice_number: '',
   invoice_status: '',
+  link: '',
   reviewed_by_name: '',
   reviewed_at: null,
   confirmed_at: null,
@@ -71,8 +72,11 @@ describe('OneOffPanel', () => {
     await user.click(
       within(await screen.findByTestId('one-off')).getByRole('button', { name: 'Accept' }),
     );
-    expect(screen.getByRole('dialog')).toHaveTextContent('emails ruth@legalaid.test a sign-in');
-    await user.click(screen.getByRole('button', { name: 'Accept and send invoice' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('ruth@legalaid.test gets one email');
+    expect(dialog).toHaveTextContent('booking link (no account)');
+    expect(dialog).not.toHaveTextContent('sign-in');
+    await user.click(screen.getByRole('button', { name: 'Accept and send' }));
 
     expect(acceptOneOff).toHaveBeenCalledWith(3);
     await waitFor(() => expect(getOneOffBookings).toHaveBeenCalledTimes(2));
@@ -89,5 +93,29 @@ describe('OneOffPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Decline request' }));
 
     expect(declineOneOff).toHaveBeenCalledWith(3, 'No interpreter free that day');
+  });
+
+  it('copies the link of an accepted booking so it can be sent again', async () => {
+    const link = 'https://app.test/booking/abc123';
+    vi.mocked(getOneOffBookings).mockResolvedValue([
+      { ...BOOKING, status: 'accepted', status_label: 'Booked, waiting for payment', link },
+    ]);
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    render(<OneOffPanel />);
+
+    const row = await screen.findByTestId('one-off');
+    expect(within(row).queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument();
+    await user.click(within(row).getByRole('button', { name: 'Copy link' }));
+
+    expect(writeText).toHaveBeenCalledWith(link);
+    expect(await within(row).findByRole('button', { name: 'Link copied' })).toBeInTheDocument();
+  });
+
+  it('names the tabs after what is waiting', async () => {
+    render(<OneOffPanel />);
+    await screen.findByTestId('one-off');
+    expect(screen.getByRole('button', { name: 'Waiting for payment' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Paid' })).toBeInTheDocument();
   });
 });

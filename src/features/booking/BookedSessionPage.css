@@ -1,0 +1,102 @@
+/* The organisation's one-off booking page (from its emailed link). */
+
+.bs-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+}
+
+.bs-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bs-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid rgba(124, 92, 255, 0.28);
+  border-left-width: 4px;
+  border-radius: 12px;
+  color: #1b1240;
+  font-size: 0.92rem;
+}
+
+.bs-block span {
+  color: #6b6785;
+}
+
+.bs-block--confirmed,
+.bs-block--open {
+  border-left-color: #16a34a;
+}
+
+.bs-block--finding {
+  border-left-color: #d97706;
+}
+
+.bs-block--finished,
+.bs-block--cancelled {
+  opacity: 0.7;
+}
+
+.bs-paid,
+.bs-unpaid,
+.bs-note,
+.bs-alert,
+.bs-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.bs-paid {
+  color: #15803d;
+}
+
+.bs-unpaid {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff7e6;
+  color: #92400e;
+}
+
+.bs-alert {
+  color: #b91c1c;
+}
+
+.bs-note,
+.bs-hint {
+  color: #6b6785;
+}
+
+.bs-modes {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.bs-modes legend {
+  margin-bottom: 12px;
+  color: #1b1240;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.bs-mode-label {
+  color: #1b1240;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.bs-mode-hint {
+  color: #6b6785;
+  font-size: 0.85rem;
+}
