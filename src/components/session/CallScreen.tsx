@@ -157,7 +157,6 @@ export function CallScreen({
       quality={tile.quality}
       role={tile.role}
       handRaised={tile.handRaised}
-      onRename={tile.self ? call.rename : undefined}
       highlight={
         tile.self ||
         tile.name === highlightName ||
