@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Banknote, Clock, Coins, CreditCard, History } from 'lucide-react';
+import { ArrowLeft, Banknote, Coins, CreditCard, History } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { BankDetailsCard } from '../../components/interpreter/wallet/BankDetailsCard';
 import { PayoutMethodCard } from '../../components/interpreter/wallet/PayoutMethodCard';
@@ -134,20 +134,8 @@ export function InterpreterWalletPage() {
           label="Available Balance"
           value={amount(wallet?.available)}
         />
-        <StatCard
-          icon={Clock}
-          tone="amber"
-          label="Pending Earnings"
-          value={amount(wallet?.pending)}
-        />
         <StatCard icon={Coins} tone="violet" label="Total Earnings" value={amount(wallet?.total)} />
       </div>
-      {wallet && (
-        <p className="iw-stats-hint">
-          Earnings can be withdrawn {wallet.waitDays} days after the call. For institution calls,
-          the institution must also have paid its invoice.
-        </p>
-      )}
 
       <section className="iw-panel" aria-labelledby="iw-activity-title">
         <TransactionFilters

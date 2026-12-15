@@ -8,9 +8,8 @@ import { getGuestLobby, joinAsGuest } from '../../services/guestSession';
 import { CallScreen } from '../../components/session/CallScreen';
 import { liveKitConnectionWith } from '../session/callConnection';
 import { useCall } from '../session/useCall';
+import { MODES, type Mode } from './joinModes';
 import './GuestSessionPage.css';
-
-type Mode = 'video' | 'audio' | 'listen';
 
 /**
  * What each way of joining is allowed to send. "Audio only" never asks for a camera, and
@@ -29,6 +28,8 @@ interface GuestCallProps {
   onLeave: () => void;
   /** The guest pressed Leave: the visit is over. */
   onLeft: () => void;
+  /** The name shown for them in the call. */
+  selfName?: string;
 }
 
 /**
@@ -55,8 +56,17 @@ function GuestEnded({ message }: { message: string }) {
   );
 }
 
-/** The call for the hearing guest: the same screen the Deaf user and interpreter get. */
-function GuestCall({ token, mode, onLeave, onLeft }: GuestCallProps) {
+/**
+ * The call for someone without an account (a hearing guest, or an organisation joining its one-off booking
+ * from its link): the same screen the Deaf user and interpreter get.
+ */
+export function GuestCall({
+  token,
+  mode,
+  onLeave,
+  onLeft,
+  selfName = 'Hearing guest',
+}: GuestCallProps) {
   const call = useCall({
     createConnection: liveKitConnectionWith(() => Promise.resolve(token)),
     mode: CALL_MODES[mode],
@@ -81,7 +91,7 @@ function GuestCall({ token, mode, onLeave, onLeft }: GuestCallProps) {
   return (
     <CallScreen
       call={call}
-      selfName="Hearing guest"
+      selfName={selfName}
       onLeave={() => {
         call.leave();
         onLeft();
@@ -92,16 +102,6 @@ function GuestCall({ token, mode, onLeave, onLeft }: GuestCallProps) {
 type Phase = 'waiting' | 'ready' | 'closed' | 'invalid';
 
 const POLL_MS = 3000;
-
-const MODES: { value: Mode; label: string; hint: string }[] = [
-  { value: 'video', label: 'Video and audio', hint: 'Be seen and heard.' },
-  { value: 'audio', label: 'Audio only', hint: 'Speak and listen, with your camera off.' },
-  {
-    value: 'listen',
-    label: 'Listen only',
-    hint: 'Hear the session, with your camera and microphone off.',
-  },
-];
 
 const messages: Record<Phase, string> = {
   waiting: 'Waiting for the interpreter to arrive. This page updates by itself.',
