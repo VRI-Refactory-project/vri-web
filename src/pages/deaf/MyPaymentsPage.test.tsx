@@ -8,6 +8,7 @@ import {
   type PaymentRow,
   type PaymentsData,
 } from '../../services/payments';
+import { spendByDay } from '../../features/payments/walletRows';
 import { ApiError } from '../../services/api';
 import type { ApiWallet, ApiWalletEntry } from '../../services/wallet';
 import { MyPaymentsPage } from './MyPaymentsPage';
@@ -183,22 +184,39 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('My Payments page', () => {
-  it('shows the wallet balance and what it pays for', async () => {
+  it('shows the wallet as minutes, not money, with the price and what is left', async () => {
     server();
     render(<MyPaymentsPage />);
-    expect(await screen.findByText('Wallet balance')).toBeTruthy();
-    await waitFor(() => expect(screen.getByText('UGX 12,000')).toBeTruthy());
-    expect(screen.getByText('About 30 minutes of calls at UGX 400 a minute')).toBeTruthy();
+    expect(await screen.findByText('Minutes available')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('30')).toBeTruthy());
+    expect(screen.getByText('30').parentElement).toHaveTextContent('30 minutes');
+    // The balance in shillings is not shown anywhere.
+    expect(screen.queryByText('UGX 12,000')).toBeNull();
+    expect(screen.getByText('UGX 400 / minute')).toBeTruthy();
+    expect(screen.getByText('Requires min. UGX 6,000 to start calls')).toBeTruthy();
+    // UGX 12,000 left of the UGX 20,000 added.
+    expect(screen.getByText('60% of the minutes you added are left')).toBeTruthy();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '60');
     expect(
       screen.getByText(/3 free trial calls left. Each starts with 10 free minutes/),
     ).toBeTruthy();
     expect(screen.queryByText(/You need at least/)).toBeNull();
   });
 
+  it('explains the minimum to start a call when the info button is pressed', async () => {
+    const user = userEvent.setup();
+    server();
+    render(<MyPaymentsPage />);
+    await user.click(
+      await screen.findByRole('button', { name: 'About the minimum to start a call' }),
+    );
+    expect(screen.getByText(/holds at least 15 minutes/)).toBeTruthy();
+  });
+
   it('says how much is on hold for a withdrawal', async () => {
     server(undefined, undefined, wallet({ pending: 5000 }));
     render(<MyPaymentsPage />);
-    expect(await screen.findByText('UGX 5,000 is waiting for your withdrawal')).toBeTruthy();
+    expect(await screen.findByText('UGX 5,000 pending withdrawal')).toBeTruthy();
   });
 
   it('warns when the trial is used up and the wallet is below the minimum', async () => {
@@ -214,7 +232,7 @@ describe('My Payments page', () => {
   it('does not warn during the free trial calls, even with an empty wallet', async () => {
     server(undefined, undefined, wallet({ available: 0, minutes_available: 0 }));
     render(<MyPaymentsPage />);
-    await screen.findByText('Wallet balance');
+    await screen.findByText('Minutes available');
     expect(screen.queryByText(/You need at least/)).toBeNull();
   });
 
@@ -229,27 +247,41 @@ describe('My Payments page', () => {
     server();
     render(<MyPaymentsPage />);
     expect(await screen.findByText('Total Spent')).toBeTruthy();
-    await waitFor(() => expect(screen.getAllByText('UGX 40,000').length).toBeGreaterThan(0));
-    expect(screen.getByText('Completed Sessions').parentElement).toHaveTextContent('4');
-    expect(screen.getByText('Medical · 63% · UGX 25,000')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('UGX 40,000')).toBeTruthy());
+    // UGX 40,000 at UGX 400 a minute.
+    expect(screen.getByText('This Month · 100 minutes of calls')).toBeTruthy();
+    expect(screen.getByText('Completed Sessions').closest('section')).toHaveTextContent('4');
   });
 
-  it('explains how it works, using the numbers the server gives', async () => {
+  it('explains the price and rules, using the numbers the server gives', async () => {
+    const user = userEvent.setup();
     server(undefined, payments({ free_minutes: 8, trial_calls_left: 2, rate_per_minute: 500 }));
     render(<MyPaymentsPage />);
+    await user.click(await screen.findByRole('button', { name: 'Pricing & Rules' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Pricing & Rules' }));
     expect(
-      await screen.findByText(
-        'You have 2 free trial calls left, each starting with 8 free minutes',
-      ),
+      dialog.getByText('You have 2 free trial calls left, each starting with 8 free minutes'),
     ).toBeTruthy();
-    expect(screen.getByText(/Calls cost UGX 500 a minute, rounded up/)).toBeTruthy();
-    expect(screen.getByText('Unused money can be withdrawn')).toBeTruthy();
+    expect(dialog.getByText(/Calls cost UGX 500 a minute, rounded up/)).toBeTruthy();
+    expect(dialog.getByText('Unused money can be withdrawn.')).toBeTruthy();
+    await user.click(dialog.getByRole('button', { name: 'Got it' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('explains how it works in minutes', async () => {
+    const user = userEvent.setup();
+    server();
+    render(<MyPaymentsPage />);
+    await user.click(await screen.findByRole('button', { name: 'How It Works' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'How It Works' }));
+    expect(dialog.getByText(/turns that money into minutes of calls/)).toBeTruthy();
+    expect(dialog.getByText(/at least 15 minutes/)).toBeTruthy();
   });
 
   it('has no automatic-charge agreement or amount owed any more', async () => {
     server();
     render(<MyPaymentsPage />);
-    await screen.findByText('Wallet balance');
+    await screen.findByText('Minutes available');
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Pay now' })).toBeNull();
   });
@@ -276,7 +308,7 @@ describe('My Payments page', () => {
       server();
       render(<MyPaymentsPage />);
       await table();
-      await user.click(screen.getByRole('button', { name: 'Money in' }));
+      await user.click(screen.getByRole('button', { name: 'Money In' }));
       expect((await table()).getAllByRole('row')).toHaveLength(2);
       await user.click(screen.getByRole('button', { name: 'Calls' }));
       expect((await table()).getAllByRole('row')).toHaveLength(3); // the paid call and the free call
@@ -284,8 +316,25 @@ describe('My Payments page', () => {
       expect((await table()).getByText('Withdrawal (Airtel ••• 1930)')).toBeTruthy();
       await user.click(screen.getByRole('button', { name: 'Pending' }));
       expect((await table()).getByText('Waiting for approval')).toBeTruthy();
+      await user.click(screen.getByRole('button', { name: 'Filter by status' }));
       await user.click(screen.getByRole('button', { name: 'Failed' }));
       expect(screen.getByText(/Nothing matches/)).toBeTruthy();
+    });
+
+    it('opens a receipt for a row', async () => {
+      const user = userEvent.setup();
+      server();
+      render(<MyPaymentsPage />);
+      await table();
+      await user.click(screen.getByRole('button', { name: 'View receipt: Call: 30 min' }));
+      const receipt = within(screen.getByRole('dialog', { name: 'Receipt' }));
+      expect(receipt.getByText('Call: 30 min')).toBeTruthy();
+      expect(receipt.getByText('-UGX 12,000')).toBeTruthy();
+      expect(receipt.getByText('Completed')).toBeTruthy();
+      expect(receipt.getByText('ref-1')).toBeTruthy();
+      // Two buttons are called Close: the X in the corner and the one at the bottom.
+      await user.click(receipt.getByText('Close'));
+      expect(screen.queryByRole('dialog')).toBeNull();
     });
 
     it('searches the words shown in a row', async () => {
@@ -314,9 +363,9 @@ describe('My Payments page', () => {
       render(<MyPaymentsPage />);
       const t = await table();
       expect(t.getAllByRole('row')).toHaveLength(8);
-      expect(screen.getByText('Showing 1–7 of 15')).toBeTruthy();
+      expect(screen.getByText('Showing 1–7 of 15 transactions')).toBeTruthy();
       await user.click(screen.getByRole('button', { name: 'Next' }));
-      expect(screen.getByText('Showing 8–14 of 15')).toBeTruthy();
+      expect(screen.getByText('Showing 8–14 of 15 transactions')).toBeTruthy();
     });
 
     it('says so when there is nothing yet', async () => {
@@ -397,6 +446,47 @@ describe('My Payments page', () => {
     );
     render(<MyPaymentsPage />);
     expect(await screen.findByText('Something went wrong.')).toBeTruthy();
+  });
+});
+
+describe('spendByDay', () => {
+  const now = new Date(2026, 10, 15, 12);
+  const charge = (day: number, amount: number, over: Partial<ApiWalletEntry> = {}) =>
+    entry({
+      kind: 'session_charge',
+      amount: -amount,
+      created_at: new Date(2026, 10, day, 10).toISOString(),
+      ...over,
+    });
+
+  it('adds up what was spent each day of this month, up to today', () => {
+    const days = spendByDay([charge(3, 1200), charge(3, 400), charge(10, 2400)], now);
+    expect(days).toHaveLength(15);
+    expect(days[1]).toBe(0);
+    expect(days[2]).toBe(1600);
+    expect(days[9]).toBe(4000);
+    expect(days[14]).toBe(4000);
+  });
+
+  it('leaves out other months, top-ups, withdrawals and failed charges', () => {
+    const days = spendByDay(
+      [
+        entry({
+          created_at: new Date(2026, 9, 31, 10).toISOString(),
+          amount: -400,
+          kind: 'session_charge',
+        }),
+        entry({ kind: 'topup', created_at: new Date(2026, 10, 5, 10).toISOString() }),
+        entry({
+          kind: 'payout',
+          amount: -5000,
+          created_at: new Date(2026, 10, 5, 10).toISOString(),
+        }),
+        charge(6, 800, { status: 'failed' }),
+      ],
+      now,
+    );
+    expect(days.every((d) => d === 0)).toBe(true);
   });
 });
 
