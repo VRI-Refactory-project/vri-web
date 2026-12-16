@@ -71,7 +71,7 @@ export function DashboardLayout({
   );
 
   return (
-    <div className="dl-shell">
+    <div className={`dl-shell${isDeaf ? ' dl-shell--deaf' : ''}`}>
       {/* NEW: Mobile Toggle Button (Visible only on small screens) */}
       <button
         className="dl-mobile-toggle"

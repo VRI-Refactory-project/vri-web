@@ -10,6 +10,7 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
+  Star,
 } from 'lucide-react';
 
 import { useEffect, useState } from 'react';
@@ -28,12 +29,21 @@ import {
   getAvailableInterpreters,
   type AvailableInterpreter,
 } from '../../services/availableInterpreters';
+import { getRecentSessions, type RecentSession } from '../../services/recentSessions';
+import { getApiWallet, type ApiWallet } from '../../services/wallet';
+import {
+  coversSpecialty,
+  shortSpecialties,
+  SPECIALTY_FILTERS,
+  type SpecialtyCode,
+} from './deafHome';
+import { RecentSessionsTable, WalletReadinessCard } from './DeafHomeExtras';
 
 // Interface for the scheduled sessions
 type BookedSession = MyBooking;
 
 /** How many booked sessions the home page shows; the rest are on "My booked sessions". */
-const HOME_BOOKED_LIMIT = 4;
+const HOME_BOOKED_LIMIT = 2;
 
 function greeting(date = new Date()) {
   const hour = date.getHours();
@@ -62,6 +72,10 @@ export function DashboardPage() {
   const [openProfileId, setOpenProfileId] = useState<number | null>(null);
 
   const [showAllInterpreters, setShowAllInterpreters] = useState(false);
+  const [specialty, setSpecialty] = useState<SpecialtyCode>('');
+  // null while loading, or when payments are not switched on (the card is then left out)
+  const [wallet, setWallet] = useState<ApiWallet | null>(null);
+  const [recentSessions, setRecentSessions] = useState<RecentSession[]>([]);
 
   // Notifications State
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -78,6 +92,24 @@ export function DashboardPage() {
       },
       () => {
         if (!cancelled) setInterpreters([]);
+      },
+    );
+
+    // Wallet & Call Readiness, and Recent Sessions & Quick Rebook: left out if they cannot load.
+    getApiWallet().then(
+      (mine) => {
+        if (!cancelled) setWallet(mine && typeof mine.available === 'number' ? mine : null);
+      },
+      () => {
+        if (!cancelled) setWallet(null);
+      },
+    );
+    getRecentSessions().then(
+      (list) => {
+        if (!cancelled) setRecentSessions(list);
+      },
+      () => {
+        if (!cancelled) setRecentSessions([]);
       },
     );
 
@@ -177,6 +209,8 @@ export function DashboardPage() {
       console.error('Failed to mark notification as read', error);
     }
   };
+  const matchingInterpreters = (interpreters ?? []).filter((i) => coversSpecialty(i, specialty));
+
   // --- HELPERS ---
   const formatTime = (totalMinutes: number) => {
     const hours = Math.floor(totalMinutes / 60);
@@ -329,18 +363,18 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* Booked sessions (the first four; "View all" opens the full list), with the stats beside them */}
+      {/* Booked sessions (the first two; "View all" opens the full list), with the stats beside them */}
       <div className="dh-row">
         <section className="dashboard-section dh-booked">
           <div className="section-header">
-            <h3>Booked sessions</h3>
+            <h3>Booked Sessions</h3>
 
             {upcomingSessions.length > HOME_BOOKED_LIMIT && (
               <button
                 className="view-all"
                 onClick={() => navigate('/dashboard/deaf/sessions/booked')}
               >
-                View all <ChevronRight size={16} />
+                View all ({upcomingSessions.length}) <ChevronRight size={16} />
               </button>
             )}
           </div>
@@ -372,7 +406,7 @@ export function DashboardPage() {
         <aside className="stats-grid" aria-label="Your sessions">
           <div className="stat-card">
             <div className="stat-header">
-              <span className="stat-label">Upcoming</span>
+              <span className="stat-label">Upcoming Sessions</span>
               <Calendar size={20} className="stat-icon" />
             </div>
             <span className="stat-value">
@@ -385,7 +419,7 @@ export function DashboardPage() {
 
           <div className="stat-card">
             <div className="stat-header">
-              <span className="stat-label">This month</span>
+              <span className="stat-label">This Month</span>
               <Clock size={20} className="stat-icon" />
             </div>
             <span className="stat-value">
@@ -396,71 +430,107 @@ export function DashboardPage() {
         </aside>
       </div>
 
-      {/* Available Interpreters */}
+      {wallet && <WalletReadinessCard wallet={wallet} />}
+
+      {/* Available Interpreters, with the specialty chips */}
       <section className="dashboard-section">
         <div className="section-header">
           <div>
-            <h3>Available interpreters</h3>
+            <h3>Available Interpreters</h3>
             <p className="dh-section-sub">
               Verified sign language interpreters available right now
             </p>
           </div>
 
           <button className="view-all" onClick={() => setShowAllInterpreters(!showAllInterpreters)}>
-            {showAllInterpreters ? 'Show less' : 'View all'} <ChevronRight size={16} />
+            {showAllInterpreters ? 'Show less' : `View all (${matchingInterpreters.length})`}{' '}
+            <ChevronRight size={16} />
           </button>
+        </div>
+
+        <div className="dh-chips" role="group" aria-label="Filter by specialty">
+          {SPECIALTY_FILTERS.map((f) => (
+            <button
+              key={f.label}
+              type="button"
+              className={`dh-chip${specialty === f.code ? ' dh-chip--on' : ''}`}
+              aria-pressed={specialty === f.code}
+              onClick={() => setSpecialty(f.code)}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
 
         {interpreters !== null && interpreters.length === 0 && (
           <p className="text-muted">No interpreters are available right now.</p>
         )}
+        {interpreters !== null && interpreters.length > 0 && matchingInterpreters.length === 0 && (
+          <p className="text-muted">No interpreters for this specialty right now.</p>
+        )}
         <div className="interpreter-grid">
-          {(showAllInterpreters ? interpreters : interpreters?.slice(0, 4))?.map((interpreter) => (
-            <div key={interpreter.id} className="interpreter-card">
-              <div className="interpreter-image-wrap">
-                {interpreter.photoUrl ? (
-                  <img src={interpreter.photoUrl} alt={interpreter.name} />
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      background: '#e5e7eb',
-                      color: '#374151',
-                      fontSize: 32,
-                      fontWeight: 600,
-                    }}
-                  >
-                    {initials(interpreter.name)}
+          {(showAllInterpreters ? matchingInterpreters : matchingInterpreters.slice(0, 3)).map(
+            (interpreter) => (
+              <div key={interpreter.id} className="interpreter-card">
+                <div className="interpreter-image-wrap">
+                  {interpreter.photoUrl ? (
+                    <img src={interpreter.photoUrl} alt={interpreter.name} />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        background: '#e5e7eb',
+                        color: '#374151',
+                        fontSize: 26,
+                        fontWeight: 600,
+                      }}
+                    >
+                      {initials(interpreter.name)}
+                    </div>
+                  )}
+                  <span className="status-badge">Available</span>
+                </div>
+                <div className="interpreter-info">
+                  <div className="interpreter-header">
+                    <h4>{interpreter.name}</h4>
+                    <CheckCircle2 size={16} className="verified-icon" />
                   </div>
-                )}
-                <span className="status-badge">Available</span>
-              </div>
-              <div className="interpreter-info">
-                <div className="interpreter-header">
-                  <h4>{interpreter.name}</h4>
-                  <CheckCircle2 size={16} className="verified-icon" />
+                  <p className="interpreter-langs">
+                    {shortSpecialties(interpreter.specialisation)}
+                  </p>
+                  <p className="interpreter-rating">
+                    {interpreter.rating === null ? (
+                      <span className="dh-new">New</span>
+                    ) : (
+                      <>
+                        <Star size={13} className="dh-star" aria-hidden="true" />
+                        <strong>{interpreter.rating.toFixed(1)}</strong>
+                      </>
+                    )}{' '}
+                    ({interpreter.completedCalls}{' '}
+                    {interpreter.completedCalls === 1 ? 'call' : 'calls'})
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={() => setOpenProfileId(interpreter.id)}
+                  >
+                    View profile
+                  </button>
                 </div>
-                <p className="interpreter-langs">{interpreter.signLanguages.join(', ')}</p>
-                <div className="interpreter-rating">
-                  <span className="text-muted">{interpreter.specialisation}</span>
-                </div>
-                <button
-                  type="button"
-                  className="btn-outline"
-                  onClick={() => setOpenProfileId(interpreter.id)}
-                >
-                  View profile
-                </button>
               </div>
-            </div>
-          ))}
+            ),
+          )}
         </div>
       </section>
+
+      {recentSessions.length > 0 && <RecentSessionsTable sessions={recentSessions} />}
+
       {openProfileId !== null && (
         <InterpreterProfileModal
           interpreterId={openProfileId}

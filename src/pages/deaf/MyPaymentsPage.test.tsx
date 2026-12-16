@@ -11,7 +11,15 @@ import {
 import { spendByDay } from '../../features/payments/walletRows';
 import { ApiError } from '../../services/api';
 import type { ApiWallet, ApiWalletEntry } from '../../services/wallet';
+import { MemoryRouter } from 'react-router-dom';
 import { MyPaymentsPage } from './MyPaymentsPage';
+
+const renderPage = (path = '/dashboard/deaf/payments') =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <MyPaymentsPage />
+    </MemoryRouter>,
+  );
 
 const mocks = vi.hoisted(() => ({ api: vi.fn() }));
 vi.mock('../../services/api', async (importOriginal) => ({
@@ -186,7 +194,7 @@ afterEach(cleanup);
 describe('My Payments page', () => {
   it('shows the wallet as minutes, not money, with the price and what is left', async () => {
     server();
-    render(<MyPaymentsPage />);
+    renderPage();
     expect(await screen.findByText('Minutes available')).toBeTruthy();
     await waitFor(() => expect(screen.getByText('30')).toBeTruthy());
     expect(screen.getByText('30').parentElement).toHaveTextContent('30 minutes');
@@ -206,7 +214,7 @@ describe('My Payments page', () => {
   it('explains the minimum to start a call when the info button is pressed', async () => {
     const user = userEvent.setup();
     server();
-    render(<MyPaymentsPage />);
+    renderPage();
     await user.click(
       await screen.findByRole('button', { name: 'About the minimum to start a call' }),
     );
@@ -215,7 +223,7 @@ describe('My Payments page', () => {
 
   it('says how much is on hold for a withdrawal', async () => {
     server(undefined, undefined, wallet({ pending: 5000 }));
-    render(<MyPaymentsPage />);
+    renderPage();
     expect(await screen.findByText('UGX 5,000 pending withdrawal')).toBeTruthy();
   });
 
@@ -225,27 +233,27 @@ describe('My Payments page', () => {
       undefined,
       wallet({ available: 4000, minutes_available: 10, trial_calls_left: 0 }),
     );
-    render(<MyPaymentsPage />);
+    renderPage();
     expect(await screen.findByText(/You need at least UGX 6,000 \(15 minutes\)/)).toBeTruthy();
   });
 
   it('does not warn during the free trial calls, even with an empty wallet', async () => {
     server(undefined, undefined, wallet({ available: 0, minutes_available: 0 }));
-    render(<MyPaymentsPage />);
+    renderPage();
     await screen.findByText('Minutes available');
     expect(screen.queryByText(/You need at least/)).toBeNull();
   });
 
   it('switches the buttons off while payments are not available', async () => {
     server(undefined, undefined, null);
-    render(<MyPaymentsPage />);
+    renderPage();
     expect(await screen.findByText('Adding money is not available yet.')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Add money/ })).toBeDisabled();
   });
 
   it('shows the totals from the server', async () => {
     server();
-    render(<MyPaymentsPage />);
+    renderPage();
     expect(await screen.findByText('Total Spent')).toBeTruthy();
     await waitFor(() => expect(screen.getByText('UGX 40,000')).toBeTruthy());
     // UGX 40,000 at UGX 400 a minute.
@@ -256,7 +264,7 @@ describe('My Payments page', () => {
   it('explains the price and rules, using the numbers the server gives', async () => {
     const user = userEvent.setup();
     server(undefined, payments({ free_minutes: 8, trial_calls_left: 2, rate_per_minute: 500 }));
-    render(<MyPaymentsPage />);
+    renderPage();
     await user.click(await screen.findByRole('button', { name: 'Pricing & Rules' }));
     const dialog = within(screen.getByRole('dialog', { name: 'Pricing & Rules' }));
     expect(
@@ -271,7 +279,7 @@ describe('My Payments page', () => {
   it('explains how it works in minutes', async () => {
     const user = userEvent.setup();
     server();
-    render(<MyPaymentsPage />);
+    renderPage();
     await user.click(await screen.findByRole('button', { name: 'How It Works' }));
     const dialog = within(screen.getByRole('dialog', { name: 'How It Works' }));
     expect(dialog.getByText(/turns that money into minutes of calls/)).toBeTruthy();
@@ -280,7 +288,7 @@ describe('My Payments page', () => {
 
   it('has no automatic-charge agreement or amount owed any more', async () => {
     server();
-    render(<MyPaymentsPage />);
+    renderPage();
     await screen.findByText('Minutes available');
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Pay now' })).toBeNull();
@@ -291,7 +299,7 @@ describe('My Payments page', () => {
 
     it('lists top-ups, calls, free trial calls and withdrawals with their status', async () => {
       server();
-      render(<MyPaymentsPage />);
+      renderPage();
       const t = await table();
       expect(t.getByText('Top-up (MTN ••• 4821)')).toBeTruthy();
       expect(t.getByText('+UGX 20,000')).toBeTruthy();
@@ -306,7 +314,7 @@ describe('My Payments page', () => {
     it('filters money in, calls, withdrawals and pending', async () => {
       const user = userEvent.setup();
       server();
-      render(<MyPaymentsPage />);
+      renderPage();
       await table();
       await user.click(screen.getByRole('button', { name: 'Money In' }));
       expect((await table()).getAllByRole('row')).toHaveLength(2);
@@ -324,7 +332,7 @@ describe('My Payments page', () => {
     it('opens a receipt for a row', async () => {
       const user = userEvent.setup();
       server();
-      render(<MyPaymentsPage />);
+      renderPage();
       await table();
       await user.click(screen.getByRole('button', { name: 'View receipt: Call: 30 min' }));
       const receipt = within(screen.getByRole('dialog', { name: 'Receipt' }));
@@ -340,7 +348,7 @@ describe('My Payments page', () => {
     it('searches the words shown in a row', async () => {
       const user = userEvent.setup();
       server();
-      render(<MyPaymentsPage />);
+      renderPage();
       await table();
       await user.type(screen.getByRole('searchbox'), 'airtel');
       const t = await table();
@@ -360,7 +368,7 @@ describe('My Payments page', () => {
         }),
       );
       server(undefined, payments({ history: [] }), wallet({ transactions: many }));
-      render(<MyPaymentsPage />);
+      renderPage();
       const t = await table();
       expect(t.getAllByRole('row')).toHaveLength(8);
       expect(screen.getByText('Showing 1–7 of 15 transactions')).toBeTruthy();
@@ -370,16 +378,31 @@ describe('My Payments page', () => {
 
     it('says so when there is nothing yet', async () => {
       server(undefined, payments({ history: [] }), wallet({ transactions: [] }));
-      render(<MyPaymentsPage />);
+      renderPage();
       expect(await screen.findByText(/No payments yet/)).toBeTruthy();
     });
   });
 
   describe('adding money', () => {
+    it('opens the add-money window straight away when Home sent the person here to top up', async () => {
+      server();
+      renderPage('/dashboard/deaf/payments?topup=1');
+      expect(await screen.findByText('How much do you want to add?')).toBeTruthy();
+      expect(screen.getByText('Step 1 of 3')).toBeTruthy();
+    });
+
+    it('does not open it on a normal visit', async () => {
+      server();
+      renderPage();
+      await screen.findByText('Minutes available');
+      await waitFor(() => expect(screen.getByRole('button', { name: /Add money/ })).toBeEnabled());
+      expect(screen.queryByText('How much do you want to add?')).toBeNull();
+    });
+
     it('takes the amount and number, then waits for the phone and shows the new balance', async () => {
       const user = userEvent.setup();
       server();
-      render(<MyPaymentsPage />);
+      renderPage();
       await user.click(await screen.findByRole('button', { name: /Add money/ }));
       expect(screen.getByText('Step 1 of 3')).toBeTruthy();
       await user.click(screen.getByRole('button', { name: 'UGX 50,000' }));
@@ -400,7 +423,7 @@ describe('My Payments page', () => {
     it('refuses an amount under UGX 1,000', async () => {
       const user = userEvent.setup();
       server();
-      render(<MyPaymentsPage />);
+      renderPage();
       await user.click(await screen.findByRole('button', { name: /Add money/ }));
       const box = screen.getByLabelText('Amount (UGX)');
       await user.clear(box);
@@ -414,7 +437,7 @@ describe('My Payments page', () => {
     it('asks for the money, and says it is on hold', async () => {
       const user = userEvent.setup();
       server();
-      render(<MyPaymentsPage />);
+      renderPage();
       await user.click(await screen.findByRole('button', { name: 'Withdraw' }));
       expect(screen.getByText('You can withdraw up to UGX 12,000.')).toBeTruthy();
       await user.click(screen.getByRole('button', { name: 'Withdraw everything' }));
@@ -428,7 +451,7 @@ describe('My Payments page', () => {
     it('does not let the person ask for more than they have', async () => {
       const user = userEvent.setup();
       server();
-      render(<MyPaymentsPage />);
+      renderPage();
       await user.click(await screen.findByRole('button', { name: 'Withdraw' }));
       await user.type(screen.getByLabelText('Amount (UGX)'), '20000');
       await user.click(screen.getByRole('button', { name: 'Continue' }));
@@ -444,7 +467,7 @@ describe('My Payments page', () => {
         ? Promise.reject(new ApiError(500, 'Something went wrong.'))
         : Promise.resolve([]),
     );
-    render(<MyPaymentsPage />);
+    renderPage();
     expect(await screen.findByText('Something went wrong.')).toBeTruthy();
   });
 });

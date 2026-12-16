@@ -13,6 +13,10 @@ const profile = {
   signLanguages: ['Ugandan Sign Language'],
   specialisation: 'Medical',
   photoUrl: null,
+  specialisations: ['MEDICAL'],
+  rating: null,
+  ratingsCount: 0,
+  completedCalls: 0,
   availableNow: true,
 };
 

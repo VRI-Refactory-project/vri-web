@@ -1,4 +1,4 @@
-import { ChevronRight, Clock, Wallet } from 'lucide-react';
+import { ChevronRight, Clock, User, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BookingChanges } from './BookingChanges';
 import { bookingLabel, hasEnded, hasStarted, type MyBooking } from './myBookings';
@@ -41,7 +41,13 @@ export function BookedSessionCard({ booking, onJoin, onChanged }: Props) {
       <div className="session-details">
         <h4 style={{ textTransform: 'capitalize' }}>{booking.session_type} Session</h4>
         <p>
-          <Clock size={14} /> {booking.time} • {booking.duration} mins
+          <Clock size={14} /> {booking.time.slice(0, 5)} • {booking.duration} mins
+          {booking.status !== 'CANCELLED' && !hasStarted(booking) && (
+            <span className="session-with">
+              <User size={14} aria-hidden="true" />
+              {booking.interpreter_name ?? 'Finding available interpreter'}
+            </span>
+          )}
         </p>
       </div>
 

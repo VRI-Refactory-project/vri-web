@@ -573,9 +573,9 @@
   --dx-ink: #1b1240;
   --dx-muted: #6b6785;
   --dx-line: #ece9f7;
-  --dx-brand: #4f46e5;
-  --dx-brand-dark: #382c77;
-  --dx-tint: #f1effd;
+  --dx-brand: #382c77;
+  --dx-brand-dark: #2f236b;
+  --dx-tint: #ede8fb;
 }
 
 .dx-page--chat .dx-header h1 {
