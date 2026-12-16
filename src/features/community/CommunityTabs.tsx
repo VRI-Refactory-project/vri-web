@@ -4,14 +4,15 @@ import './Community.css';
 export const MESSAGES_PATH = '/dashboard/deaf/messages';
 export const COMMUNITY_PATH = '/dashboard/deaf/messages/community';
 
-/** Switches between your conversations and finding people. */
-export function CommunityTabs() {
+/** Switches between your conversations and finding people. `unread` is shown beside All Messages. */
+export function CommunityTabs({ unread = 0 }: { unread?: number }) {
   return (
     <nav className="cm-tabs" aria-label="Chat sections">
       <NavLink to={MESSAGES_PATH} end>
-        Messages
+        All Messages
+        {unread > 0 && <span className="cm-tab-count">{unread}</span>}
       </NavLink>
-      <NavLink to={COMMUNITY_PATH}>Community</NavLink>
+      <NavLink to={COMMUNITY_PATH}>Community Groups</NavLink>
     </nav>
   );
 }

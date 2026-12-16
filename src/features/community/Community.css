@@ -493,3 +493,210 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* ===== Messages page: list beside the chat, like the design ===== */
+
+.cm-tab-count {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 25%);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cm-tabs a:not(.active) .cm-tab-count {
+  background: #3b2579;
+  color: #fff;
+}
+
+.dx-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dx-new-message {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: #3b2579;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dx-new-message:hover {
+  background: #2e1c63;
+}
+
+.dx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dx-chip {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid #dcd8ea;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f1640;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dx-chip--on {
+  border-color: #3b2579;
+  background: #f1edfb;
+  color: #3b2579;
+}
+
+/* Conversation rows: name and date on one line, the preview under the name */
+.dx-chat-list {
+  padding: 16px 0 0;
+}
+
+.dx-chat-list .dx-search,
+.dx-chat-list .dx-chips {
+  margin: 0 16px;
+}
+
+.dx-chat-list .dx-search {
+  border-radius: 8px;
+}
+
+.dx-convo {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: 0;
+  border-top: 1px solid #f1f0f7;
+}
+
+.dx-convo--on {
+  background: #f1edfb;
+  box-shadow: inset 3px 0 0 #3b2579;
+}
+
+.dx-convo .dx-convo-when {
+  align-self: flex-start;
+  flex: none;
+  margin-top: 2px;
+}
+
+/* A thin heading for each day inside the chat */
+.dx-day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+  color: #6b6585;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.dx-day::before,
+.dx-day::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #ece9f7;
+}
+
+/* Bubbles: soft grey for what you receive, purple for what you send */
+.dx-msg p {
+  border: 0;
+  border-radius: 12px;
+  background: #eef0f5;
+  color: #1f1640;
+}
+
+.dx-msg--mine p {
+  background: #3b2579;
+  color: #fff;
+}
+
+.dx-msg small {
+  margin-top: 4px;
+}
+
+/* The message box takes the full width; attach buttons below on the left, Send on the right */
+.dx-compose {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.dx-compose input:not([type='file']) {
+  order: -2;
+  flex: 1 1 100%;
+  min-width: 0;
+  border-radius: 8px;
+}
+
+.dx-compose .dx-send {
+  order: 5;
+  width: 44px;
+  min-height: 40px;
+  margin-left: auto;
+  border-radius: 8px;
+}
+
+.cm-thread-head {
+  padding-bottom: 14px;
+}
+
+.cm-messages {
+  max-height: none;
+}
+
+/* Bigger screens: the list stays on the left while a chat is open */
+@media (min-width: 801px) {
+  .dx-chat.dx-chat--open,
+  .dx-chat {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+    min-height: clamp(36rem, calc(100dvh - 220px), 56rem);
+  }
+
+  .cm-back {
+    display: none;
+  }
+}
+
+/* Phones: an open chat hides the heading and the list, as before */
+@media (max-width: 800px) {
+  .dx-header-row {
+    flex-wrap: wrap;
+  }
+
+  /* minmax(0, ...) lets the column shrink to the screen instead of growing with its content */
+  .dx-chat,
+  .dx-chat.dx-chat--open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dx-chat-list,
+  .dx-thread,
+  .dx-convo {
+    min-width: 0;
+  }
+
+  .dx-page--in-chat .dx-header,
+  .dx-chat--open .dx-chat-list {
+    display: none;
+  }
+
+  .dx-chat:not(.dx-chat--open) .dx-thread {
+    display: none;
+  }
+}
