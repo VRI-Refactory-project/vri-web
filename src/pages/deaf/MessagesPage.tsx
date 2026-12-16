@@ -4,13 +4,14 @@ import {
   CheckCheck,
   FileText,
   MessagesSquare,
+  Plus,
   Search,
   Send,
   Trash2,
   Users,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Avatar } from '../../features/community/Avatar';
 import { AttachFile } from '../../features/community/AttachFile';
@@ -53,6 +54,15 @@ const THREAD_REFRESH_MS = 4000;
 const LIVE_LIST_REFRESH_MS = 60000;
 const LIVE_THREAD_REFRESH_MS = 30000;
 
+const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString();
+
+/** "TODAY • DEC 10", or "DEC 9" for an earlier day. */
+function dayHeading(iso: string): string {
+  const d = new Date(iso);
+  const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
+  return d.toDateString() === new Date().toDateString() ? `TODAY • ${date}` : date;
+}
+
 /** Your conversations with the Deaf people you are connected with. */
 export function MessagesPage() {
   const [params, setParams] = useSearchParams();
@@ -68,6 +78,7 @@ export function MessagesPage() {
   const [doc, setDoc] = useState<File | null>(null);
   const [live, setLive] = useState(false);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [chip, setChip] = useState<'all' | 'unread'>('all');
   const endRef = useRef<HTMLLIElement>(null);
 
   const requested = Number(params.get('c'));
@@ -192,8 +203,11 @@ export function MessagesPage() {
 
   const shown = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return (conversations ?? []).filter((c) => c.person.name.toLowerCase().includes(term));
-  }, [conversations, search]);
+    return (conversations ?? []).filter(
+      (c) => c.person.name.toLowerCase().includes(term) && (chip === 'all' || c.unread > 0),
+    );
+  }, [conversations, search, chip]);
+  const unreadTotal = (conversations ?? []).reduce((sum, c) => sum + c.unread, 0);
 
   const loadOlder = async () => {
     if (activeId === null || messages.length === 0) return;
@@ -283,16 +297,24 @@ export function MessagesPage() {
     }
   };
 
-  // On a computer the list stays beside the open chat. On a phone there is room for one at a time: inside a
-  // chat you see only that chat, and Back returns to the list (DeafExtras.css hides the rest).
+  // On a phone, an open chat fills the screen (the list and heading are hidden by the styles);
+  // on a bigger screen the list stays beside it.
   const inChat = active !== null;
 
   return (
     <div className={`dx-page dx-page--chat${inChat ? ' dx-page--in-chat' : ''}`}>
-      <header className="dx-header">
-        <h1>Messages</h1>
-        <p>Chat with the Deaf people you are connected with.</p>
-        <CommunityTabs />
+      <header className="dx-header dx-header--messages">
+        <div className="dx-header-row">
+          <div>
+            <h1>Messages</h1>
+            <p>Chat and connect with Deaf peers, interpreters, and community groups.</p>
+          </div>
+          <Link to={COMMUNITY_PATH} className="dx-new-message">
+            <Plus size={16} aria-hidden />
+            New Message
+          </Link>
+        </div>
+        <CommunityTabs unread={unreadTotal} />
       </header>
 
       {loadError && (
@@ -308,11 +330,24 @@ export function MessagesPage() {
             <input
               type="search"
               aria-label="Search conversations"
-              placeholder="Search conversations"
+              placeholder="Search messages..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </label>
+          <div className="dx-chips" role="group" aria-label="Show conversations">
+            {(['all', 'unread'] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                className={`dx-chip${chip === key ? ' dx-chip--on' : ''}`}
+                aria-pressed={chip === key}
+                onClick={() => setChip(key)}
+              >
+                {key === 'all' ? 'All' : 'Unread'}
+              </button>
+            ))}
+          </div>
           {conversations !== null && conversations.length === 0 ? (
             <p className="cm-note">
               No conversations yet. <Link to={COMMUNITY_PATH}>Find people in Community</Link> and
@@ -320,6 +355,9 @@ export function MessagesPage() {
             </p>
           ) : (
             <ul className="dx-list">
+              {shown.length === 0 && conversations !== null && (
+                <li className="cm-note">No conversations match.</li>
+              )}
               {shown.map((c) => (
                 <li key={c.id}>
                   <button
@@ -333,7 +371,9 @@ export function MessagesPage() {
                       <strong>{c.person.name}</strong>
                       <small>{c.lastMessage ? previewOf(c.lastMessage) : 'Say hello'}</small>
                     </span>
-                    {c.lastMessage && <small>{formatWhen(c.lastMessage.createdAt)}</small>}
+                    {c.lastMessage && (
+                      <small className="dx-convo-when">{formatWhen(c.lastMessage.createdAt)}</small>
+                    )}
                     {c.unread > 0 && (
                       <span className="cm-badge" aria-label={`${c.unread} unread`}>
                         {c.unread}
@@ -372,71 +412,77 @@ export function MessagesPage() {
                     </button>
                   </li>
                 )}
-                {messages.map((m) => (
-                  <li
-                    key={m.id}
-                    className={`dx-msg${m.mine ? ' dx-msg--mine' : ''}${m.sticker ? ' cm-msg--sticker' : ''}`}
-                  >
-                    {m.deleted ? (
-                      <p className="cm-deleted">
-                        {m.mine ? 'You deleted this message' : 'This message was deleted'}
-                      </p>
-                    ) : m.sticker ? (
-                      <p
-                        className="cm-sticker"
-                        role="img"
-                        aria-label={stickerFor(m.sticker)?.label ?? 'Sticker'}
-                      >
-                        {stickerFor(m.sticker)?.emoji ?? '🙂'}
-                      </p>
-                    ) : (
-                      <>
-                        {m.imageUrl && (
-                          <ChatImage key={m.imageUrl} path={m.imageUrl} alt={m.body || 'Photo'} />
-                        )}
-                        {m.file && <ChatFile file={m.file} />}
-                        {m.body && <p>{m.body}</p>}
-                      </>
+                {messages.map((m, index) => (
+                  <Fragment key={m.id}>
+                    {(index === 0 || !sameDay(messages[index - 1].createdAt, m.createdAt)) && (
+                      <li className="dx-day" aria-hidden="true">
+                        <span>{dayHeading(m.createdAt)}</span>
+                      </li>
                     )}
-                    <small>
-                      {formatWhen(m.createdAt)}
-                      {m.mine && !m.deleted && (
-                        <span className="cm-msg-actions">
-                          {confirmingId === m.id ? (
-                            <>
+                    <li
+                      className={`dx-msg${m.mine ? ' dx-msg--mine' : ''}${m.sticker ? ' cm-msg--sticker' : ''}`}
+                    >
+                      {m.deleted ? (
+                        <p className="cm-deleted">
+                          {m.mine ? 'You deleted this message' : 'This message was deleted'}
+                        </p>
+                      ) : m.sticker ? (
+                        <p
+                          className="cm-sticker"
+                          role="img"
+                          aria-label={stickerFor(m.sticker)?.label ?? 'Sticker'}
+                        >
+                          {stickerFor(m.sticker)?.emoji ?? '🙂'}
+                        </p>
+                      ) : (
+                        <>
+                          {m.imageUrl && (
+                            <ChatImage key={m.imageUrl} path={m.imageUrl} alt={m.body || 'Photo'} />
+                          )}
+                          {m.file && <ChatFile file={m.file} />}
+                          {m.body && <p>{m.body}</p>}
+                        </>
+                      )}
+                      <small>
+                        {formatWhen(m.createdAt)}
+                        {m.mine && !m.deleted && (
+                          <span className="cm-msg-actions">
+                            {confirmingId === m.id ? (
+                              <>
+                                <button
+                                  type="button"
+                                  className="cm-msg-confirm"
+                                  onClick={() => void takeBack(m.id)}
+                                >
+                                  Delete for everyone
+                                </button>
+                                <button type="button" onClick={() => setConfirmingId(null)}>
+                                  Keep
+                                </button>
+                              </>
+                            ) : (
                               <button
                                 type="button"
-                                className="cm-msg-confirm"
-                                onClick={() => void takeBack(m.id)}
+                                aria-label="Delete message"
+                                onClick={() => setConfirmingId(m.id)}
                               >
-                                Delete for everyone
+                                <Trash2 size={14} aria-hidden />
                               </button>
-                              <button type="button" onClick={() => setConfirmingId(null)}>
-                                Keep
-                              </button>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              aria-label="Delete message"
-                              onClick={() => setConfirmingId(m.id)}
-                            >
-                              <Trash2 size={14} aria-hidden />
-                            </button>
-                          )}
-                        </span>
-                      )}
-                      {m.mine && !m.deleted && (
-                        <span
-                          className={`cm-ticks${m.read ? ' cm-ticks--read' : ''}`}
-                          role="img"
-                          aria-label={m.read ? 'Read' : 'Sent'}
-                        >
-                          {m.read ? <CheckCheck size={14} /> : <Check size={14} />}
-                        </span>
-                      )}
-                    </small>
-                  </li>
+                            )}
+                          </span>
+                        )}
+                        {m.mine && !m.deleted && (
+                          <span
+                            className={`cm-ticks${m.read ? ' cm-ticks--read' : ''}`}
+                            role="img"
+                            aria-label={m.read ? 'Read' : 'Sent'}
+                          >
+                            {m.read ? <CheckCheck size={14} /> : <Check size={14} />}
+                          </span>
+                        )}
+                      </small>
+                    </li>
+                  </Fragment>
                 ))}
                 <li ref={endRef} aria-hidden="true" />
               </ul>

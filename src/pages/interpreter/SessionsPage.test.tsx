@@ -61,13 +61,14 @@ describe('InterpreterSessionsPage', () => {
     vi.useRealTimers();
   });
 
-  it('shows the heading and goes back to the dashboard home', async () => {
+  it('shows the heading and the two buttons beside it', async () => {
     vi.mocked(getInterpreterSessions).mockResolvedValue(SESSIONS);
     renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /back/i }));
-    expect(screen.getByText('interpreter home')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /schedule new session/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /calendar view/i })).toBeInTheDocument();
+    await screen.findByText('Mulago Hospital');
   });
 
   it('shows the next session up', async () => {
@@ -76,14 +77,14 @@ describe('InterpreterSessionsPage', () => {
 
     const card = await screen.findByRole('region', { name: 'Micheal Kiggundu' });
     expect(within(card).getByText('Up next · starts in 10 mins')).toBeInTheDocument();
-    expect(within(card).getByText(/^Today at /)).toBeInTheDocument();
+    expect(within(card).getByText(/Today at /)).toBeInTheDocument();
   });
 
   it('lists every session, upcoming first, without an interpreter column', async () => {
     vi.mocked(getInterpreterSessions).mockResolvedValue(SESSIONS);
     renderPage();
 
-    const panel = await screen.findByRole('region', { name: '1 upcoming · 1 completed' });
+    const panel = await screen.findByRole('region', { name: 'All sessions' });
     const rows = within(panel).getAllByRole('row').slice(1);
     expect(rows).toHaveLength(2);
     expect(within(rows[0]).getByText('Micheal Kiggundu')).toBeInTheDocument();
@@ -113,11 +114,35 @@ describe('InterpreterSessionsPage', () => {
     renderPage();
     await screen.findByText('Mulago Hospital');
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Filter' }), 'Completed');
+    await userEvent.click(screen.getByRole('button', { name: /^Completed/ }));
 
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('row')).toHaveLength(2);
     expect(within(table).queryByText('Micheal Kiggundu')).not.toBeInTheDocument();
+  });
+
+  it('shows how many sessions each tab holds', async () => {
+    vi.mocked(getInterpreterSessions).mockResolvedValue(SESSIONS);
+    renderPage();
+    await screen.findByText('Mulago Hospital');
+
+    expect(screen.getByRole('button', { name: /^All Sessions/ })).toHaveTextContent(
+      'All Sessions2',
+    );
+    expect(screen.getByRole('button', { name: /^Upcoming/ })).toHaveTextContent('Upcoming1');
+    expect(screen.getByRole('button', { name: /^Completed/ })).toHaveTextContent('Completed1');
+  });
+
+  it('opens the details of a session', async () => {
+    vi.mocked(getInterpreterSessions).mockResolvedValue(SESSIONS);
+    renderPage();
+    await screen.findByText('Mulago Hospital');
+
+    await userEvent.click(screen.getByRole('button', { name: 'View Summary' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Session summary' });
+    expect(within(dialog).getByText('Mulago Hospital')).toBeInTheDocument();
+    expect(within(dialog).getByText('45 mins')).toBeInTheDocument();
   });
 
   it('says when nothing matches, instead of claiming there are no sessions', async () => {
