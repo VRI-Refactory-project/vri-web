@@ -31,6 +31,27 @@ const fill = () => {
 };
 
 describe('SchedulePage', () => {
+  it('fills in the session type and length that Book Again on Home passes', () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard/deaf/schedule?type=medical&duration=15']}>
+        <SchedulePage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByLabelText('Session Type')).toHaveValue('medical');
+    expect(screen.getByLabelText('Duration')).toHaveValue('15');
+    expect(screen.getByLabelText('Date')).toHaveValue('');
+  });
+
+  it('ignores values it does not offer', () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard/deaf/schedule?type=spaceflight&duration=999']}>
+        <SchedulePage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByLabelText('Session Type')).toHaveValue('');
+    expect(screen.getByLabelText('Duration')).toHaveValue('');
+  });
+
   it('asks for what is missing', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: 'Save Session' }));

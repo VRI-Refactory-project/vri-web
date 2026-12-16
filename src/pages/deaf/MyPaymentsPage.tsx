@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, CircleHelp, Info } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { HowItWorksDialog, PricingDialog } from '../../features/payments/InfoDialogs';
 import { AddMoneyDialog, WithdrawDialog } from '../../features/payments/MoneyDialogs';
 import { PaymentMethods } from '../../features/payments/PaymentMethods';
@@ -23,6 +24,10 @@ export function MyPaymentsPage() {
   const [wallet, setWallet] = useState<ApiWallet | null | undefined>(undefined);
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState<'add' | 'withdraw' | 'how' | 'pricing' | null>(null);
+  // "Top Up Wallet" on Home links here with ?topup=1: open the add-money window once the wallet loads.
+  // Read once, then taken off the address so a reload does not open the window again.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const wantsTopUp = useRef(searchParams.get('topup') === '1');
 
   /** Load the page's figures again (after money was added or a withdrawal was asked for). */
   const refresh = useCallback(async () => {
@@ -43,6 +48,8 @@ export function MyPaymentsPage() {
         if (cancelled) return;
         setData(payments);
         setWallet(mine);
+        if (wantsTopUp.current && mine?.payments_available) setDialog('add');
+        wantsTopUp.current = false;
       },
       (err) => {
         if (!cancelled) setError(describeError(err));
@@ -52,6 +59,10 @@ export function MyPaymentsPage() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (searchParams.has('topup')) setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const rows = useMemo(
     () =>

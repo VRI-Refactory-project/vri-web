@@ -1075,35 +1075,47 @@ button.view-all:hover {
 
 /* ================================================================ */
 /* ── HOME REDESIGN (2026-12) ─────────────────────────────────────── */
-/* Scoped to .dh-home so the other pages that share these class names */
-/* (e.g. All booked sessions) keep their look.                        */
+/* Matches the reference design. Scoped to .dh-home so other pages    */
+/* that share these class names (e.g. All booked sessions) keep their */
+/* look. The sidebar and plain background: DashboardLayout.css         */
+/* (.dl-shell--deaf).                                                  */
 /* ================================================================ */
 
 .dh-home {
-  --dh-ink: #1b1240;
+  --dh-ink: #1f1640;
   --dh-muted: #6b6785;
-  --dh-line: #ece9f7;
+  --dh-line: #e8e6f1;
   --dh-brand: #382c77;
-  --dh-brand-2: #4f46e5;
-  --dh-tint: #f4f1fa;
+  --dh-brand-dark: #2f236b;
+  --dh-tint: #ede8fb;
+  max-width: 1180px;
+  color: var(--dh-ink);
+  font-size: 13px;
 }
 
 /* Header: greeting left; Schedule Session, Accessibility Setup and the bell right */
 .dh-home .dashboard-header {
   align-items: center;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .dh-home .greeting {
-  font-size: 26px;
+  margin-bottom: 2px;
+  font-size: 22px;
+  font-weight: 700;
   color: var(--dh-ink);
+}
+
+.dh-home .sub-greeting {
+  font-size: 13px;
+  color: var(--dh-muted);
 }
 
 .dh-header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
 }
@@ -1111,55 +1123,112 @@ button.view-all:hover {
 .dh-header-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 14px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
   border: 1px solid var(--dh-line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: #fff;
-  color: var(--dh-brand);
+  color: var(--dh-ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
+}
+
+.dh-header-btn svg {
+  width: 14px;
+  height: 14px;
+  color: var(--dh-brand);
 }
 
 .dh-header-btn:hover {
-  border-color: #c9c1ee;
   background: var(--dh-tint);
 }
 
-/* Hero: a little rounder and taller, buttons as in the reference */
+.dh-home .icon-btn {
+  width: 34px;
+  height: 34px;
+  border-color: var(--dh-line);
+}
+
+.dh-home .icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dh-home .notification-dot {
+  top: 6px;
+  right: 7px;
+}
+
+/* Hero */
 .dh-home .hero-banner {
-  border-radius: 18px;
-  padding: 36px 40px;
-  min-height: 190px;
+  min-height: 160px;
+  margin-bottom: 24px;
+  padding: 28px 32px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #2f236b 0%, #382c77 55%, #3b2579 100%);
+}
+
+.dh-home .hero-content {
+  max-width: 55%;
 }
 
 .dh-home .hero-tag {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 10px;
 }
 
 .dh-home .hero-title {
-  font-size: 28px;
+  margin-bottom: 6px;
+  font-size: 24px;
+}
+
+.dh-home .hero-subtitle {
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+
+.dh-home .hero-buttons-group {
+  gap: 10px;
 }
 
 .dh-home .dash-btn-primary,
 .dh-home .dash-btn-emergency {
-  border-radius: 10px;
-  padding: 11px 20px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  box-shadow: none;
 }
 
-/* Booked sessions (left) with the stats stacked beside them (right) */
+.dh-home .dash-btn-primary {
+  color: var(--dh-ink);
+}
+
+.dh-home .dash-btn-primary:hover,
+.dh-home .dash-btn-emergency:hover {
+  transform: none;
+}
+
+.dh-home .hero-image-container {
+  width: 42%;
+}
+
+/* Booked sessions (left) with the stats stacked beside them (right), both starting at the title */
 .dh-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 16px;
   align-items: start;
-  margin-bottom: 36px;
+  margin-bottom: 28px;
+}
+
+.dh-home .dashboard-section {
+  margin-bottom: 28px;
 }
 
 .dh-home .dh-row .dashboard-section {
@@ -1167,47 +1236,60 @@ button.view-all:hover {
 }
 
 .dh-home .section-header {
-  align-items: flex-end;
+  align-items: flex-start;
+  margin-bottom: 12px;
 }
 
 .dh-home .section-header h3 {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--dh-ink);
 }
 
 .dh-section-sub {
   margin-top: 2px;
+  font-size: 12px;
   color: var(--dh-muted);
-  font-size: 13px;
 }
 
 .dh-home .view-all {
-  font-size: 13px;
-  color: var(--dh-brand-2);
+  font-size: 12px;
+  color: var(--dh-brand);
+}
+
+.dh-home .view-all svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dh-home .view-all:hover {
+  text-decoration: none;
+  opacity: 0.8;
 }
 
 /* One booked session per row: date block on the left, everything else beside it */
 .dh-home .session-grid {
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 10px;
   margin-top: 0;
 }
 
 .dh-home .session-card {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  column-gap: 16px;
-  row-gap: 6px;
-  padding: 18px 20px;
-  border-color: var(--dh-line);
-  border-radius: 14px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 4px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--dh-line);
+  border-radius: 12px;
+  box-shadow: none;
   cursor: default;
 }
 
 .dh-home .session-card:hover {
   transform: none;
-  box-shadow: 0 6px 18px rgba(56, 44, 119, 0.07);
+  box-shadow: none;
+  border-color: var(--dh-line);
 }
 
 .dh-home .session-card-top {
@@ -1216,18 +1298,30 @@ button.view-all:hover {
 
 .dh-home .session-date-box {
   grid-column: 1;
-  grid-row: 1 / span 4;
+  grid-row: 1 / span 3;
   align-self: start;
   min-width: 0;
-  padding: 8px 0;
-  border-radius: 10px;
+  padding: 6px 0;
+  border-radius: 8px;
+  background: var(--dh-tint);
+  color: var(--dh-ink);
+}
+
+.dh-home .session-date-month {
+  font-size: 9.5px;
+  color: var(--dh-brand);
+}
+
+.dh-home .session-date-day {
+  font-size: 17px;
 }
 
 .dh-home .session-card .badge {
   grid-column: 2;
   justify-self: start;
-  padding: 3px 10px;
-  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -1245,71 +1339,139 @@ button.view-all:hover {
 
 .dh-home .session-details h4 {
   margin-bottom: 4px;
-  font-size: 16px;
+  font-size: 14px;
   color: var(--dh-ink);
 }
 
-.dh-home .session-card-footer {
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top-color: var(--dh-line);
-  color: var(--dh-brand-2);
+.dh-home .session-details p {
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--dh-muted);
 }
 
-/* Stats: two small cards stacked */
+.dh-home .session-details p svg {
+  width: 13px;
+  height: 13px;
+}
+
+.dh-home .session-with {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 4px;
+}
+
+.dh-home .session-with::before {
+  content: '·';
+  margin-right: 4px;
+}
+
+.dh-home .session-card-footer {
+  justify-content: flex-start;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--dh-line);
+  font-size: 12px;
+  color: var(--dh-brand);
+}
+
+.dh-home .session-card-footer .session-arrow {
+  display: none;
+}
+
+.dh-home .session-card-footer .bc-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dh-home .session-card-footer .session-cancel {
+  color: var(--dh-brand);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dh-home .session-card-footer .bc-actions .session-cancel + .session-cancel::before {
+  content: '·';
+  margin-right: 6px;
+  color: var(--dh-muted);
+}
+
+.dh-home .session-card-footer .session-cancel:hover {
+  text-decoration: underline;
+}
+
+/* Stats: two small cards stacked, starting level with the Booked Sessions title */
 .dh-home .stats-grid {
   grid-template-columns: 1fr;
-  gap: 14px;
-  margin: 40px 0 0; /* lines up with the first booked session, under the section title */
+  gap: 12px;
+  margin: 0;
 }
 
 .dh-home .stat-card {
-  padding: 18px;
-  border-color: var(--dh-line);
-  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid var(--dh-line);
+  border-radius: 12px;
   cursor: default;
 }
 
 .dh-home .stat-card:hover {
   transform: none;
   box-shadow: none;
+  border-color: var(--dh-line);
+}
+
+.dh-home .stat-header {
+  margin-bottom: 10px;
+}
+
+.dh-home .stat-label {
+  font-size: 11.5px;
+  color: var(--dh-muted);
 }
 
 .dh-home .stat-value {
-  font-size: 22px;
+  margin-bottom: 2px;
+  font-size: 20px;
+  font-weight: 800;
   color: var(--dh-ink);
 }
 
-.dh-home .stat-icon {
-  padding: 0;
-  width: 20px;
-  height: 20px;
-  border-radius: 0;
-  background: none;
-  color: var(--dh-brand-2);
+.dh-home .stat-sub {
+  font-size: 11.5px;
 }
 
-/* Available interpreters: centred cards, round photo, badge in the corner */
+.dh-home .stat-icon {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--dh-brand);
+}
+
+/* Available interpreters: three across, centred cards, round photo, badge in the corner */
 .dh-home .interpreter-grid {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .dh-home .interpreter-card {
   position: relative;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 28px 20px 20px;
-  border-color: var(--dh-line);
-  border-radius: 14px;
+  gap: 10px;
+  padding: 22px 18px 18px;
+  border: 1px solid var(--dh-line);
+  border-radius: 12px;
   text-align: center;
 }
 
 .dh-home .interpreter-image-wrap {
   position: static; /* the badge goes to the card's corner, not the photo's */
-  width: 88px;
-  height: 88px;
+  width: 76px;
+  height: 76px;
   border-radius: 50%;
 }
 
@@ -1323,18 +1485,34 @@ button.view-all:hover {
   right: 12px;
   bottom: auto;
   left: auto;
-  background: #dcfce7;
+  padding: 2px 8px;
+  background: #e7f8ee;
   color: #15803d;
   box-shadow: none;
+  font-size: 10.5px;
 }
 
 .dh-home .interpreter-info {
   width: 100%;
   align-items: center;
+  gap: 2px;
 }
 
 .dh-home .interpreter-header h4 {
+  font-size: 14px;
   color: var(--dh-ink);
+}
+
+.dh-home .verified-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--dh-brand);
+}
+
+.dh-home .interpreter-langs,
+.dh-home .interpreter-rating {
+  font-size: 12px;
+  color: var(--dh-muted);
 }
 
 .dh-home .interpreter-rating {
@@ -1343,26 +1521,288 @@ button.view-all:hover {
 
 .dh-home .interpreter-card .btn-outline {
   width: 100%;
-  background: var(--dh-brand-2);
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--dh-brand);
   color: #fff;
+  font-size: 13px;
 }
 
 .dh-home .interpreter-card .btn-outline:hover {
-  background: var(--dh-brand);
+  background: #2f236b;
 }
 
-@media (max-width: 1024px) {
+/* Ratings on the interpreter cards */
+.dh-home .interpreter-rating {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.dh-home .interpreter-rating strong {
+  color: var(--dh-ink);
+  font-weight: 700;
+}
+
+.dh-star {
+  color: #f5b301;
+  fill: #f5b301;
+}
+
+.dh-new {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--dh-tint);
+  color: var(--dh-brand);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Specialty filter chips */
+.dh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -2px 0 14px;
+}
+
+.dh-chip {
+  padding: 5px 14px;
+  border: 1px solid var(--dh-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--dh-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dh-chip:hover {
+  background: var(--dh-tint);
+}
+
+.dh-chip--on,
+.dh-chip--on:hover {
+  border-color: var(--dh-brand);
+  background: var(--dh-brand);
+  color: #fff;
+}
+
+/* Wallet & Call Readiness */
+.dh-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding: 16px 18px;
+  border: 1px solid var(--dh-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.dh-wallet-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--dh-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dh-wallet-kicker svg {
+  color: #16a34a;
+}
+
+.dh-wallet-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.dh-wallet-line strong {
+  color: var(--dh-ink);
+  font-weight: 700;
+}
+
+.dh-wallet-mins {
+  color: var(--dh-muted);
+  font-size: 13px;
+}
+
+.dh-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dh-ready::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.dh-ready--yes {
+  background: #e7f8ee;
+  color: #15803d;
+}
+
+.dh-ready--no {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.dh-wallet-sub {
+  margin: 6px 0 0;
+  color: var(--dh-muted);
+  font-size: 11.5px;
+}
+
+.dh-wallet-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--dh-brand);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dh-wallet-btn:hover:not(:disabled) {
+  background: #2f236b;
+}
+
+.dh-wallet-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Recent Sessions & Quick Rebook */
+.dh-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--dh-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.dh-recent {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.dh-recent th {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--dh-line);
+  color: var(--dh-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.dh-recent td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--dh-line);
+  color: var(--dh-ink);
+  white-space: nowrap;
+}
+
+.dh-recent tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.dh-recent-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dh-recent-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--dh-tint);
+  color: var(--dh-brand);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.dh-recent-action {
+  text-align: right;
+}
+
+.dh-rebook {
+  padding: 5px 12px;
+  border: 1px solid var(--dh-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--dh-brand);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dh-rebook:hover {
+  background: var(--dh-tint);
+}
+
+.dh-home .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .dh-home .interpreter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 900px) {
   .dh-row {
     grid-template-columns: 1fr;
   }
 
   .dh-home .stats-grid {
     grid-template-columns: 1fr 1fr !important;
-    margin-top: 0;
   }
 }
 
 @media (max-width: 700px) {
+  .dh-wallet {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .dh-home .dashboard-header {
     flex-direction: column;
     align-items: flex-start;
@@ -1372,7 +1812,8 @@ button.view-all:hover {
     justify-content: flex-start;
   }
 
-  .dh-home .stats-grid {
+  .dh-home .stats-grid,
+  .dh-home .interpreter-grid {
     grid-template-columns: 1fr !important;
   }
 }

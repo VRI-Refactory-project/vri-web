@@ -804,8 +804,11 @@
   --pr-ink: #1b1240;
   --pr-muted: #6b6785;
   --pr-line: #ece9f7;
-  --pr-brand: #4f46e5;
-  --pr-brand-dark: #382c77;
+  --pr-brand: #382c77;
+  --pr-brand-dark: #2f236b;
+  --pr-tint: #ede8fb;
+  --pr-soft-line: #cfc9ea;
+  --pr-field: #f6f5fc;
 }
 
 .pr-page--deaf .pr-header {
@@ -917,9 +920,9 @@
 /* Sign language & communication */
 .pr-page--deaf .pr-chip {
   padding: 7px 14px;
-  border: 1px solid #c7c2f7;
+  border: 1px solid var(--pr-soft-line);
   border-radius: 10px;
-  background: #f1effd;
+  background: #ede8fb;
   color: var(--pr-brand-dark);
   font-size: 13px;
 }
@@ -1000,6 +1003,66 @@
 
 .pr-page--deaf .pr-switch--on::after {
   transform: translateX(18px);
+}
+
+/* The project theme (#382c77) for everything the shared profile styles colour #4b34a0 */
+.pr-page--deaf .pr-avatar,
+.pr-page--deaf .pr-badge,
+.pr-page--deaf .pr-mode,
+.pr-page--deaf .pr-btn--ghost {
+  background: var(--pr-tint);
+  color: var(--pr-brand);
+}
+
+.pr-page--deaf .pr-avatar-img {
+  border-color: var(--pr-tint);
+}
+
+.pr-page--deaf .pr-mode--edit {
+  background: var(--pr-brand);
+  color: #fff;
+}
+
+.pr-page--deaf .pr-btn--primary:hover:not(:disabled) {
+  background: var(--pr-brand-dark);
+}
+
+.pr-page--deaf .pr-btn--outline,
+.pr-page--deaf .pr-icon-btn,
+.pr-page--deaf .pr-more {
+  color: var(--pr-brand);
+}
+
+.pr-page--deaf .pr-icon-btn:hover {
+  background: var(--pr-tint);
+}
+
+.pr-page--deaf .pr-chip--add {
+  border-color: var(--pr-soft-line) !important;
+  color: var(--pr-brand) !important;
+}
+
+.pr-page--deaf .pr-chip--add:hover {
+  background: var(--pr-tint) !important;
+}
+
+.pr-page--deaf .pr-input,
+.pr-page--deaf .pr-lang-input,
+.pr-page--deaf .pr-field textarea {
+  background: var(--pr-field);
+}
+
+.pr-page--deaf .pr-add-row input,
+.pr-page--deaf .pr-field .phone-field,
+.pr-page--deaf.pr-page--editing .pr-input:has(input:not(:disabled)) {
+  border-color: var(--pr-soft-line);
+}
+
+.pr-page--deaf .pr-lang-input:focus,
+.pr-page--deaf .pr-add-row input:focus,
+.pr-page--deaf .pr-field .phone-field:focus-within,
+.pr-page--deaf.pr-page--editing .pr-input:has(input:not(:disabled)):focus-within {
+  border-color: var(--pr-brand);
 }
 
 @media (max-width: 900px) {

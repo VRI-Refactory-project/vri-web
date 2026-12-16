@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { DashboardPage } from './DHH_dashboard';
 
 // Mock useAuth since DashboardLayout reads the current user
@@ -25,8 +25,40 @@ const amina = {
   id: 1,
   name: 'Amina Okafor',
   sign_languages: ['Ugandan Sign Language'],
-  specialisation: 'Medical',
+  specialisation: 'Medical / health',
+  specialisations: ['MEDICAL'],
   photo_url: null,
+  rating: 4.86,
+  ratings_count: 7,
+  completed_calls: 124,
+};
+
+/** What the wallet and recent-sessions endpoints answer; null wallet = payments switched off (503). */
+let walletBody: unknown = null;
+let recentBody: unknown[] = [];
+
+const WALLET = {
+  currency: 'UGX',
+  payments_available: true,
+  available: 946000,
+  pending: 0,
+  transactions: [],
+  rate_per_minute: 400,
+  minimum_to_start: 6000,
+  minutes_available: 2365,
+  trial_calls_left: 0,
+  free_minutes: 10,
+};
+
+const RECENT = {
+  id: 9,
+  interpreter_id: 3,
+  interpreter_name: 'Shadia Nalubega',
+  interpreter_photo_url: null,
+  date: '2026-12-15',
+  minutes: 6,
+  cost: 2400,
+  session_type: 'MEDICAL',
 };
 
 /**
@@ -46,6 +78,13 @@ function respondWith(
     const u = String(url);
 
     if (u.includes('/api/v1/notifications/')) return ok(notifications);
+    if (u.includes('/api/v1/wallet/')) {
+      if (walletBody === null) {
+        return { ok: false, status: 503, statusText: 'Unavailable', json: async () => ({}) };
+      }
+      return ok(walletBody);
+    }
+    if (u.includes('/deaf/recent-sessions/')) return ok(recentBody);
     if (u.includes('/interpreters/sessions/booked/')) return ok(bookedSessions);
     if (u.includes('available-interpreters')) return ok(interpreters);
     if (u.includes('/deaf/interpreters/')) return ok({ ...amina, available_now: true });
@@ -65,6 +104,8 @@ function renderPage() {
 describe('DashboardPage (deaf)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    walletBody = null;
+    recentBody = [];
     respondWith();
   });
 
@@ -256,31 +297,31 @@ describe('DashboardPage (deaf)', () => {
       );
     }
 
-    it('is titled Booked sessions', async () => {
+    it('is titled Booked Sessions', async () => {
       respondWith([], [], [soon(1)]);
       renderPage();
-      expect(await screen.findByRole('heading', { name: 'Booked sessions' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'Booked Sessions' })).toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: 'Upcoming sessions' })).not.toBeInTheDocument();
     });
 
-    it('shows only four, and View all opens the full list', async () => {
+    it('shows only two, and View all (with the count) opens the full list', async () => {
       respondWith([], [], [1, 2, 3, 4, 5, 6].map(soon));
       renderWithRoutes();
 
       await screen.findAllByText(/medical session/i);
-      expect(screen.getAllByText(/medical session/i)).toHaveLength(4);
+      expect(screen.getAllByText(/medical session/i)).toHaveLength(2);
 
-      const section = screen.getByRole('heading', { name: 'Booked sessions' }).closest('section')!;
-      await userEvent.click(within(section).getByRole('button', { name: /view all/i }));
+      const section = screen.getByRole('heading', { name: 'Booked Sessions' }).closest('section')!;
+      await userEvent.click(within(section).getByRole('button', { name: /view all \(6\)/i }));
       expect(await screen.findByText('All booked sessions')).toBeInTheDocument();
     });
 
     it('has no View all when everything is already shown', async () => {
-      respondWith([], [], [1, 2, 3, 4].map(soon));
+      respondWith([], [], [1, 2].map(soon));
       renderPage();
 
       await screen.findAllByText(/medical session/i);
-      const section = screen.getByRole('heading', { name: 'Booked sessions' }).closest('section')!;
+      const section = screen.getByRole('heading', { name: 'Booked Sessions' }).closest('section')!;
       expect(within(section).queryByRole('button', { name: /view all/i })).not.toBeInTheDocument();
     });
   });
@@ -400,4 +441,146 @@ describe('DashboardPage (deaf)', () => {
       intervalSpy.mockRestore();
     });
   });
+
+  describe('interpreter ratings and the specialty chips', () => {
+    const daniel = {
+      ...amina,
+      id: 2,
+      name: 'Daniel Brooks',
+      specialisation: 'Legal / court, General / everyday',
+      specialisations: ['LEGAL', 'GENERAL'],
+      rating: null,
+      ratings_count: 0,
+      completed_calls: 0,
+    };
+
+    it('shows the rating and calls, or New for someone not rated yet', async () => {
+      respondWith([], [amina, daniel]);
+      renderPage();
+      const aminaCard = (await screen.findByText('Amina Okafor')).closest('.interpreter-card')!;
+      expect(aminaCard).toHaveTextContent('4.9 (124 calls)');
+      expect(aminaCard).toHaveTextContent('Medical');
+      const danielCard = screen.getByText('Daniel Brooks').closest('.interpreter-card')!;
+      expect(danielCard).toHaveTextContent('New (0 calls)');
+      expect(danielCard).toHaveTextContent('Legal • General');
+    });
+
+    it('filters the cards by specialty, and says when none match', async () => {
+      respondWith([], [amina, daniel]);
+      renderPage();
+      await screen.findByText('Amina Okafor');
+      const chips = screen.getByRole('group', { name: 'Filter by specialty' });
+
+      await userEvent.click(within(chips).getByRole('button', { name: 'Legal' }));
+      expect(screen.queryByText('Amina Okafor')).not.toBeInTheDocument();
+      expect(screen.getByText('Daniel Brooks')).toBeInTheDocument();
+      expect(within(chips).getByRole('button', { name: 'Legal' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(screen.getByRole('button', { name: /view all \(1\)/i })).toBeInTheDocument();
+
+      await userEvent.click(within(chips).getByRole('button', { name: 'Education' }));
+      expect(screen.getByText('No interpreters for this specialty right now.')).toBeInTheDocument();
+
+      await userEvent.click(within(chips).getByRole('button', { name: 'All' }));
+      expect(screen.getByText('Amina Okafor')).toBeInTheDocument();
+      expect(screen.getByText('Daniel Brooks')).toBeInTheDocument();
+    });
+  });
+
+  describe('Wallet & Call Readiness', () => {
+    it('shows the balance, the minutes it pays for and that calls can start', async () => {
+      walletBody = WALLET;
+      renderPage();
+      const card = (await screen.findByText(/Wallet & Call Readiness/)).closest('section')!;
+      expect(card).toHaveTextContent('Wallet Balance: UGX 946,000');
+      expect(card).toHaveTextContent('(~2,365 mins remaining)');
+      expect(card).toHaveTextContent('Minimum required: UGX 6,000');
+      expect(within(card).getByText('Ready for Calls')).toBeInTheDocument();
+    });
+
+    it('says a top-up is needed when the balance is under the minimum and no trial is left', async () => {
+      walletBody = { ...WALLET, available: 2000, minutes_available: 5 };
+      renderPage();
+      expect(await screen.findByText('Top up needed')).toBeInTheDocument();
+    });
+
+    it('counts free trial calls as ready', async () => {
+      walletBody = { ...WALLET, available: 0, minutes_available: 0, trial_calls_left: 2 };
+      renderPage();
+      expect(await screen.findByText('Ready for Calls')).toBeInTheDocument();
+      expect(screen.getByText(/2 free trial calls left/)).toBeInTheDocument();
+    });
+
+    it('opens My Payments with the add-money window from Top Up Wallet', async () => {
+      walletBody = WALLET;
+      render(
+        <MemoryRouter>
+          <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/dashboard/deaf/payments" element={<PaymentsProbe />} />
+          </Routes>
+        </MemoryRouter>,
+      );
+      await userEvent.click(await screen.findByRole('button', { name: /top up wallet/i }));
+      expect(screen.getByText('payments ?topup=1')).toBeInTheDocument();
+    });
+
+    it('shows Top Up Wallet greyed out while payments are switched off', async () => {
+      walletBody = { ...WALLET, payments_available: false };
+      renderPage();
+      expect(await screen.findByRole('button', { name: /top up wallet/i })).toBeDisabled();
+    });
+
+    it('is left out when the wallet cannot be loaded', async () => {
+      renderPage();
+      await screen.findByText('No upcoming sessions yet.');
+      expect(screen.queryByText(/Wallet & Call Readiness/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Recent Sessions & Quick Rebook', () => {
+    it('lists recent calls with date, length and cost', async () => {
+      recentBody = [RECENT, { ...RECENT, id: 10, cost: 0, minutes: 4, interpreter_name: 'Joy A' }];
+      renderPage();
+      const table = await screen.findByRole('table');
+      const rows = within(table).getAllByRole('row');
+      expect(rows[1]).toHaveTextContent('Shadia Nalubega');
+      expect(rows[1]).toHaveTextContent('15 Dec 2026');
+      expect(rows[1]).toHaveTextContent('Call: 6 min');
+      expect(rows[1]).toHaveTextContent('UGX 2,400');
+      expect(rows[2]).toHaveTextContent('Free');
+    });
+
+    it('Book Again opens Schedule with the same type and the nearest length', async () => {
+      recentBody = [RECENT];
+      render(
+        <MemoryRouter>
+          <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/dashboard/deaf/schedule" element={<ScheduleProbe />} />
+          </Routes>
+        </MemoryRouter>,
+      );
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Book again with Shadia Nalubega' }),
+      );
+      expect(screen.getByText('schedule ?type=medical&duration=15')).toBeInTheDocument();
+    });
+
+    it('is left out when there are no completed calls', async () => {
+      renderPage();
+      await screen.findByText('No upcoming sessions yet.');
+      expect(screen.queryByText(/Recent Sessions/)).not.toBeInTheDocument();
+    });
+  });
 });
+
+function PaymentsProbe() {
+  return <p>payments {useLocation().search}</p>;
+}
+
+function ScheduleProbe() {
+  return <p>schedule {useLocation().search}</p>;
+}

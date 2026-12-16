@@ -325,3 +325,88 @@
     transition: none !important;
   }
 }
+
+/* ================================================================ */
+/* ── DEAF DASHBOARD REDESIGN (2026-12) ───────────────────────────── */
+/* Only the Deaf dashboard (.dl-shell--deaf): a darker, compact        */
+/* sidebar with a soft highlight, and a plain light page.              */
+/* ================================================================ */
+
+.dl-shell--deaf {
+  background: #f6f5fc;
+}
+
+/* A narrower sidebar on wider screens only: phones keep one column and the menu drawer. */
+@media (min-width: 901px) {
+  .dl-shell--deaf {
+    grid-template-columns: 220px 1fr;
+  }
+}
+
+.dl-shell--deaf .dl-sidebar {
+  padding: 0 14px 16px;
+  background: #3b2579;
+}
+
+.dl-shell--deaf .dl-logo {
+  width: 160px !important;
+  max-height: 80px !important;
+  margin: 22px 8px 26px !important;
+}
+
+.dl-shell--deaf .dl-nav {
+  gap: 2px;
+}
+
+.dl-shell--deaf .dl-link,
+.dl-shell--deaf .dl-more-button {
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.dl-shell--deaf .dl-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dl-shell--deaf .dl-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.dl-shell--deaf .dl-link--active,
+.dl-shell--deaf .dl-link--active:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-weight: 600;
+}
+
+.dl-shell--deaf .dl-account {
+  gap: 10px;
+  padding: 14px 6px 0;
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+.dl-shell--deaf .dl-avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+.dl-shell--deaf .dl-account-text strong {
+  font-size: 12.5px;
+}
+
+.dl-shell--deaf .dl-account-text small {
+  font-size: 11px;
+}
+
+.dl-shell--deaf .dl-main {
+  padding: 28px 32px 48px;
+  background: #f6f5fc;
+  box-shadow: none;
+}

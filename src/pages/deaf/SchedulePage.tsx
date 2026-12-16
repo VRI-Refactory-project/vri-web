@@ -253,7 +253,7 @@
 
 import { CalendarDays, ChevronLeft, Clock } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useRequesterPaths } from '../../features/dashboard/requesterPaths';
 import {
   validateSchedule,
@@ -270,6 +270,20 @@ const EMPTY: ScheduleForm = {
   sessionType: '',
 };
 
+/** What "Book Again" on Home may fill in (?type=medical&duration=15); anything else is ignored. */
+const PREFILL_TYPES = ['medical', 'legal', 'education'];
+const PREFILL_DURATIONS = ['15', '30', '45', '60'];
+
+function prefilled(params: URLSearchParams): ScheduleForm {
+  const type = params.get('type') ?? '';
+  const duration = params.get('duration') ?? '';
+  return {
+    ...EMPTY,
+    sessionType: PREFILL_TYPES.includes(type) ? type : '',
+    duration: PREFILL_DURATIONS.includes(duration) ? duration : '',
+  };
+}
+
 /** Longer bookings, for institutions. Over 2 hours the server splits a booking into 2-hour blocks, each with its
  * own interpreter, and every minute counts once. */
 const LONG_DURATIONS: [string, string][] = [
@@ -283,7 +297,8 @@ const LONG_DURATIONS: [string, string][] = [
 
 export function SchedulePage() {
   const paths = useRequesterPaths();
-  const [form, setForm] = useState<ScheduleForm>(EMPTY);
+  const [searchParams] = useSearchParams();
+  const [form, setForm] = useState<ScheduleForm>(() => prefilled(searchParams));
   const [errors, setErrors] = useState<ScheduleErrors>({});
   const [result, setResult] = useState<'saved' | 'unavailable' | null>(null);
   const [problem, setProblem] = useState('');
