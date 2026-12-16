@@ -68,7 +68,8 @@ function usageQuery(filters: UsageFilters): string {
 /** Downloads the Analytics page as a PDF for the same filters (admins only). */
 export async function downloadUsageReport(filters: UsageFilters): Promise<void> {
   const pdf = await apiBlob(`${USAGE_REPORT}?${usageQuery(filters)}`);
-  const url = window.URL.createObjectURL(pdf);
+  const { URL: browserUrl } = window;
+  const url = browserUrl.createObjectURL(pdf);
   const link = document.createElement('a');
   link.href = url;
   link.download = `usage-report-${filters.from}-to-${filters.to}.pdf`;
@@ -76,7 +77,8 @@ export async function downloadUsageReport(filters: UsageFilters): Promise<void> 
   link.click();
   document.body.removeChild(link);
   // Released a moment later so the download has started.
-  window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+  // (Plain setTimeout and a saved URL, so a late timer never reaches for `window`.)
+  setTimeout(() => browserUrl.revokeObjectURL(url), 1000);
 }
 
 export async function getInstitutionUsage(filters: UsageFilters): Promise<InstitutionUsage> {

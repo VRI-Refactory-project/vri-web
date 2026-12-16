@@ -12,6 +12,8 @@ export interface PaymentRow {
   /** ISO date and time the session ended. */
   date: string;
   duration_minutes: number | null;
+  /** Who interpreted it; empty or missing when nobody was assigned (or an older server). */
+  interpreter_name?: string;
   /** The kind of session, e.g. MEDICAL, and the same for people to read, e.g. Medical. */
   category: string;
   category_label: string;

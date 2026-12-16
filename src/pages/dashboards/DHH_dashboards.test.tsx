@@ -41,6 +41,7 @@ function respondWith(
   interpreters: unknown[] = [],
   bookedSessions: unknown[] = [],
   notifications: unknown[] = [],
+  extra: { wallet?: unknown; payments?: unknown } = {},
 ) {
   fetchMock.mockImplementation(async (url: string) => {
     const u = String(url);
@@ -48,6 +49,9 @@ function respondWith(
     if (u.includes('/api/v1/notifications/')) return ok(notifications);
     if (u.includes('/interpreters/sessions/booked/')) return ok(bookedSessions);
     if (u.includes('available-interpreters')) return ok(interpreters);
+    if (u.includes('/api/v1/wallet/payments/'))
+      return ok(extra.payments ?? { currency: 'UGX', history: [] });
+    if (u.includes('/api/v1/wallet/')) return ok(extra.wallet ?? { payments_available: false });
     if (u.includes('/deaf/interpreters/')) return ok({ ...amina, available_now: true });
 
     return ok({ user: {}, requests: [], sessions, chats: [] });
@@ -275,13 +279,88 @@ describe('DashboardPage (deaf)', () => {
       expect(await screen.findByText('All booked sessions')).toBeInTheDocument();
     });
 
-    it('has no View all when everything is already shown', async () => {
-      respondWith([], [], [1, 2, 3, 4].map(soon));
+    it('shows how many sessions View all will open', async () => {
+      respondWith([], [], [1, 2, 3].map(soon));
       renderPage();
 
       await screen.findAllByText(/medical session/i);
       const section = screen.getByRole('heading', { name: 'Booked sessions' }).closest('section')!;
-      expect(within(section).queryByRole('button', { name: /view all/i })).not.toBeInTheDocument();
+      expect(within(section).getByRole('button', { name: /view all \(3\)/i })).toBeInTheDocument();
+    });
+  });
+
+  describe('wallet, filters and recent sessions', () => {
+    const wallet = {
+      currency: 'UGX',
+      payments_available: true,
+      available: 36000,
+      minimum_to_start: 6000,
+      minutes_available: 90,
+      trial_calls_left: 0,
+    };
+
+    it('shows the wallet card with balance, minutes and readiness', async () => {
+      respondWith([], [], [], [], { wallet });
+      renderPage();
+      expect(await screen.findByText('Ready for Calls')).toBeInTheDocument();
+      expect(screen.getByText(/UGX 36,000/)).toBeInTheDocument();
+      expect(screen.getByText(/90 mins remaining/)).toBeInTheDocument();
+      expect(screen.getByText(/Minimum required: UGX 6,000/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /top up wallet/i })).toBeInTheDocument();
+    });
+
+    it('asks for a top-up when the balance is below the minimum', async () => {
+      respondWith([], [], [], [], { wallet: { ...wallet, available: 1000, minutes_available: 2 } });
+      renderPage();
+      expect(await screen.findByText('Top up to start calls')).toBeInTheDocument();
+    });
+
+    it('hides the wallet card while payments are off', async () => {
+      renderPage();
+      await screen.findByRole('heading', { name: 'Booked sessions' });
+      expect(screen.queryByText(/call readiness/i)).not.toBeInTheDocument();
+    });
+
+    it('filters interpreters by specialisation and shows rating and calls', async () => {
+      respondWith(
+        [],
+        [
+          { ...amina, specialisations: ['Medical'], average_rating: 4.8, completed_calls: 124 },
+          { ...amina, id: 2, name: 'Brian Law', specialisations: ['Legal', 'General'] },
+        ],
+      );
+      renderPage();
+      expect(await screen.findByText('Amina Okafor')).toBeInTheDocument();
+      expect(screen.getByText('(124 calls)')).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Legal' }));
+      expect(screen.queryByText('Amina Okafor')).not.toBeInTheDocument();
+      expect(screen.getByText('Brian Law')).toBeInTheDocument();
+      expect(screen.getByText('Legal · General')).toBeInTheDocument();
+    });
+
+    it('lists recent sessions with Book Again', async () => {
+      respondWith([], [], [], [], {
+        payments: {
+          currency: 'UGX',
+          history: [
+            {
+              id: 9,
+              description: 'Medical call',
+              date: '2026-12-01T10:00:00Z',
+              duration_minutes: 6,
+              interpreter_name: 'Shadia Nalubega',
+              amount: 2400,
+              status: 'successful',
+            },
+          ],
+        },
+      });
+      renderPage();
+      expect(await screen.findByText('Shadia Nalubega')).toBeInTheDocument();
+      expect(screen.getByText('Call: 6 min')).toBeInTheDocument();
+      expect(screen.getByText('UGX 2,400')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Book Again' })).toBeInTheDocument();
     });
   });
 
